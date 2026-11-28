@@ -217,6 +217,11 @@ class HomeBuilderAdminController extends AdminController
         $tpl->set('totalBlocks', count($blocksData));
         $tpl->set('activeCount', $activeCount);
         $tpl->set('siteHomeUrl', $currentTargetUrl);
+        $previewBase = (string) $currentTargetUrl;
+        if (parse_url($previewBase, PHP_URL_PATH) === null || parse_url($previewBase, PHP_URL_PATH) === '') {
+            $previewBase = rtrim($previewBase, '/') . '/';
+        }
+        $tpl->set('previewUrl', $previewBase . (str_contains($previewBase, '?') ? '&' : '?') . 'hb_preview=1');
         
         $response->addTemplate($tpl);
         $response->setTitle('Constructeur Visuel de Pages & Sections');

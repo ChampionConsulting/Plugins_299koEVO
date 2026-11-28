@@ -1,3 +1,4 @@
+<style>#content.homebuilder-admin { max-width: none; padding-left: 20px; padding-right: 20px; }</style>
 <section class="overflow-auto">
     <header><i class="fa-solid fa-layer-group"></i> Modifier la section</header>
 

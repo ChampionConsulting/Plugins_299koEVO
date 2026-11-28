@@ -13,7 +13,7 @@ class HomeBuilderController extends PublicController
     public function home()
     {
         $manager = new BlockManager();
-        $blocks = $manager->getActiveBlocks();
+        $blocks = homebuilderIsPreview() ? $manager->getAllBlocks() : $manager->getActiveBlocks();
 
         // Définir les métas de la page d'accueil
         $label = $this->runPlugin ? $this->runPlugin->getConfigVal('label') : 'Accueil';

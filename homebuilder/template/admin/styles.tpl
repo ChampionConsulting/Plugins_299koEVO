@@ -1,3 +1,4 @@
+<style>#content.homebuilder-admin { max-width: none; padding-left: 20px; padding-right: 20px; }</style>
 <section class="overflow-auto">
     <header class="hb-studio-header">
         <div class="hb-header-title">

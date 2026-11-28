@@ -196,7 +196,7 @@ class Block extends JsonActiveRecord
         $customCSS = $useThemeTokens ? '' : $this->generateCustomCSS();
         $html = '';
         if (!empty($customCSS)) $html .= "<style>$customCSS</style>";
-        $cleanClass = $useThemeTokens ? ' evo-pb-clean' : '';
+        $cleanClass = ($useThemeTokens ? ' evo-pb-clean' : '') . ($this->isActive() ? '' : ' hb-preview-inactive');
         $html .= '<div id="' . $blockId . '" class="homepage-block homepage-block-' . $this->type . $cleanClass . '">';
         
         $typeNormalized = str_replace(' ', '', ucwords(str_replace('_', ' ', $this->type)));

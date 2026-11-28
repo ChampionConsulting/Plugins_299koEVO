@@ -53,7 +53,7 @@
                 <p style="margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--cb-text-muted, #64748b);">Cliquez sur un modèle pour l'insérer sur cette page : il adopte automatiquement les couleurs et polices de votre thème.</p>
             </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.7rem;">
             {% FOR preset IN sectionPresets %}
             <form method="post" action="{{ insertPresetUrl }}" style="margin: 0;">
                 {{ SHOW.tokenField }}
@@ -155,7 +155,7 @@
         <!-- Prévisualisation en direct de la page réelle (rendu exact du thème actif) -->
         <aside class="hb-preview-panel" aria-label="Prévisualisation en direct">
             <div class="hb-preview-toolbar">
-                <span class="hb-preview-title"><i class="fa-solid fa-eye"></i> Aperçu en direct</span>
+                <span class="hb-preview-title"><i class="fa-solid fa-eye"></i> Aperçu en direct <small style="font-weight:500;opacity:.7;">— survolez une section pour la déplacer, l'éditer ou la masquer</small></span>
                 <div class="hb-device-pills">
                     <button type="button" class="hb-device-btn is-active" data-device="desktop" title="Ordinateur"><i class="fa-solid fa-desktop"></i></button>
                     <button type="button" class="hb-device-btn" data-device="tablet" title="Tablette"><i class="fa-solid fa-tablet-screen-button"></i></button>
@@ -165,7 +165,7 @@
                 </div>
             </div>
             <div class="hb-preview-frame-wrap" id="hbPreviewWrap" data-device="desktop">
-                <iframe id="hbPreviewFrame" class="hb-preview-frame" src="{{ siteHomeUrl }}" title="Aperçu de la page" loading="lazy"></iframe>
+                <iframe id="hbPreviewFrame" class="hb-preview-frame" src="{{ previewUrl }}" title="Aperçu de la page" loading="lazy"></iframe>
             </div>
         </aside>
 
@@ -211,7 +211,9 @@
 
 <!-- Styles Scannés & Scannables pour le Builder -->
 <style>
-.hb-builder-layout { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(380px, 1fr); gap: 1.5rem; align-items: start; }
+.hb-section-card.hb-card-flash { box-shadow: 0 0 0 3px #2563eb; transition: box-shadow 0.3s ease; }
+#content.homebuilder-admin { max-width: none; padding-left: 20px; padding-right: 20px; }
+.hb-builder-layout { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
 .hb-builder-left { min-width: 0; }
 .hb-newpage-form { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; border: 1px dashed var(--cb-border, #cbd5e1); border-radius: 12px; background: var(--cb-card-bg, #ffffff); }
 .hb-newpage-form i.fa-file-circle-plus { color: var(--evo-primary, #2563eb); font-size: 1.2rem; }
@@ -222,7 +224,7 @@
 .hb-device-pills { display: inline-flex; gap: 0.3rem; }
 .hb-device-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--cb-border, #cbd5e1); background: var(--cb-bg-alt, #f8fafc); color: var(--cb-text, #334155); cursor: pointer; text-decoration: none; }
 .hb-device-btn.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
-.hb-preview-frame-wrap { background: var(--cb-bg-alt, #eef2f7); border-radius: 10px; padding: 0.5rem; height: calc(100vh - 220px); min-height: 460px; display: flex; justify-content: center; overflow: hidden; }
+.hb-preview-frame-wrap { background: var(--cb-bg-alt, #eef2f7); border-radius: 10px; padding: 0.5rem; height: calc(100vh - 190px); min-height: 520px; display: flex; justify-content: center; overflow: hidden; }
 .hb-preview-frame { width: 100%; height: 100%; border: 0; border-radius: 8px; background: #ffffff; transition: width 0.25s ease; }
 .hb-preview-frame-wrap[data-device="tablet"] .hb-preview-frame { width: 768px; max-width: 100%; }
 .hb-preview-frame-wrap[data-device="mobile"] .hb-preview-frame { width: 390px; max-width: 100%; }
@@ -699,6 +701,155 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!frame) return;
         try { frame.contentWindow.location.reload(); } catch (e) { frame.src = frame.src; }
     };
+
+    // 0bis. Édition directe dans l'aperçu : poignée de déplacement, monter/descendre, éditer, design, masquer, supprimer
+    const SORTABLE_SRC = 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js';
+    const reorderUrl = '{{ reorderUrl }}';
+    const currentTarget = '{{ currentTarget }}';
+    let pendingScroll = 0;
+
+    const baseRefresh = window.hbRefreshPreview;
+    window.hbRefreshPreview = function() {
+        if (!frame) return;
+        try { pendingScroll = frame.contentWindow.scrollY || 0; } catch (e) { pendingScroll = 0; }
+        baseRefresh();
+    };
+
+    function leftCard(id) { return document.getElementById('block-card-' + id); }
+
+    function syncLeftOrder(ids) {
+        const list = document.getElementById('sortable-blocks');
+        if (!list) return;
+        ids.forEach(function(id, idx) {
+            const card = leftCard(id);
+            if (!card) return;
+            list.appendChild(card);
+            const n = card.querySelector('.order-num');
+            if (n) n.textContent = idx + 1;
+        });
+    }
+
+    function saveOrder(stack) {
+        const ids = Array.from(stack.children).filter(function(el) { return el.classList.contains('homepage-block') && el.id; })
+            .map(function(el) { return el.id.replace(/^block-/, ''); });
+        syncLeftOrder(ids);
+        fetch(reorderUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ blocks: ids.map(function(id, i) { return { id: id, order: i + 1 }; }), target: currentTarget })
+        }).then(function(r) { return r.json(); }).then(function(d) {
+            if (!d.success) console.error('Réordonnancement refusé', d.error);
+        }).catch(function(e) { console.error(e); });
+    }
+
+    function bindPreview() {
+        let doc;
+        try { doc = frame.contentDocument; } catch (e) { return; }
+        if (!doc || !doc.body) return;
+        const stack = doc.querySelector('.evo-pb-sections-stack, .homepage-container');
+        if (!stack) return;
+
+        if (pendingScroll) { try { frame.contentWindow.scrollTo(0, pendingScroll); } catch (e) {} pendingScroll = 0; }
+
+        if (!doc.getElementById('hb-ov-style')) {
+            const st = doc.createElement('style');
+            st.id = 'hb-ov-style';
+            st.textContent = [
+                '.homepage-block{position:relative;outline:2px dashed transparent;outline-offset:-2px;transition:outline-color .15s ease,opacity .15s ease}',
+                '.homepage-block:hover{outline-color:rgba(37,99,235,.7)}',
+                '.homepage-block.hb-ov-selected{outline:3px solid #2563eb}',
+                '.homepage-block.hb-preview-inactive{opacity:.38}',
+                '.hb-ov-bar{position:absolute;top:8px;right:8px;z-index:2147483000;display:none;gap:3px;background:#0f172a;border-radius:9px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:600 12px/1 system-ui,sans-serif}',
+                '.homepage-block:hover>.hb-ov-bar,.homepage-block.hb-ov-selected>.hb-ov-bar{display:flex}',
+                '.hb-ov-bar button{all:unset;box-sizing:border-box;cursor:pointer;color:#f8fafc;padding:6px 9px;border-radius:6px;white-space:nowrap}',
+                '.hb-ov-bar button:hover{background:#2563eb}',
+                '.hb-ov-bar button.hb-ov-danger:hover{background:#dc2626}',
+                '.hb-ov-bar .hb-ov-drag{cursor:grab}',
+                '.hb-ov-ghost{opacity:.3}',
+                '.evo-pb-sections-stack:empty,.homepage-container:empty{min-height:120px;border:2px dashed #94a3b8;border-radius:12px}'
+            ].join('');
+            doc.head.appendChild(st);
+        }
+
+        const blocks = Array.from(stack.children).filter(function(el) { return el.classList.contains('homepage-block') && el.id; });
+        blocks.forEach(function(el) {
+            if (el.querySelector(':scope > .hb-ov-bar')) return;
+            const id = el.id.replace(/^block-/, '');
+            const card = leftCard(id);
+            if (!card) return;
+            const editLink = card.querySelector('a[href*="/edit/"]');
+            const styleLink = card.querySelector('a[href*="/styles/"]');
+            const toggle = card.querySelector('.hb-toggle-checkbox');
+            const delBtn = card.querySelector('.hb-btn-del');
+
+            const bar = doc.createElement('div');
+            bar.className = 'hb-ov-bar';
+            bar.contentEditable = 'false';
+            const mk = function(label, title, cls, fn) {
+                const b = doc.createElement('button');
+                b.type = 'button'; b.textContent = label; b.title = title;
+                if (cls) b.className = cls;
+                if (fn) b.addEventListener('click', function(ev) { ev.preventDefault(); ev.stopPropagation(); fn(); });
+                bar.appendChild(b);
+                return b;
+            };
+            mk('⠿', 'Glisser pour déplacer', 'hb-ov-drag', null);
+            mk('↑', 'Monter', '', function() {
+                const prev = el.previousElementSibling && el.previousElementSibling.classList.contains('homepage-block') ? el.previousElementSibling : null;
+                if (prev) { stack.insertBefore(el, prev); saveOrder(stack); }
+            });
+            mk('↓', 'Descendre', '', function() {
+                const next = el.nextElementSibling && el.nextElementSibling.classList.contains('homepage-block') ? el.nextElementSibling : null;
+                if (next) { stack.insertBefore(next, el); saveOrder(stack); }
+            });
+            if (editLink) mk('Éditer', 'Modifier le contenu', '', function() { window.location.href = editLink.href; });
+            if (styleLink) mk('Design', 'Couleurs et styles de la section', '', function() { window.location.href = styleLink.href; });
+            if (toggle) mk(el.classList.contains('hb-preview-inactive') ? 'Afficher' : 'Masquer', 'Afficher / masquer sur le site', '', function() { toggle.click(); });
+            if (delBtn) mk('✕', 'Supprimer la section', 'hb-ov-danger', function() {
+                if (!window.confirm('Supprimer cette section ?')) return;
+                const f = delBtn.closest('form'); if (f) f.submit();
+            });
+            el.appendChild(bar);
+
+            el.addEventListener('click', function(ev) {
+                if (ev.target.closest('.hb-ov-bar')) return;
+                if (ev.target.closest('a,button,input,select,textarea')) { ev.preventDefault(); }
+                blocks.forEach(function(b) { b.classList.toggle('hb-ov-selected', b === el); });
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.add('hb-card-flash');
+                setTimeout(function() { card.classList.remove('hb-card-flash'); }, 1200);
+            }, true);
+        });
+
+        // Neutralise la navigation des liens dans l'aperçu (on reste dans le constructeur)
+        doc.querySelectorAll('a[href]').forEach(function(a) {
+            if (a.closest('.hb-ov-bar')) return;
+            a.addEventListener('click', function(ev) { ev.preventDefault(); });
+        });
+
+        const startSortable = function() {
+            if (!frame.contentWindow.Sortable || stack.__hbSortable) return;
+            stack.__hbSortable = true;
+            new frame.contentWindow.Sortable(stack, {
+                draggable: '.homepage-block',
+                handle: '.hb-ov-drag',
+                animation: 160,
+                ghostClass: 'hb-ov-ghost',
+                onEnd: function() { saveOrder(stack); }
+            });
+        };
+        if (frame.contentWindow.Sortable) { startSortable(); }
+        else if (!doc.getElementById('hb-ov-sortable')) {
+            const sc = doc.createElement('script');
+            sc.id = 'hb-ov-sortable';
+            sc.src = SORTABLE_SRC;
+            sc.onload = startSortable;
+            doc.head.appendChild(sc);
+        }
+    }
+
+    if (frame) frame.addEventListener('load', bindPreview);
+
     const refreshBtn = document.getElementById('hbPreviewRefresh');
     if (refreshBtn) refreshBtn.addEventListener('click', window.hbRefreshPreview);
     document.querySelectorAll('.hb-device-btn[data-device]').forEach(function(btn) {

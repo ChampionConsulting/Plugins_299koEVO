@@ -65,6 +65,23 @@ function homebuilderRenderHome($param = null)
 }
 
 /**
+ * Mode aperçu du constructeur (?hb_preview=1) : réservé aux administrateurs,
+ * affiche aussi les sections masquées (atténuées) afin de pouvoir les réactiver.
+ */
+function homebuilderIsPreview(): bool
+{
+    if (empty($_GET['hb_preview'])) {
+        return false;
+    }
+    $user = \Core\Auth\UsersManager::getCurrentUser();
+    if (!$user) {
+        return false;
+    }
+    return \Core\Navigation\AccessPolicyEvaluator::getInstance()
+        ->isAdmin(new \Core\Navigation\ConditionContext($user));
+}
+
+/**
  * Hook universel PageBuilder : affiche les sections visuelles associées à n'importe quelle page du CMS.
  */
 function homebuilderRenderPageSections($pageItem = null): void
@@ -79,13 +96,17 @@ function homebuilderRenderPageSections($pageItem = null): void
 
     $target = 'page_' . $pageId;
     $targetFile = DATA_PLUGIN . 'homebuilder/pages/' . $target . '.json';
-    if (!is_file($targetFile)) {
+    $preview = homebuilderIsPreview();
+    if (!is_file($targetFile) && !$preview) {
         return;
     }
 
     $manager = new \HomeBuilder\Entities\BlockManager($target);
-    $blocks = $manager->getActiveBlocks();
+    $blocks = $preview ? $manager->getAllBlocks() : $manager->getActiveBlocks();
     if (empty($blocks)) {
+        if ($preview) {
+            echo '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '"></div>';
+        }
         return;
     }
 
