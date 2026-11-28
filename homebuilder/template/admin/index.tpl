@@ -233,8 +233,9 @@
 :root[data-theme="dark"] .hb-preview-frame-wrap, html[data-theme="dark"] .hb-preview-frame-wrap { background: #0f172a; }
 @media (max-width: 1100px) { .hb-builder-layout { grid-template-columns: 1fr; } .hb-preview-panel { position: static; } .hb-preview-frame-wrap { height: 520px; } }
 .homebuilder-dashboard {
-    max-width: 1100px;
-    margin: 0 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
     padding-bottom: 40px;
 }
 
