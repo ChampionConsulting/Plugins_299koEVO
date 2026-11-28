@@ -1,9 +1,9 @@
 {
     "slug": "homebuilder",
-    "name": "HomeBuilder",
-    "icon": "fa-solid fa-house-laptop",
-    "description": "Constructeur de page d'accueil modulaire par blocs personnalisables",
-    "version": "1.0.1",
+    "name": "Page & Section Builder",
+    "icon": "fa-solid fa-wand-magic-sparkles",
+    "description": "Constructeur visuel de sections sans code pour l'accueil et toutes les pages du site, avec bibliothèque de modèles",
+    "version": "1.1.0",
     "authorEmail": "maximeblanc@flexcb.fr",
     "authorWebsite": "https://299ko.flexcb.fr",
     "hideInPublicMenu": true,

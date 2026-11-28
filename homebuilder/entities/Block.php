@@ -41,16 +41,16 @@ class Block extends JsonActiveRecord
     }
 
     // IDE Helpers for properties handled by JsonActiveRecord
-    public function getId() { return $this->id; }
-    public function getType() { return $this->type; }
-    public function getTitle() { return $this->title; }
-    public function getContent() { return $this->content; }
-    public function getOrder() { return $this->order; }
-    public function isActive() { return $this->active; }
-    public function getOptions() { return $this->options; }
-    public function getParentId() { return $this->parentId; }
-    public function getChildren() { return $this->children; }
-    public function getStyles() { return $this->styles; }
+    public function getId() { return $this->attributes['id'] ?? null; }
+    public function getType() { return $this->attributes['type'] ?? 'text'; }
+    public function getTitle() { return $this->attributes['title'] ?? ''; }
+    public function getContent() { return $this->attributes['content'] ?? ''; }
+    public function getOrder() { return (int) ($this->attributes['order'] ?? 1); }
+    public function isActive() { return (bool) ($this->attributes['active'] ?? true); }
+    public function getOptions() { return $this->attributes['options'] ?? []; }
+    public function getParentId() { return $this->attributes['parentId'] ?? null; }
+    public function getChildren() { return $this->attributes['children'] ?? []; }
+    public function getStyles() { return $this->attributes['styles'] ?? []; }
 
     public function setId($val) { $this->id = $val; }
     public function setType($val) { $this->type = $val; }
@@ -72,39 +72,39 @@ class Block extends JsonActiveRecord
     {
         return [
             'container' => [
-                'backgroundColor' => '#ffffff',
-                'color' => '#333333',
-                'padding' => '20px',
-                'margin' => '10px 0',
-                'borderRadius' => '8px',
-                'border' => '1px solid #e0e0e0',
-                'boxShadow' => '0 2px 4px rgba(0,0,0,0.1)',
+                'backgroundColor' => 'var(--evo-card-bg, #ffffff)',
+                'color' => 'var(--evo-text, #1e293b)',
+                'padding' => '24px',
+                'margin' => '12px 0',
+                'borderRadius' => 'var(--evo-radius-md, 12px)',
+                'border' => '1px solid var(--evo-border, #e2e8f0)',
+                'boxShadow' => 'var(--evo-shadow-sm, 0 2px 6px rgba(15,23,42,0.05))',
                 'width' => '100%',
                 'maxWidth' => 'none',
                 'textAlign' => 'left'
             ],
             'title' => [
-                'color' => '#333333',
+                'color' => 'var(--evo-text, #0f172a)',
                 'fontSize' => '24px',
                 'fontWeight' => 'bold',
                 'marginBottom' => '15px',
                 'textAlign' => 'left'
             ],
             'content' => [
-                'color' => '#666666',
+                'color' => 'var(--evo-text-muted, #64748b)',
                 'fontSize' => '16px',
-                'lineHeight' => '1.6',
+                'lineHeight' => '1.65',
                 'marginBottom' => '15px'
             ],
             'links' => [
-                'color' => '#007bff',
+                'color' => 'var(--evo-accent, #1d4ed8)',
                 'textDecoration' => 'underline'
             ],
             'button' => [
-                'backgroundColor' => '#007bff',
-                'color' => '#ffffff',
+                'backgroundColor' => 'var(--evo-accent, #1d4ed8)',
+                'color' => 'var(--evo-accent-text, #ffffff)',
                 'padding' => '10px 20px',
-                'borderRadius' => '5px',
+                'borderRadius' => 'var(--evo-radius-sm, 8px)',
                 'border' => 'none',
                 'fontSize' => '16px',
                 'cursor' => 'pointer'
@@ -192,10 +192,12 @@ class Block extends JsonActiveRecord
     public function render()
     {
         $blockId = 'block-' . $this->id;
-        $customCSS = $this->generateCustomCSS();
+        $useThemeTokens = !empty($this->options['use_theme_tokens']);
+        $customCSS = $useThemeTokens ? '' : $this->generateCustomCSS();
         $html = '';
         if (!empty($customCSS)) $html .= "<style>$customCSS</style>";
-        $html .= '<div id="' . $blockId . '" class="homepage-block homepage-block-' . $this->type . '">';
+        $cleanClass = $useThemeTokens ? ' evo-pb-clean' : '';
+        $html .= '<div id="' . $blockId . '" class="homepage-block homepage-block-' . $this->type . $cleanClass . '">';
         
         $typeNormalized = str_replace(' ', '', ucwords(str_replace('_', ' ', $this->type)));
         $method = 'render' . $typeNormalized;
@@ -469,6 +471,83 @@ class Block extends JsonActiveRecord
         $html .= '</div>';
         $html .= '<div><a href="/pro/rdv" class="btn" style="background:#10b981;color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;"><i class="fa-solid fa-bolt"></i> Réserver en direct</a></div>';
         $html .= '</div></div>';
+        return $html;
+    }
+
+    private function renderSplitAbout(): string
+    {
+        $badge = $this->options['badge'] ?? 'À PROPOS';
+        $image = $this->options['image'] ?? ($this->options['src'] ?? '');
+        $btnText = $this->options['btn_text'] ?? ($this->options['button_text'] ?? '');
+        $btnUrl = $this->options['btn_url'] ?? ($this->options['url'] ?? '#');
+
+        $html = '<div class="evo-pb-split">';
+        $html .= '<div class="evo-pb-split-media">';
+        if (!empty($image)) {
+            $html .= '<img src="' . htmlspecialchars((string) $image) . '" alt="' . htmlspecialchars((string) $this->title) . '" loading="lazy" />';
+        } else {
+            $html .= '<div class="evo-pb-split-placeholder"><i class="fa-regular fa-image" style="font-size:2rem;"></i><span>Ajoutez votre photo ou illustration depuis l\'éditeur de section</span></div>';
+        }
+        $html .= '</div>';
+        $html .= '<div class="evo-pb-split-body">';
+        if (!empty($badge)) {
+            $html .= '<span class="evo-pb-badge">' . htmlspecialchars((string) $badge) . '</span>';
+        }
+        if ($this->title) {
+            $html .= '<h2>' . htmlspecialchars((string) $this->title) . '</h2>';
+        }
+        if ($this->content) {
+            $html .= '<div class="content">' . nl2br(htmlspecialchars((string) $this->content)) . '</div>';
+        }
+        if (!empty($btnText)) {
+            $html .= '<a href="' . htmlspecialchars((string) $btnUrl) . '" class="evo-pb-btn-primary">' . htmlspecialchars((string) $btnText) . '</a>';
+        }
+        $html .= '</div></div>';
+        return $html;
+    }
+
+    private function renderTestimonials(): string
+    {
+        $items = is_array($this->options['items'] ?? null) ? $this->options['items'] : [];
+        $html = '<div class="evo-pb-testimonials">';
+        if ($this->title) {
+            $html .= '<h2>' . htmlspecialchars((string) $this->title) . '</h2>';
+        }
+        if ($this->content) {
+            $html .= '<p>' . nl2br(htmlspecialchars((string) $this->content)) . '</p>';
+        }
+        if (!empty($items)) {
+            $html .= '<div class="evo-pb-testimonials-grid">';
+            foreach ($items as $it) {
+                $quote = htmlspecialchars((string) ($it['quote'] ?? ''));
+                $author = htmlspecialchars((string) ($it['author'] ?? ''));
+                $role = htmlspecialchars((string) ($it['role'] ?? ''));
+                $html .= '<blockquote class="evo-pb-testimonial-card">';
+                $html .= '<p class="evo-pb-testimonial-quote">« ' . $quote . ' »</p>';
+                $html .= '<footer class="evo-pb-testimonial-author"><strong>' . $author . '</strong>' . ($role !== '' ? ' · ' . $role : '') . '</footer>';
+                $html .= '</blockquote>';
+            }
+            $html .= '</div>';
+        }
+        $html .= '</div>';
+        return $html;
+    }
+
+    private function renderCtaBanner(): string
+    {
+        $btnText = $this->options['btn_text'] ?? ($this->options['button_text'] ?? 'Nous contacter');
+        $btnUrl = $this->options['btn_url'] ?? ($this->options['url'] ?? '/contact');
+        $html = '<div class="evo-pb-cta-banner">';
+        if ($this->title) {
+            $html .= '<h2>' . htmlspecialchars((string) $this->title) . '</h2>';
+        }
+        if ($this->content) {
+            $html .= '<p>' . nl2br(htmlspecialchars((string) $this->content)) . '</p>';
+        }
+        if (!empty($btnText)) {
+            $html .= '<a href="' . htmlspecialchars((string) $btnUrl) . '" class="evo-pb-btn-primary">' . htmlspecialchars((string) $btnText) . '</a>';
+        }
+        $html .= '</div>';
         return $html;
     }
 

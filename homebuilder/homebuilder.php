@@ -12,6 +12,7 @@ defined('ROOT') or exit('Access denied!');
 
 require_once PLUGINS . 'homebuilder/entities/Block.php';
 require_once PLUGINS . 'homebuilder/entities/BlockManager.php';
+require_once PLUGINS . 'homebuilder/entities/SectionLibrary.php';
 foreach (glob(PLUGINS . 'homebuilder/controllers/*.php') as $controllerFile) {
     require_once $controllerFile;
 }
@@ -61,6 +62,38 @@ function homebuilderRenderHome($param = null)
 
     $controller = new \HomeBuilder\Controllers\HomeBuilderController();
     return $controller->home();
+}
+
+/**
+ * Hook universel PageBuilder : affiche les sections visuelles associées à n'importe quelle page du CMS.
+ */
+function homebuilderRenderPageSections($pageItem = null): void
+{
+    if (!is_object($pageItem) || !method_exists($pageItem, 'getId')) {
+        return;
+    }
+    $pageId = (int) $pageItem->getId();
+    if ($pageId <= 0) {
+        return;
+    }
+
+    $target = 'page_' . $pageId;
+    $targetFile = DATA_PLUGIN . 'homebuilder/pages/' . $target . '.json';
+    if (!is_file($targetFile)) {
+        return;
+    }
+
+    $manager = new \HomeBuilder\Entities\BlockManager($target);
+    $blocks = $manager->getActiveBlocks();
+    if (empty($blocks)) {
+        return;
+    }
+
+    echo '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">';
+    foreach ($blocks as $block) {
+        echo $block->render();
+    }
+    echo '</div>';
 }
 
 /**

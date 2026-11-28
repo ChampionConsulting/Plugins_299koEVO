@@ -1,3 +1,4 @@
 {
-    "core:render-home": "homebuilderRenderHome"
+    "core:render-home": "homebuilderRenderHome",
+    "page:content-footer": "homebuilderRenderPageSections"
 }

@@ -1,14 +1,22 @@
 <section class="homebuilder-dashboard">
-    <!-- En-tête avec barre d'actions -->
+    <!-- En-tête avec barre d'actions & sélecteur universel de page -->
     <header class="hb-topbar">
         <div class="hb-title-group">
             <h2>
                 <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--evo-primary, #0ea5e9);"></i>
-                Constructeur de Page d'Accueil
+                Constructeur Visuel de Pages &amp; Sections
             </h2>
             <p class="hb-subtitle">
-                Composez et organisez visuellement les sections de votre landing page par simple glisser-déposer.
+                Sélectionnez une page du site, insérez une section prête à l'emploi en 1 clic et remplacez simplement vos textes.
             </p>
+            <div style="margin-top: 0.75rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                <label for="hbTargetSelect" style="font-weight: 600; font-size: 0.88rem;">Page ciblée :</label>
+                <select id="hbTargetSelect" onchange="window.location.href='?target=' + encodeURIComponent(this.value);" style="max-width: 320px; padding: 0.4rem 0.75rem; border-radius: 8px;">
+                    {% FOR t IN availableTargets %}
+                        <option value="{{ t.key }}" {% IF t.key == currentTarget %}selected{% ENDIF %}>{{ t.label }}</option>
+                    {% ENDFOR %}
+                </select>
+            </div>
         </div>
         <div class="hb-actions-group">
             {% IF hasBlocks %}
@@ -17,14 +25,41 @@
                 <span id="hbActiveCount">{{ activeCount }}</span> / {{ totalBlocks }} sections actives
             </span>
             {% ENDIF %}
-            <a href="{{ siteHomeUrl }}" target="_blank" class="button secondary hb-btn-preview" title="Ouvrir la page d'accueil dans un nouvel onglet">
-                <i class="fa-regular fa-eye"></i> Voir le site
+            <a href="{{ siteHomeUrl }}" target="_blank" class="button secondary hb-btn-preview" title="Ouvrir la page ciblée dans un nouvel onglet">
+                <i class="fa-regular fa-eye"></i> Voir la page
             </a>
             <button type="button" id="hbOpenCatalogBtn" class="button primary hb-btn-add">
-                <i class="fa-solid fa-plus"></i> Ajouter une section
+                <i class="fa-solid fa-plus"></i> Bloc avancé
             </button>
         </div>
     </header>
+
+    <!-- Bibliothèque de Sections Prêtes à l'Emploi (1 clic, héritage automatique des tokens du thème) -->
+    {% IF sectionPresets %}
+    <div style="margin-bottom: 1.75rem; padding: 1.25rem; border-radius: 14px; border: 1px solid var(--cb-border, #e2e8f0); background: var(--cb-card-bg, #ffffff);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+                <h3 style="margin: 0; font-size: 1.05rem;"><i class="fa-solid fa-layer-group" style="color: #2563eb;"></i> Bibliothèque de Sections Prêtes à l'Emploi</h3>
+                <p style="margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--cb-text-muted, #64748b);">Cliquez sur un modèle pour l'insérer sur cette page : il adopte automatiquement les couleurs et polices de votre thème.</p>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem;">
+            {% FOR preset IN sectionPresets %}
+            <form method="post" action="{{ insertPresetUrl }}" style="margin: 0;">
+                {{ SHOW.tokenField }}
+                <input type="hidden" name="target" value="{{ currentTarget }}" />
+                <input type="hidden" name="preset_id" value="{{ preset.id }}" />
+                <button type="submit" style="width: 100%; text-align: left; padding: 0.9rem 1rem; border-radius: 10px; border: 1px solid var(--cb-border, #cbd5e1); background: var(--cb-bg-alt, #f8fafc); color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 0.35rem;">
+                    <span style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9rem; color: {{ preset.color }};">
+                        <i class="{{ preset.icon }}"></i> {{ preset.label }}
+                    </span>
+                    <span style="font-size: 0.8rem; color: var(--cb-text-muted, #64748b); line-height: 1.4;">{{ preset.description }}</span>
+                </button>
+            </form>
+            {% ENDFOR %}
+        </div>
+    </div>
+    {% ENDIF %}
 
     {% IF hasBlocks %}
         <!-- Canvas visuel des sections réordonnables -->

@@ -1,0 +1,216 @@
+/* ==========================================================================
+   HomeBuilder / SectionBuilder 2.0 — Styles Publics basés sur --evo-*
+   Adaptation automatique Clair & Sombre — Zéro surcharge forcée
+   ========================================================================== */
+
+.evo-pb-sections-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin: 1.5rem 0;
+}
+
+.homepage-block.evo-pb-clean {
+    background: var(--evo-card-bg);
+    color: var(--evo-text);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius-md, 12px);
+    box-shadow: var(--evo-shadow-sm);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.evo-pb-hero {
+    text-align: center;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--evo-surface);
+    border-radius: var(--evo-radius-lg, 14px);
+    border: 1px solid var(--evo-border);
+}
+
+.evo-pb-hero .hero-title {
+    font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+    margin: 0 0 0.85rem;
+    color: var(--evo-text);
+}
+
+.evo-pb-hero .hero-subtitle {
+    max-width: 680px;
+    margin: 0 auto 1.5rem;
+    color: var(--evo-text-muted);
+    font-size: 1.06rem;
+    line-height: 1.65;
+}
+
+.evo-pb-hero .hero-ctas {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.evo-pb-btn-primary,
+.evo-pb-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.68rem 1.35rem;
+    border-radius: var(--evo-radius-md, 10px);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.evo-pb-btn-primary {
+    background: var(--evo-accent);
+    color: var(--evo-accent-text, #ffffff);
+    border: 1px solid var(--evo-accent);
+}
+
+.evo-pb-btn-primary:hover {
+    background: var(--evo-accent-hover);
+    border-color: var(--evo-accent-hover);
+    color: var(--evo-accent-text, #ffffff);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.evo-pb-btn-secondary {
+    background: var(--evo-card-bg);
+    color: var(--evo-text);
+    border: 1px solid var(--evo-border-strong);
+}
+
+.evo-pb-btn-secondary:hover {
+    background: var(--evo-surface-alt);
+    text-decoration: none;
+}
+
+/* Grille 3 colonnes Services */
+.homebuilder-columns-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.35rem;
+}
+
+.homebuilder-columns-grid .col-item {
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius-md, 12px);
+    padding: 1.4rem;
+}
+
+.homebuilder-columns-grid .col-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--evo-accent-soft);
+    color: var(--evo-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 0.85rem;
+}
+
+.homebuilder-columns-grid .col-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.1rem;
+    color: var(--evo-text);
+}
+
+.homebuilder-columns-grid .col-text {
+    margin: 0;
+    color: var(--evo-text-muted);
+    font-size: 0.93rem;
+}
+
+/* Section Split À Propos */
+.evo-pb-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    align-items: center;
+}
+
+.evo-pb-badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    background: var(--evo-accent-soft);
+    color: var(--evo-accent);
+    margin-bottom: 0.65rem;
+}
+
+.evo-pb-split-media img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--evo-radius-md, 12px);
+    display: block;
+}
+
+.evo-pb-split-placeholder {
+    min-height: 220px;
+    border-radius: var(--evo-radius-md, 12px);
+    background: var(--evo-surface);
+    border: 1px dashed var(--evo-border-strong);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--evo-text-muted);
+    padding: 1.5rem;
+    text-align: center;
+}
+
+/* Témoignages */
+.evo-pb-testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.evo-pb-testimonial-card {
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius-md, 12px);
+    padding: 1.4rem;
+    margin: 0;
+}
+
+.evo-pb-testimonial-quote {
+    font-style: italic;
+    margin: 0 0 0.9rem;
+    color: var(--evo-text);
+}
+
+.evo-pb-testimonial-author {
+    font-size: 0.88rem;
+    color: var(--evo-text-muted);
+}
+
+/* Bandeau CTA */
+.evo-pb-cta-banner {
+    text-align: center;
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    border-radius: var(--evo-radius-lg, 14px);
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border-strong);
+}
+
+.evo-pb-cta-banner h2 {
+    margin: 0 0 0.6rem;
+}
+
+.evo-pb-cta-banner p {
+    max-width: 600px;
+    margin: 0 auto 1.35rem;
+    color: var(--evo-text-muted);
+}

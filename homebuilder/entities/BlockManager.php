@@ -9,20 +9,50 @@ defined('ROOT') or exit('Access denied!');
 class BlockManager
 {
     private $configFile;
+    private string $target = 'home';
     private $blocks = [];
 
-    public function __construct()
+    public function __construct(?string $target = 'home')
     {
-        $this->configFile = DATA_PLUGIN . 'homebuilder/blocks.json';
-        if (!file_exists($this->configFile)) {
-            $default = PLUGINS . 'homebuilder/param/blocks.default.json';
-            if (file_exists($default)) {
-                @copy($default, $this->configFile);
-            } else {
+        $cleanTarget = self::sanitizeTarget($target);
+        $this->target = $cleanTarget;
+
+        if ($cleanTarget === 'home') {
+            $this->configFile = DATA_PLUGIN . 'homebuilder/blocks.json';
+            if (!file_exists($this->configFile)) {
+                $default = PLUGINS . 'homebuilder/param/blocks.default.json';
+                if (file_exists($default)) {
+                    @copy($default, $this->configFile);
+                } else {
+                    Util::writeJsonFile($this->configFile, ['blocks' => []]);
+                }
+            }
+        } else {
+            $pagesDir = DATA_PLUGIN . 'homebuilder/pages/';
+            if (!is_dir($pagesDir)) {
+                @mkdir($pagesDir, 0755, true);
+            }
+            $this->configFile = $pagesDir . $cleanTarget . '.json';
+            if (!file_exists($this->configFile)) {
                 Util::writeJsonFile($this->configFile, ['blocks' => []]);
             }
         }
         $this->loadBlocks();
+    }
+
+    public static function sanitizeTarget(?string $target): string
+    {
+        $raw = trim((string) ($target ?? 'home'));
+        if ($raw === '' || $raw === 'home') {
+            return 'home';
+        }
+        $clean = preg_replace('/[^a-zA-Z0-9_-]/', '', $raw);
+        return ($clean !== '' && str_starts_with($clean, 'page_')) ? $clean : 'home';
+    }
+
+    public function getTarget(): string
+    {
+        return $this->target;
     }
 
     /**
@@ -304,8 +334,11 @@ class BlockManager
     {
         return [
             'hero' => 'Bannière Hero',
+            'split_about' => 'Section À propos (2 colonnes)',
+            'columns' => 'Grille de services / avantages',
+            'testimonials' => 'Témoignages clients',
+            'cta_banner' => 'Bandeau Appel à l\'Action',
             'text' => 'Texte & Titre',
-            'columns' => 'Grille d\'avantages',
             'button' => 'Bouton d\'action (CTA)',
             'latest_articles' => 'Derniers articles (Blog)',
             'searchmaps_map' => 'Carte interactive (Commerces & Lieux)',
@@ -332,6 +365,27 @@ class BlockManager
                 'color' => '#8b5cf6',
                 'category' => 'Présentation',
                 'desc' => 'Grand titre percutant, sous-titre, image d\'accroche et boutons d\'action.'
+            ],
+            'split_about' => [
+                'label' => 'Section À propos (2 colonnes)',
+                'icon' => 'fa-solid fa-id-card',
+                'color' => '#7c3aed',
+                'category' => 'Présentation',
+                'desc' => 'Image ou portrait d\'un côté, texte éditorial et bouton de l\'autre.'
+            ],
+            'testimonials' => [
+                'label' => 'Témoignages clients',
+                'icon' => 'fa-solid fa-quote-left',
+                'color' => '#d97706',
+                'category' => 'Preuve sociale',
+                'desc' => 'Cartes de témoignages et retours d\'expérience clients.'
+            ],
+            'cta_banner' => [
+                'label' => 'Bandeau Appel à l\'Action',
+                'icon' => 'fa-solid fa-paper-plane',
+                'color' => '#dc2626',
+                'category' => 'Conversion',
+                'desc' => 'Bandeau centré incitant vos visiteurs à vous contacter.'
             ],
             'text' => [
                 'label' => 'Texte & Titre',
