@@ -72,41 +72,41 @@ class Block extends JsonActiveRecord
     {
         return [
             'container' => [
-                'backgroundColor' => '#ffffff',
-                'color' => '#1e293b',
-                'padding' => '24px',
-                'margin' => '12px 0',
-                'borderRadius' => '12px',
-                'border' => '1px solid #e2e8f0',
-                'boxShadow' => '0 2px 6px rgba(15,23,42,0.05)',
+                'backgroundColor' => 'var(--evo-card-bg, #ffffff)',
+                'color' => 'var(--evo-text, #1e293b)',
+                'padding' => 'clamp(1.5rem, 3vw, 2.5rem)',
+                'margin' => '1.5rem 0',
+                'borderRadius' => 'var(--evo-radius-lg, 16px)',
+                'border' => '1px solid var(--evo-border, #e2e8f0)',
+                'boxShadow' => 'var(--evo-shadow-sm, 0 2px 6px rgba(15,23,42,0.05))',
                 'width' => '100%',
                 'maxWidth' => 'none',
                 'textAlign' => 'left'
             ],
             'title' => [
-                'color' => '#0f172a',
-                'fontSize' => '24px',
+                'color' => 'var(--evo-heading, #0f172a)',
+                'fontSize' => 'clamp(1.4rem, 2.5vw, 1.85rem)',
                 'fontWeight' => 'bold',
-                'marginBottom' => '15px',
+                'marginBottom' => '1rem',
                 'textAlign' => 'left'
             ],
             'content' => [
-                'color' => '#475569',
-                'fontSize' => '16px',
+                'color' => 'var(--evo-text-muted, #475569)',
+                'fontSize' => '1rem',
                 'lineHeight' => '1.65',
-                'marginBottom' => '15px'
+                'marginBottom' => '1rem'
             ],
             'links' => [
-                'color' => '#2563eb',
+                'color' => 'var(--evo-primary, #2563eb)',
                 'textDecoration' => 'underline'
             ],
             'button' => [
-                'backgroundColor' => '#2563eb',
-                'color' => '#ffffff',
-                'padding' => '10px 20px',
-                'borderRadius' => '8px',
+                'backgroundColor' => 'var(--evo-primary, #2563eb)',
+                'color' => 'var(--evo-primary-contrast, #ffffff)',
+                'padding' => '10px 22px',
+                'borderRadius' => 'var(--evo-radius-md, 8px)',
                 'border' => 'none',
-                'fontSize' => '16px',
+                'fontSize' => '1rem',
                 'cursor' => 'pointer'
             ],
             'animation' => [
@@ -119,6 +119,9 @@ class Block extends JsonActiveRecord
 
     public function generateCustomCSS()
     {
+        if (!empty($this->options['use_theme_tokens'])) {
+            return '';
+        }
         $css = '';
         $blockId = 'block-' . $this->id;
 
