@@ -45,6 +45,47 @@ class HomeBuilderAdminController extends AdminController
         return $targets;
     }
 
+    /**
+     * Crée une nouvelle page du site directement depuis le constructeur visuel
+     * (page native du CMS, vide, prête à recevoir des sections).
+     */
+    public function createPage()
+    {
+        if (!$this->validateCsrfToken()) {
+            Show::msg('Jeton de sécurité CSRF invalide.', 'error');
+            $this->core->redirect($this->router->generate('admin-homebuilder'));
+            return;
+        }
+
+        $name = trim(strip_tags((string) ($_POST['page_name'] ?? '')));
+        if ($name === '' || mb_strlen($name) > 120) {
+            Show::msg('Indiquez un nom de page valide (120 caractères maximum).', 'error');
+            $this->core->redirect($this->router->generate('admin-homebuilder'));
+            return;
+        }
+
+        $pageSvc = new \Core\Page\Page();
+        $item = new \Core\Page\PageItem();
+        $item->setName($name);
+        $item->setMainTitle($name);
+        $item->setPosition($pageSvc->makePosition());
+        $item->setIsHomepage(0);
+        $item->setContent('');
+        $item->setIsHidden(0);
+        $item->setStatus('published');
+
+        if (!$pageSvc->save($item) || !$item->getId()) {
+            Show::msg('Impossible de créer la page.', 'error');
+            $this->core->redirect($this->router->generate('admin-homebuilder'));
+            return;
+        }
+
+        // Pré-initialise le fichier de sections de la page
+        new BlockManager('page_' . $item->getId());
+        Show::msg('Page « ' . $name . ' » créée. Ajoutez maintenant vos sections.', 'success');
+        $this->core->redirect($this->router->generate('admin-homebuilder') . '?target=page_' . urlencode((string) $item->getId()));
+    }
+
     public function insertPreset()
     {
         if (!$this->validateCsrfToken()) {
@@ -168,6 +209,8 @@ class HomeBuilderAdminController extends AdminController
         $tpl->set('blockMeta', $blockMeta);
         $tpl->set('sectionPresets', array_values(SectionLibrary::getPresets()));
         $tpl->set('insertPresetUrl', $this->router->generate('admin-homebuilder-insert-preset'));
+        $tpl->set('createPageUrl', $this->router->generate('admin-homebuilder-create-page'));
+        $tpl->set('reorderUrl', $this->router->generate('admin-homebuilder-reorder'));
         $tpl->set('currentTarget', $target);
         $tpl->set('availableTargets', $availableTargets);
         $tpl->set('hasBlocks', count($blocksData) > 0);
@@ -500,12 +543,12 @@ class HomeBuilderAdminController extends AdminController
 
     public function styles($id)
     {
-        $BlockManager = new BlockManager();
+        $BlockManager = new BlockManager($this->resolveCurrentTarget());
         $block = $BlockManager->getBlock($id);
         
         if (!$block) {
             Show::msg('Bloc non trouvé', 'error');
-            header('location:' . $this->router->generate('admin-homebuilder'));
+            header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
             die();
         }
         
@@ -578,8 +621,8 @@ class HomeBuilderAdminController extends AdminController
             'block_type' => $block->getType(),
             'block_html' => $block->render(),
             'styles' => $styles,
-            'edit_link' => $this->router->generate('admin-homebuilder-styles-send', ['id' => $block->getId()]),
-            'back_link' => $this->router->generate('admin-homebuilder')
+            'edit_link' => $this->router->generate('admin-homebuilder-styles-send', ['id' => $block->getId()]) . '?target=' . urlencode($this->resolveCurrentTarget()),
+            'back_link' => $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget())
         ];
 
         // Variables booléennes pour le type de fond
@@ -629,12 +672,12 @@ class HomeBuilderAdminController extends AdminController
 
     public function stylesSend($id)
     {
-        $BlockManager = new BlockManager();
+        $BlockManager = new BlockManager($this->resolveCurrentTarget());
         $block = $BlockManager->getBlock($id);
         
         if (!$block) {
             Show::msg('Bloc non trouvé', 'error');
-            header('location:' . $this->router->generate('admin-homebuilder'));
+            header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
             die();
         }
         
@@ -651,7 +694,7 @@ class HomeBuilderAdminController extends AdminController
             Show::msg('Erreur lors de l\'application des styles', 'error');
         }
         
-        header('location:' . $this->router->generate('admin-homebuilder'));
+        header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
         die();
     }
 

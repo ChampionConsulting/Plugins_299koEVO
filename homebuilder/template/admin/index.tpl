@@ -33,6 +33,16 @@
             </button>
         </div>
     </header>
+    <div class="hb-builder-layout">
+        <div class="hb-builder-left">
+    <!-- Création d'une nouvelle page du site -->
+    <form method="post" action="{{ createPageUrl }}" class="hb-newpage-form">
+        {{ SHOW.tokenField }}
+        <i class="fa-solid fa-file-circle-plus"></i>
+        <input type="text" name="page_name" maxlength="120" required placeholder="Nom de la nouvelle page (ex : Nos services)" />
+        <button type="submit" class="button primary"><i class="fa-solid fa-plus"></i> Créer la page</button>
+    </form>
+
 
     <!-- Bibliothèque de Sections Prêtes à l'Emploi (1 clic, héritage automatique des tokens du thème) -->
     {% IF sectionPresets %}
@@ -140,6 +150,26 @@
             </button>
         </div>
     {% ENDIF %}
+        </div>
+
+        <!-- Prévisualisation en direct de la page réelle (rendu exact du thème actif) -->
+        <aside class="hb-preview-panel" aria-label="Prévisualisation en direct">
+            <div class="hb-preview-toolbar">
+                <span class="hb-preview-title"><i class="fa-solid fa-eye"></i> Aperçu en direct</span>
+                <div class="hb-device-pills">
+                    <button type="button" class="hb-device-btn is-active" data-device="desktop" title="Ordinateur"><i class="fa-solid fa-desktop"></i></button>
+                    <button type="button" class="hb-device-btn" data-device="tablet" title="Tablette"><i class="fa-solid fa-tablet-screen-button"></i></button>
+                    <button type="button" class="hb-device-btn" data-device="mobile" title="Mobile"><i class="fa-solid fa-mobile-screen"></i></button>
+                    <button type="button" class="hb-device-btn" id="hbPreviewRefresh" title="Actualiser l'aperçu"><i class="fa-solid fa-rotate"></i></button>
+                    <a class="hb-device-btn" href="{{ siteHomeUrl }}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
+            </div>
+            <div class="hb-preview-frame-wrap" id="hbPreviewWrap" data-device="desktop">
+                <iframe id="hbPreviewFrame" class="hb-preview-frame" src="{{ siteHomeUrl }}" title="Aperçu de la page" loading="lazy"></iframe>
+            </div>
+        </aside>
+
+    </div>
 
     <!-- Modale Bibliothèque de Sections (Catalogue Visuel) -->
     <div id="hbCatalogModal" class="hb-modal-overlay" style="display: none;">
@@ -181,6 +211,25 @@
 
 <!-- Styles Scannés & Scannables pour le Builder -->
 <style>
+.hb-builder-layout { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(380px, 1fr); gap: 1.5rem; align-items: start; }
+.hb-builder-left { min-width: 0; }
+.hb-newpage-form { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; border: 1px dashed var(--cb-border, #cbd5e1); border-radius: 12px; background: var(--cb-card-bg, #ffffff); }
+.hb-newpage-form i.fa-file-circle-plus { color: var(--evo-primary, #2563eb); font-size: 1.2rem; }
+.hb-newpage-form input[type="text"] { flex: 1; min-width: 0; }
+.hb-preview-panel { position: sticky; top: 82px; background: var(--cb-card-bg, #ffffff); border: 1px solid var(--cb-border, #e2e8f0); border-radius: 14px; padding: 0.9rem; }
+.hb-preview-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+.hb-preview-title { font-weight: 700; font-size: 0.9rem; }
+.hb-device-pills { display: inline-flex; gap: 0.3rem; }
+.hb-device-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--cb-border, #cbd5e1); background: var(--cb-bg-alt, #f8fafc); color: var(--cb-text, #334155); cursor: pointer; text-decoration: none; }
+.hb-device-btn.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+.hb-preview-frame-wrap { background: var(--cb-bg-alt, #eef2f7); border-radius: 10px; padding: 0.5rem; height: calc(100vh - 220px); min-height: 460px; display: flex; justify-content: center; overflow: hidden; }
+.hb-preview-frame { width: 100%; height: 100%; border: 0; border-radius: 8px; background: #ffffff; transition: width 0.25s ease; }
+.hb-preview-frame-wrap[data-device="tablet"] .hb-preview-frame { width: 768px; max-width: 100%; }
+.hb-preview-frame-wrap[data-device="mobile"] .hb-preview-frame { width: 390px; max-width: 100%; }
+:root[data-theme="dark"] .hb-newpage-form, :root[data-theme="dark"] .hb-preview-panel, html[data-theme="dark"] .hb-newpage-form, html[data-theme="dark"] .hb-preview-panel { background: #1e293b; border-color: #334155; }
+:root[data-theme="dark"] .hb-device-btn:not(.is-active), html[data-theme="dark"] .hb-device-btn:not(.is-active) { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+:root[data-theme="dark"] .hb-preview-frame-wrap, html[data-theme="dark"] .hb-preview-frame-wrap { background: #0f172a; }
+@media (max-width: 1100px) { .hb-builder-layout { grid-template-columns: 1fr; } .hb-preview-panel { position: static; } .hb-preview-frame-wrap { height: 520px; } }
 .homebuilder-dashboard {
     max-width: 1100px;
     margin: 0 auto;
@@ -643,6 +692,22 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // 0. Prévisualisation en direct : rafraîchissement et appareils
+    const frame = document.getElementById('hbPreviewFrame');
+    const wrap = document.getElementById('hbPreviewWrap');
+    window.hbRefreshPreview = function() {
+        if (!frame) return;
+        try { frame.contentWindow.location.reload(); } catch (e) { frame.src = frame.src; }
+    };
+    const refreshBtn = document.getElementById('hbPreviewRefresh');
+    if (refreshBtn) refreshBtn.addEventListener('click', window.hbRefreshPreview);
+    document.querySelectorAll('.hb-device-btn[data-device]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.hb-device-btn[data-device]').forEach(function(b) { b.classList.toggle('is-active', b === btn); });
+            if (wrap) wrap.dataset.device = btn.dataset.device;
+        });
+    });
+
     // 1. Réordonnancement Glisser-Déposer avec SortableJS
     const container = document.getElementById('sortable-blocks');
     if (container) {
@@ -662,12 +727,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 fetch('{{ ROUTER.generate("admin-homebuilder-reorder") }}', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ blocks: blocks })
+                    body: JSON.stringify({ blocks: blocks, target: '{{ currentTarget }}' })
                 })
                 .then(r => r.json())
                 .then(data => {
                     if (!data.success) {
                         console.error('Erreur réordonnancement:', data.error);
+                    } else if (window.hbRefreshPreview) {
+                        window.hbRefreshPreview();
                     }
                 })
                 .catch(err => console.error('Erreur réseau:', err));
@@ -698,6 +765,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         card.classList.add('is-disabled');
                         if (statusLabel) statusLabel.innerHTML = '<span class="status-text-off">Masqué</span>';
                     }
+                    if (window.hbRefreshPreview) window.hbRefreshPreview();
                     // Mettre à jour le compteur global
                     if (activeCounter) {
                         const count = document.querySelectorAll('.hb-section-card:not(.is-disabled)').length;

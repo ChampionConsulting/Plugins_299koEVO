@@ -27,3 +27,4 @@ $router->map('POST', '/admin/homebuilder/edit/send/[*:id]', 'HomeBuilder\\Contro
 $router->map('GET', '/admin/homebuilder/styles/[*:id]', 'HomeBuilder\\Controllers\\HomeBuilderAdminController#styles', 'admin-homebuilder-styles');
 $router->map('POST', '/admin/homebuilder/styles/send/[*:id]', 'HomeBuilder\\Controllers\\HomeBuilderAdminController#stylesSend', 'admin-homebuilder-styles-send');
 $router->map('POST', '/admin/homebuilder/insert-preset', 'HomeBuilder\\Controllers\\HomeBuilderAdminController#insertPreset', 'admin-homebuilder-insert-preset');
+$router->map('POST', '/admin/homebuilder/create-page', 'HomeBuilder\\Controllers\\HomeBuilderAdminController#createPage', 'admin-homebuilder-create-page');
