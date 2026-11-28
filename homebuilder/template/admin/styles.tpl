@@ -1,4 +1,18 @@
-<style>#content.homebuilder-admin { max-width: none; padding-left: 20px; padding-right: 20px; }</style>
+<style>
+html body #container #body #content_mask #content:has(.hb-studio-header),
+html body #container #body #content_mask #content.homebuilder-admin {
+    max-width: 100%;
+    width: 100%;
+    padding: 12px 20px;
+    box-sizing: border-box;
+    margin: 0;
+}
+html body #container #body:has(.hb-studio-header),
+html body #container #body #content_mask:has(.hb-studio-header) {
+    max-width: 100%;
+    width: 100%;
+}
+</style>
 <section class="overflow-auto">
     <header class="hb-studio-header">
         <div class="hb-header-title">
@@ -288,6 +302,53 @@
                             <button type="button" class="hb-preset-card" data-preset="gradient-ocean">
                                 <span class="hb-preset-badge" style="background:linear-gradient(135deg, #0284c7, #0d9488);"></span>
                                 <div><strong>Océan & Émeraude</strong><small>Dégradé bleu azur vers vert d'eau</small></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANNEAU 6 : ANIMATIONS AU SCROLL (STYLE SALIENT) -->
+                <div class="hb-control-panel">
+                    <div class="hb-panel-title">
+                        <i class="fa-solid fa-play"></i> Animation d'apparition (au défilement)
+                    </div>
+                    <div class="hb-panel-body">
+                        <div class="hb-form-group">
+                            <label for="animation_type">Effet d'apparition</label>
+                            <select id="animation_type" name="animation_type" class="hb-select">
+                                <option value="none" {% IF animNone %}selected{% ENDIF %}>Aucune animation (fixe)</option>
+                                <option value="fade-in-up" {% IF animFadeInUp %}selected{% ENDIF %}>Fondu montant doux (Fade In Up)</option>
+                                <option value="fade-in-down" {% IF animFadeInDown %}selected{% ENDIF %}>Fondu descendant (Fade In Down)</option>
+                                <option value="fade-in-left" {% IF animFadeInLeft %}selected{% ENDIF %}>Glissement depuis la gauche (Slide Left)</option>
+                                <option value="fade-in-right" {% IF animFadeInRight %}selected{% ENDIF %}>Glissement depuis la droite (Slide Right)</option>
+                                <option value="zoom-in" {% IF animZoomIn %}selected{% ENDIF %}>Zoom doux d'apparition (Zoom In)</option>
+                                <option value="flip-up" {% IF animFlipUp %}selected{% ENDIF %}>Révélation 3D élégante (Flip Up)</option>
+                            </select>
+                        </div>
+
+                        <div class="hb-field-pair" id="anim-timing-controls">
+                            <div class="hb-form-group">
+                                <label for="animation_delay">Délai d'attente</label>
+                                <select id="animation_delay" name="animation_delay" class="hb-select">
+                                    <option value="0s" {% IF styles.animation.delay == '0s' %}selected{% ENDIF %}>Immédiat (0s)</option>
+                                    <option value="0.15s" {% IF styles.animation.delay == '0.15s' %}selected{% ENDIF %}>Court (0.15s)</option>
+                                    <option value="0.3s" {% IF styles.animation.delay == '0.3s' %}selected{% ENDIF %}>Moyen (0.3s)</option>
+                                    <option value="0.5s" {% IF styles.animation.delay == '0.5s' %}selected{% ENDIF %}>Long (0.5s)</option>
+                                </select>
+                            </div>
+                            <div class="hb-form-group">
+                                <label for="animation_duration">Vitesse de l'effet</label>
+                                <select id="animation_duration" name="animation_duration" class="hb-select">
+                                    <option value="0.4s" {% IF styles.animation.duration == '0.4s' %}selected{% ENDIF %}>Rapide (0.4s)</option>
+                                    <option value="0.7s" {% IF styles.animation.duration == '0.7s' || !styles.animation.duration %}selected{% ENDIF %}>Fluide & Naturel (0.7s)</option>
+                                    <option value="1s" {% IF styles.animation.duration == '1s' %}selected{% ENDIF %}>Doux & Posé (1.0s)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 10px;">
+                            <button type="button" id="btn-replay-animation" class="button secondary small" style="width: 100%; justify-content: center;">
+                                <i class="fa-solid fa-rotate-right"></i> Rejouer l'animation en direct
                             </button>
                         </div>
                     </div>
@@ -893,5 +954,48 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialisation
     updateLivePreview();
+
+    // Test de l'animation en direct
+    function triggerAnimationPreview() {
+        var animType = document.getElementById('animation_type').value;
+        var animDelay = document.getElementById('animation_delay').value;
+        var animDuration = document.getElementById('animation_duration').value;
+        var targetBlock = document.querySelector(selector);
+        if (!targetBlock) return;
+
+        if (animType === 'none') {
+            targetBlock.style.transition = 'none';
+            targetBlock.style.opacity = '1';
+            targetBlock.style.transform = 'none';
+            return;
+        }
+
+        targetBlock.style.transition = 'none';
+        targetBlock.style.opacity = '0';
+        if (animType === 'fade-in-up') targetBlock.style.transform = 'translateY(40px)';
+        else if (animType === 'fade-in-down') targetBlock.style.transform = 'translateY(-40px)';
+        else if (animType === 'fade-in-left') targetBlock.style.transform = 'translateX(-50px)';
+        else if (animType === 'fade-in-right') targetBlock.style.transform = 'translateX(50px)';
+        else if (animType === 'zoom-in') targetBlock.style.transform = 'scale(0.92)';
+        else if (animType === 'flip-up') targetBlock.style.transform = 'perspective(800px) rotateX(20deg) translateY(30px)';
+
+        requestAnimationFrame(function() {
+            setTimeout(function() {
+                targetBlock.style.transition = 'opacity ' + animDuration + ' cubic-bezier(0.16, 1, 0.3, 1), transform ' + animDuration + ' cubic-bezier(0.16, 1, 0.3, 1)';
+                targetBlock.style.transitionDelay = animDelay;
+                targetBlock.style.opacity = '1';
+                targetBlock.style.transform = 'none';
+            }, 30);
+        });
+    }
+
+    var replayBtn = document.getElementById('btn-replay-animation');
+    if (replayBtn) {
+        replayBtn.addEventListener('click', triggerAnimationPreview);
+    }
+    var animSelect = document.getElementById('animation_type');
+    if (animSelect) {
+        animSelect.addEventListener('change', triggerAnimationPreview);
+    }
 });
 </script>

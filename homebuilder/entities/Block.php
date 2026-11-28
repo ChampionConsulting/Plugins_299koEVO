@@ -72,42 +72,47 @@ class Block extends JsonActiveRecord
     {
         return [
             'container' => [
-                'backgroundColor' => 'var(--evo-card-bg, #ffffff)',
-                'color' => 'var(--evo-text, #1e293b)',
+                'backgroundColor' => '#ffffff',
+                'color' => '#1e293b',
                 'padding' => '24px',
                 'margin' => '12px 0',
-                'borderRadius' => 'var(--evo-radius-md, 12px)',
-                'border' => '1px solid var(--evo-border, #e2e8f0)',
-                'boxShadow' => 'var(--evo-shadow-sm, 0 2px 6px rgba(15,23,42,0.05))',
+                'borderRadius' => '12px',
+                'border' => '1px solid #e2e8f0',
+                'boxShadow' => '0 2px 6px rgba(15,23,42,0.05)',
                 'width' => '100%',
                 'maxWidth' => 'none',
                 'textAlign' => 'left'
             ],
             'title' => [
-                'color' => 'var(--evo-text, #0f172a)',
+                'color' => '#0f172a',
                 'fontSize' => '24px',
                 'fontWeight' => 'bold',
                 'marginBottom' => '15px',
                 'textAlign' => 'left'
             ],
             'content' => [
-                'color' => 'var(--evo-text-muted, #64748b)',
+                'color' => '#475569',
                 'fontSize' => '16px',
                 'lineHeight' => '1.65',
                 'marginBottom' => '15px'
             ],
             'links' => [
-                'color' => 'var(--evo-accent, #1d4ed8)',
+                'color' => '#2563eb',
                 'textDecoration' => 'underline'
             ],
             'button' => [
-                'backgroundColor' => 'var(--evo-accent, #1d4ed8)',
-                'color' => 'var(--evo-accent-text, #ffffff)',
+                'backgroundColor' => '#2563eb',
+                'color' => '#ffffff',
                 'padding' => '10px 20px',
-                'borderRadius' => 'var(--evo-radius-sm, 8px)',
+                'borderRadius' => '8px',
                 'border' => 'none',
                 'fontSize' => '16px',
                 'cursor' => 'pointer'
+            ],
+            'animation' => [
+                'type' => 'none',
+                'delay' => '0s',
+                'duration' => '0.7s'
             ]
         ];
     }
@@ -193,11 +198,20 @@ class Block extends JsonActiveRecord
     {
         $blockId = 'block-' . $this->id;
         $useThemeTokens = !empty($this->options['use_theme_tokens']);
-        $customCSS = $useThemeTokens ? '' : $this->generateCustomCSS();
+        $customCSS = $this->generateCustomCSS();
         $html = '';
         if (!empty($customCSS)) $html .= "<style>$customCSS</style>";
         $cleanClass = ($useThemeTokens ? ' evo-pb-clean' : '') . ($this->isActive() ? '' : ' hb-preview-inactive');
-        $html .= '<div id="' . $blockId . '" class="homepage-block homepage-block-' . $this->type . $cleanClass . '">';
+        
+        $animAttrs = '';
+        if (!empty($this->styles['animation']['type']) && $this->styles['animation']['type'] !== 'none') {
+            $animType = htmlspecialchars((string)$this->styles['animation']['type']);
+            $animDelay = htmlspecialchars((string)($this->styles['animation']['delay'] ?? '0s'));
+            $animDuration = htmlspecialchars((string)($this->styles['animation']['duration'] ?? '0.7s'));
+            $animAttrs = ' data-hb-anim="' . $animType . '" data-hb-delay="' . $animDelay . '" data-hb-duration="' . $animDuration . '" style="--hb-anim-del:' . $animDelay . ';--hb-anim-dur:' . $animDuration . ';"';
+        }
+
+        $html .= '<div id="' . $blockId . '" class="homepage-block homepage-block-' . $this->type . $cleanClass . '"' . $animAttrs . '>';
         
         $typeNormalized = str_replace(' ', '', ucwords(str_replace('_', ' ', $this->type)));
         $method = 'render' . $typeNormalized;
@@ -211,11 +225,53 @@ class Block extends JsonActiveRecord
         return $html;
     }
 
+    public static function formatContent(string $raw): string
+    {
+        $content = trim($raw);
+        if ($content === '') return '';
+        $paragraphs = preg_split('/\n\s*\n/', $content);
+        $html = '';
+        foreach ($paragraphs as $para) {
+            $para = trim($para);
+            if ($para === '') continue;
+            $lines = explode("\n", $para);
+            $isList = true;
+            foreach ($lines as $line) {
+                $l = trim($line);
+                if ($l !== '' && !str_starts_with($l, '•') && !str_starts_with($l, '-') && !str_starts_with($l, '*')) {
+                    $isList = false;
+                    break;
+                }
+            }
+            if ($isList && count($lines) > 0) {
+                $html .= '<ul class="evo-list">';
+                foreach ($lines as $line) {
+                    $l = trim($line, " \t\n\r\0\x0B•-*");
+                    if ($l !== '') {
+                        $html .= '<li>' . self::formatInline(htmlspecialchars($l)) . '</li>';
+                    }
+                }
+                $html .= '</ul>';
+            } else {
+                $html .= '<p>' . self::formatInline(nl2br(htmlspecialchars($para))) . '</p>';
+            }
+        }
+        return $html;
+    }
+
+    public static function formatInline(string $str): string
+    {
+        $str = preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $str);
+        $str = preg_replace('/\[(.*?)\]\((.*?)\)/', '<a href="$2">$1</a>', $str);
+        return $str;
+    }
+
     private function renderText()
     {
-        $html = '';
-        if ($this->title) $html .= '<h2>' . htmlspecialchars($this->title) . '</h2>';
-        $html .= '<div class="content">' . nl2br(htmlspecialchars($this->content)) . '</div>';
+        $html = '<div class="homebuilder-text-section"><div class="container text-inner">';
+        if ($this->title) $html .= '<h2 class="section-title">' . htmlspecialchars($this->title) . '</h2>';
+        $html .= '<div class="content">' . self::formatContent((string)$this->content) . '</div>';
+        $html .= '</div></div>';
         return $html;
     }
 
@@ -287,9 +343,12 @@ class Block extends JsonActiveRecord
 
     private function renderHtml()
     {
+        $showTitle = !empty($this->options['show_title']);
         $html = '';
-        if ($this->title) $html .= '<h2>' . htmlspecialchars($this->title) . '</h2>';
-        $html .= '<div class="content">' . $this->content . '</div>';
+        if ($showTitle && $this->title) {
+            $html .= '<h2 class="homepage-block-title">' . htmlspecialchars($this->title) . '</h2>';
+        }
+        $html .= $this->content;
         return $html;
     }
 
@@ -377,15 +436,26 @@ class Block extends JsonActiveRecord
 
     private function renderHero(): string
     {
+        $badge = $this->options['badge'] ?? '';
         $subtitle = $this->options['subtitle'] ?? '';
         $btnText1 = $this->options['btn1_text'] ?? '';
         $btnUrl1 = $this->options['btn1_url'] ?? '';
         $btnText2 = $this->options['btn2_text'] ?? '';
         $btnUrl2 = $this->options['btn2_url'] ?? '';
         $image = $this->options['image'] ?? '';
+        $isParallax = !empty($this->options['parallax']) && !empty($image);
+        $parallaxSpeed = $this->options['parallax_speed'] ?? '0.35';
 
-        $html = '<div class="homebuilder-hero-section' . (!empty($image) ? ' with-bg' : '') . '"' . (!empty($image) ? ' style="background-image:url(\'' . htmlspecialchars($image) . '\');"' : '') . '>';
+        if ($isParallax) {
+            $html = '<div class="homebuilder-hero-section with-bg is-parallax" data-hb-parallax="' . htmlspecialchars((string)$parallaxSpeed) . '">';
+            $html .= '<div class="hb-parallax-bg" style="background-image:url(\'' . htmlspecialchars($image) . '\');"></div>';
+        } else {
+            $html = '<div class="homebuilder-hero-section' . (!empty($image) ? ' with-bg' : '') . '"' . (!empty($image) ? ' style="background-image:url(\'' . htmlspecialchars($image) . '\');"' : '') . '>';
+        }
         $html .= '<div class="hero-inner">';
+        if ($badge) {
+            $html .= '<span class="hero-badge">' . htmlspecialchars($badge) . '</span>';
+        }
         if ($this->title) {
             $html .= '<h1 class="hero-title">' . htmlspecialchars($this->title) . '</h1>';
         }
@@ -419,15 +489,30 @@ class Block extends JsonActiveRecord
             $html .= '<p class="section-desc">' . nl2br(htmlspecialchars($this->content)) . '</p>';
         }
         if (!empty($items) && is_array($items)) {
-            $html .= '<div class="homebuilder-columns-grid">';
+            $hasAnyImage = false;
+            foreach ($items as $c) {
+                if (!empty($c['image'])) { $hasAnyImage = true; break; }
+            }
+            $html .= '<div class="homebuilder-columns-grid' . ($hasAnyImage ? ' has-image-cards' : '') . '">';
             foreach ($items as $col) {
-                $icon = !empty($col['icon']) ? htmlspecialchars($col['icon']) : 'fa-solid fa-check';
-                $title = !empty($col['title']) ? htmlspecialchars($col['title']) : '';
-                $text = !empty($col['text']) ? htmlspecialchars($col['text']) : '';
-                $html .= '<div class="col-item">';
-                $html .= '<div class="col-icon"><i class="' . $icon . '"></i></div>';
-                if ($title) $html .= '<h3 class="col-title">' . htmlspecialchars($title) . '</h3>';
-                if ($text) $html .= '<p class="col-text">' . nl2br(htmlspecialchars($text)) . '</p>';
+                $icon = !empty($col['icon']) ? htmlspecialchars((string)$col['icon']) : '';
+                $image = !empty($col['image']) ? htmlspecialchars((string)$col['image']) : '';
+                $title = !empty($col['title']) ? (string)$col['title'] : '';
+                $text = !empty($col['text']) ? (string)$col['text'] : '';
+                $btnText = !empty($col['btn_text']) ? (string)$col['btn_text'] : '';
+                $btnUrl = !empty($col['btn_url']) ? (string)$col['btn_url'] : '#';
+
+                $html .= '<div class="col-item' . ($image ? ' has-image' : '') . '">';
+                if ($image) {
+                    $html .= '<div class="col-image-wrap" style="background-image:url(\'' . $image . '\');"><img src="' . $image . '" alt="' . htmlspecialchars($title) . '" class="col-image" loading="lazy" /></div>';
+                } elseif ($icon) {
+                    $html .= '<div class="col-icon"><i class="' . $icon . '"></i></div>';
+                }
+                $html .= '<div class="col-content">';
+                if ($title !== '') $html .= '<h3 class="col-title">' . htmlspecialchars($title) . '</h3>';
+                if ($text !== '') $html .= '<div class="col-text">' . self::formatContent($text) . '</div>';
+                if ($btnText !== '') $html .= '<div class="col-btn-wrap"><a href="' . htmlspecialchars($btnUrl) . '" class="btn col-btn">' . htmlspecialchars($btnText) . '</a></div>';
+                $html .= '</div>';
                 $html .= '</div>';
             }
             $html .= '</div>';
@@ -476,12 +561,15 @@ class Block extends JsonActiveRecord
 
     private function renderSplitAbout(): string
     {
-        $badge = $this->options['badge'] ?? 'À PROPOS';
+        $badge = $this->options['badge'] ?? '';
         $image = $this->options['image'] ?? ($this->options['src'] ?? '');
         $btnText = $this->options['btn_text'] ?? ($this->options['button_text'] ?? '');
         $btnUrl = $this->options['btn_url'] ?? ($this->options['url'] ?? '#');
+        $btnText2 = $this->options['btn2_text'] ?? '';
+        $btnUrl2 = $this->options['btn2_url'] ?? '#';
+        $reversed = !empty($this->options['reversed']) || !empty($this->options['reverse']);
 
-        $html = '<div class="evo-pb-split">';
+        $html = '<div class="evo-pb-split' . ($reversed ? ' is-reversed' : '') . '">';
         $html .= '<div class="evo-pb-split-media">';
         if (!empty($image)) {
             $html .= '<img src="' . htmlspecialchars((string) $image) . '" alt="' . htmlspecialchars((string) $this->title) . '" loading="lazy" />';
@@ -491,16 +579,23 @@ class Block extends JsonActiveRecord
         $html .= '</div>';
         $html .= '<div class="evo-pb-split-body">';
         if (!empty($badge)) {
-            $html .= '<span class="evo-pb-badge">' . htmlspecialchars((string) $badge) . '</span>';
+            $html .= '<div class="evo-pb-badge-wrapper"><span class="evo-pb-badge">' . htmlspecialchars((string) $badge) . '</span></div>';
         }
         if ($this->title) {
             $html .= '<h2>' . htmlspecialchars((string) $this->title) . '</h2>';
         }
         if ($this->content) {
-            $html .= '<div class="content">' . nl2br(htmlspecialchars((string) $this->content)) . '</div>';
+            $html .= '<div class="content">' . self::formatContent((string)$this->content) . '</div>';
         }
-        if (!empty($btnText)) {
-            $html .= '<a href="' . htmlspecialchars((string) $btnUrl) . '" class="evo-pb-btn-primary">' . htmlspecialchars((string) $btnText) . '</a>';
+        if (!empty($btnText) || !empty($btnText2)) {
+            $html .= '<div class="evo-pb-split-actions">';
+            if (!empty($btnText)) {
+                $html .= '<a href="' . htmlspecialchars((string) $btnUrl) . '" class="evo-pb-btn evo-pb-btn-primary">' . htmlspecialchars((string) $btnText) . '</a>';
+            }
+            if (!empty($btnText2)) {
+                $html .= '<a href="' . htmlspecialchars((string) $btnUrl2) . '" class="evo-pb-btn evo-pb-btn-secondary">' . htmlspecialchars((string) $btnText2) . '</a>';
+            }
+            $html .= '</div>';
         }
         $html .= '</div></div>';
         return $html;
@@ -537,7 +632,19 @@ class Block extends JsonActiveRecord
     {
         $btnText = $this->options['btn_text'] ?? ($this->options['button_text'] ?? 'Nous contacter');
         $btnUrl = $this->options['btn_url'] ?? ($this->options['url'] ?? '/contact');
-        $html = '<div class="evo-pb-cta-banner">';
+        $image = $this->options['image'] ?? '';
+        $isParallax = !empty($this->options['parallax']) && !empty($image);
+        $parallaxSpeed = $this->options['parallax_speed'] ?? '0.25';
+
+        $classes = 'evo-pb-cta-banner' . ($image ? ' with-bg' : '') . ($isParallax ? ' is-parallax' : '');
+        $dataAttrs = $isParallax ? ' data-hb-parallax="' . htmlspecialchars((string)$parallaxSpeed) . '"' : '';
+        $styleAttr = ($image && !$isParallax) ? ' style="background-image:url(\'' . htmlspecialchars($image) . '\');"' : '';
+
+        $html = '<div class="' . $classes . '"' . $dataAttrs . $styleAttr . '>';
+        if ($isParallax) {
+            $html .= '<div class="hb-parallax-bg" style="background-image:url(\'' . htmlspecialchars($image) . '\');"></div>';
+        }
+        $html .= '<div class="cta-inner">';
         if ($this->title) {
             $html .= '<h2>' . htmlspecialchars((string) $this->title) . '</h2>';
         }
@@ -545,10 +652,118 @@ class Block extends JsonActiveRecord
             $html .= '<p>' . nl2br(htmlspecialchars((string) $this->content)) . '</p>';
         }
         if (!empty($btnText)) {
-            $html .= '<a href="' . htmlspecialchars((string) $btnUrl) . '" class="evo-pb-btn-primary">' . htmlspecialchars((string) $btnText) . '</a>';
+            $html .= '<a href="' . htmlspecialchars((string) $btnUrl) . '" class="btn btn-primary cta-btn">' . htmlspecialchars((string) $btnText) . '</a>';
         }
-        $html .= '</div>';
+        $html .= '</div></div>';
         return $html;
+    }
+
+    private function renderTitleIntro(): string
+    {
+        $h = '';
+        if ($this->title) {
+            $h .= '<h2 class="section-title">' . htmlspecialchars((string) $this->title) . '</h2>';
+        }
+        if ($this->content) {
+            $h .= '<p class="section-desc">' . nl2br(htmlspecialchars((string) $this->content)) . '</p>';
+        }
+        return $h;
+    }
+
+    private function renderStats(): string
+    {
+        $items = is_array($this->options['items'] ?? null) ? $this->options['items'] : [];
+        $hasSplit = !empty($this->title) || !empty($this->content);
+        $html = '<div class="evo-pb-stats' . ($hasSplit ? ' evo-pb-stats-split' : '') . '">';
+        if ($hasSplit) {
+            $html .= '<div class="evo-pb-stats-intro">';
+            if (!empty($this->title)) {
+                $html .= '<h2 class="evo-section-title">' . htmlspecialchars((string) $this->title) . '</h2>';
+            }
+            if (!empty($this->content)) {
+                $html .= '<div class="content evo-intro-text">' . self::formatContent((string) $this->content) . '</div>';
+            }
+            $html .= '</div>';
+        }
+        $html .= '<div class="evo-pb-stats-grid">';
+        foreach ($items as $it) {
+            $val = $it['value'] ?? ($it['title'] ?? '');
+            $lbl = $it['label'] ?? ($it['text'] ?? '');
+            $src = $it['source'] ?? '';
+            $html .= '<div class="evo-pb-stat">';
+            if (!empty($val)) {
+                $html .= '<div class="evo-pb-stat-value">' . htmlspecialchars((string) $val) . '</div>';
+            }
+            if (!empty($lbl)) {
+                $html .= '<div class="evo-pb-stat-label">' . htmlspecialchars((string) $lbl) . '</div>';
+            }
+            if (!empty($src)) {
+                $html .= '<div class="evo-pb-stat-source">' . htmlspecialchars((string) $src) . '</div>';
+            }
+            $html .= '</div>';
+        }
+        $html .= '</div></div>';
+        return $html;
+    }
+
+    private function renderSteps(): string
+    {
+        $items = is_array($this->options['items'] ?? null) ? $this->options['items'] : [];
+        $html = '<div class="evo-pb-steps">' . $this->renderTitleIntro() . '<ol class="evo-pb-steps-list">';
+        foreach ($items as $it) {
+            $html .= '<li class="evo-pb-step"><h3>' . htmlspecialchars((string) ($it['title'] ?? '')) . '</h3>'
+                . '<p>' . nl2br(htmlspecialchars((string) ($it['text'] ?? ''))) . '</p></li>';
+        }
+        return $html . '</ol></div>';
+    }
+
+    private function renderPricing(): string
+    {
+        $items = is_array($this->options['items'] ?? null) ? $this->options['items'] : [];
+        $html = '<div class="evo-pb-pricing">' . $this->renderTitleIntro() . '<div class="evo-pb-pricing-grid">';
+        foreach ($items as $it) {
+            $html .= '<div class="evo-pb-plan"><h3 class="evo-pb-plan-name">' . htmlspecialchars((string) ($it['name'] ?? '')) . '</h3>'
+                . '<div class="evo-pb-plan-price">' . htmlspecialchars((string) ($it['price'] ?? '')) . '</div><ul class="evo-pb-plan-features">';
+            foreach ((array) ($it['features'] ?? []) as $f) {
+                if (trim((string) $f) !== '') {
+                    $html .= '<li>' . htmlspecialchars((string) $f) . '</li>';
+                }
+            }
+            $html .= '</ul>';
+            if (!empty($it['btn_text'])) {
+                $html .= '<a class="evo-pb-btn-primary" href="' . htmlspecialchars((string) ($it['btn_url'] ?? '#')) . '">' . htmlspecialchars((string) $it['btn_text']) . '</a>';
+            }
+            $html .= '</div>';
+        }
+        return $html . '</div></div>';
+    }
+
+    private function renderFaq(): string
+    {
+        $items = is_array($this->options['items'] ?? null) ? $this->options['items'] : [];
+        $html = '<div class="evo-pb-faq">' . $this->renderTitleIntro();
+        foreach ($items as $it) {
+            $html .= '<details class="evo-pb-faq-item"><summary>' . htmlspecialchars((string) ($it['question'] ?? '')) . '</summary>'
+                . '<p>' . nl2br(htmlspecialchars((string) ($it['answer'] ?? ''))) . '</p></details>';
+        }
+        return $html . '</div>';
+    }
+
+    private function renderContactInfo(): string
+    {
+        $items = is_array($this->options['items'] ?? null) ? $this->options['items'] : [];
+        $html = '<div class="evo-pb-contact">' . $this->renderTitleIntro() . '<ul class="evo-pb-contact-list">';
+        foreach ($items as $it) {
+            $icon = htmlspecialchars((string) ($it['icon'] ?? 'fa-solid fa-circle'));
+            $value = htmlspecialchars((string) ($it['value'] ?? ''));
+            $url = trim((string) ($it['url'] ?? ''));
+            if ($url !== '' && !preg_match('#^(https?://|/|tel:|mailto:|\#)#i', $url)) {
+                $url = '';
+            }
+            $val = $url !== '' ? '<a href="' . htmlspecialchars($url) . '">' . $value . '</a>' : $value;
+            $html .= '<li><i class="' . $icon . '" aria-hidden="true"></i><span><strong>' . htmlspecialchars((string) ($it['label'] ?? '')) . '</strong>' . $val . '</span></li>';
+        }
+        return $html . '</ul></div>';
     }
 
     private function renderInfoMessage(string $message): string { return '<div class="homebuilder-info">' . htmlspecialchars($message) . '</div>'; }

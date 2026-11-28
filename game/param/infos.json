@@ -1,12 +1,12 @@
 {
     "slug": "game",
-    "name": "Game Boy Tetris & Leaderboard",
+    "name": "Salle d'Arcade Rétro (4-en-1)",
     "icon": "fa-solid fa-gamepad",
-    "description": "Véritable reproduction fidèle du Tetris Game Boy & Game Boy Color avec leaderboard en ligne, multi-joueurs et physiques authentiques.",
+    "description": "Salle d'arcade rétro 4-en-1 : Tetris Game Boy, Donkey Kong 1981, Donkey Kong Jr. LCD Game & Watch et Pac-Man 1980, avec leaderboards multi-jeux et contrôles tactiles fluides.",
     "author": "299Ko Team",
     "authorEmail": "contact@299ko.flexcb.fr",
     "authorWebsite": "https://299ko.flexcb.fr",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "homePublicMethod": "GameController#play",
     "homeAdminMethod": "GameAdminController#index"
 }

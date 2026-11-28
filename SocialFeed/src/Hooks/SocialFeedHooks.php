@@ -84,7 +84,7 @@ class SocialFeedHooks {
         $html .= '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">';
         $html .= '<div class="form-group">';
         $html .= '<label for="social_location" style="display: block; font-weight: 600; margin-bottom: 0.35rem;"><i class="fa-solid fa-location-dot" style="color: #ef4444;"></i> Ville / Région</label>';
-        $html .= '<input type="text" id="social_location" name="social_location" class="form-control" value="' . $location . '" placeholder="Ex: Bourges, Cher" maxlength="80" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.6rem;">';
+        $html .= '<input type="text" id="social_location" name="social_location" class="form-control" value="' . $location . '" placeholder="Ex: Paris, Île-de-France" maxlength="80" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.6rem;">';
         $html .= '</div>';
 
         $html .= '<div class="form-group">';

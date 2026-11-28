@@ -17,9 +17,14 @@ class GameScore extends JsonActiveRecord
         parent::__construct($attributes);
     }
 
-    public function getId(): int
+    public function getId(): int|string
     {
-        return (int) ($this->attributes['id'] ?? 0);
+        return $this->attributes['id'] ?? 0;
+    }
+
+    public function getGame(): string
+    {
+        return (string) ($this->attributes['game'] ?? 'tetris');
     }
 
     public function getPlayerToken(): string
@@ -58,37 +63,18 @@ class GameScore extends JsonActiveRecord
     }
 
     /**
-     * Récupère le Top général (Hall of Fame)
+     * Récupère le Top général (Hall of Fame) pour un jeu spécifique
      *
+     * @param string $game
      * @param int $limit
      * @return array
      */
-    public static function getTopScores(int $limit = 10): array
+    public static function getTopScores(string $game = 'tetris', int $limit = 10): array
     {
         try {
             $all = self::all();
-            usort($all, function ($a, $b) {
-                return $b->getScore() <=> $a->getScore();
-            });
-            return array_slice($all, 0, $limit);
-        } catch (\Throwable $e) {
-            return [];
-        }
-    }
-
-    /**
-     * Récupère les meilleurs scores du jour
-     *
-     * @param int $limit
-     * @return array
-     */
-    public static function getTodayTop(int $limit = 10): array
-    {
-        try {
-            $today = date('Y-m-d');
-            $all = self::all();
-            $filtered = array_filter($all, function ($item) use ($today) {
-                return str_starts_with($item->getCreatedAt(), $today);
+            $filtered = array_filter($all, function ($item) use ($game) {
+                return $item->getGame() === $game;
             });
             usort($filtered, function ($a, $b) {
                 return $b->getScore() <=> $a->getScore();
@@ -100,21 +86,46 @@ class GameScore extends JsonActiveRecord
     }
 
     /**
-     * Récupère les meilleurs scores d'un joueur via son token
+     * Récupère les meilleurs scores du jour pour un jeu spécifique
      *
-     * @param string $token
+     * @param string $game
      * @param int $limit
      * @return array
      */
-    public static function getPlayerScores(string $token, int $limit = 5): array
+    public static function getTodayTop(string $game = 'tetris', int $limit = 10): array
+    {
+        try {
+            $today = date('Y-m-d');
+            $all = self::all();
+            $filtered = array_filter($all, function ($item) use ($game, $today) {
+                return $item->getGame() === $game && str_starts_with($item->getCreatedAt(), $today);
+            });
+            usort($filtered, function ($a, $b) {
+                return $b->getScore() <=> $a->getScore();
+            });
+            return array_slice($filtered, 0, $limit);
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Récupère les meilleurs scores d'un joueur pour un jeu spécifique
+     *
+     * @param string $token
+     * @param string $game
+     * @param int $limit
+     * @return array
+     */
+    public static function getPlayerScores(string $token, string $game = 'tetris', int $limit = 5): array
     {
         if (empty($token)) {
             return [];
         }
         try {
             $all = self::all();
-            $playerScores = array_filter($all, function ($item) use ($token) {
-                return $item->getPlayerToken() === $token;
+            $playerScores = array_filter($all, function ($item) use ($token, $game) {
+                return $item->getPlayerToken() === $token && $item->getGame() === $game;
             });
             usort($playerScores, function ($a, $b) {
                 return $b->getScore() <=> $a->getScore();
@@ -122,6 +133,42 @@ class GameScore extends JsonActiveRecord
             return array_slice($playerScores, 0, $limit);
         } catch (\Throwable $e) {
             return [];
+        }
+    }
+
+    /**
+     * Statistiques globales ou par jeu
+     *
+     * @param string|null $game
+     * @return array
+     */
+    public static function getStats(?string $game = null): array
+    {
+        try {
+            $all = self::all();
+            if ($game !== null && $game !== 'all') {
+                $all = array_filter($all, function ($item) use ($game) {
+                    return $item->getGame() === $game;
+                });
+            }
+
+            usort($all, function ($a, $b) {
+                return $b->getScore() <=> $a->getScore();
+            });
+
+            $totalGames = count($all);
+            $highScore = !empty($all) ? $all[0]->getScore() : 0;
+            $uniquePlayers = count(array_unique(array_map(function ($s) {
+                return $s->getPlayerToken();
+            }, $all)));
+
+            return [
+                'total_games' => $totalGames,
+                'high_score' => $highScore,
+                'unique_players' => $uniquePlayers
+            ];
+        } catch (\Throwable $e) {
+            return ['total_games' => 0, 'high_score' => 0, 'unique_players' => 0];
         }
     }
 }

@@ -27,17 +27,42 @@ class HomeBuilderAdminController extends AdminController
 
     private function buildAvailableTargets(): array
     {
+        $siteBase = rtrim($this->core->getConfigVal('siteUrl') ?: '', '/');
         $targets = [
-            ['key' => 'home', 'label' => 'Accueil principal (/home)', 'url' => ($this->core->getConfigVal('siteUrl') ?: '/')],
+            ['key' => 'home', 'label' => 'Accueil principal (/home)', 'url' => ($siteBase ?: '/')],
         ];
+
+        // Plugins enrichissables par HomeBuilder
+        $pluginsManager = \Core\Plugin\PluginsManager::getInstance();
+        if ($pluginsManager->isActivePlugin('blog')) {
+            $targets[] = [
+                'key' => 'blog',
+                'label' => 'Plugin : Blog (/blog)',
+                'url' => ($siteBase ? $siteBase . '/blog' : '/blog'),
+            ];
+        }
+        if ($pluginsManager->isActivePlugin('contact')) {
+            $targets[] = [
+                'key' => 'contact',
+                'label' => 'Plugin : Contact (/contact)',
+                'url' => ($siteBase ? $siteBase . '/contact' : '/contact'),
+            ];
+        }
+
         if (class_exists('\Core\Page\Page')) {
             $pageSvc = new \Core\Page\Page();
             foreach ($pageSvc->getItems() as $item) {
                 if (method_exists($item, 'targetIs') && $item->targetIs() === 'page') {
+                    $rawUrl = (string) $pageSvc->makeUrl($item);
+                    if (!str_starts_with($rawUrl, 'http://') && !str_starts_with($rawUrl, 'https://')) {
+                        $fullUrl = $siteBase . '/' . ltrim($rawUrl, '/');
+                    } else {
+                        $fullUrl = $rawUrl;
+                    }
                     $targets[] = [
                         'key' => 'page_' . $item->getId(),
                         'label' => 'Page : ' . $item->getName(),
-                        'url' => $pageSvc->makeUrl($item),
+                        'url' => $fullUrl,
                     ];
                 }
             }
@@ -217,6 +242,7 @@ class HomeBuilderAdminController extends AdminController
         $tpl->set('totalBlocks', count($blocksData));
         $tpl->set('activeCount', $activeCount);
         $tpl->set('siteHomeUrl', $currentTargetUrl);
+        $tpl->set('_csrfToken', \Core\Security\Csrf::token());
         $previewBase = (string) $currentTargetUrl;
         if (parse_url($previewBase, PHP_URL_PATH) === null || parse_url($previewBase, PHP_URL_PATH) === '') {
             $previewBase = rtrim($previewBase, '/') . '/';
@@ -371,20 +397,37 @@ class HomeBuilderAdminController extends AdminController
         $tpl->set('latest_articles_count', $block->getType() === 'latest_articles' ? ($options['count'] ?? 3) : 3);
         $tpl->set('latest_sondages_count', $block->getType() === 'latest_sondages' ? ($options['count'] ?? 2) : 2);
         $tpl->set('guestbook_button_text', $block->getType() === 'guestbook_cta' ? ($options['button_text'] ?? "Signer le livre d'or") : "Signer le livre d'or");
+        $tpl->set('hero_badge', $options['badge'] ?? '');
         $tpl->set('hero_subtitle', $options['subtitle'] ?? '');
         $tpl->set('hero_btn1_text', $options['btn1_text'] ?? '');
         $tpl->set('hero_btn1_url', $options['btn1_url'] ?? '');
         $tpl->set('hero_btn2_text', $options['btn2_text'] ?? '');
         $tpl->set('hero_btn2_url', $options['btn2_url'] ?? '');
         $tpl->set('hero_image', $options['image'] ?? '');
+        $tpl->set('hero_parallax', !empty($options['parallax']));
+        $tpl->set('hero_parallax_speed', $options['parallax_speed'] ?? '0.35');
         $cols = $options['columns'] ?? [];
-        for ($i = 1; $i <= 3; $i++) {
+        for ($i = 1; $i <= 6; $i++) {
             $idx = $i - 1;
             $tpl->set("col_{$i}_icon", $cols[$idx]['icon'] ?? 'fa-solid fa-star');
+            $tpl->set("col_{$i}_image", $cols[$idx]['image'] ?? '');
             $tpl->set("col_{$i}_title", $cols[$idx]['title'] ?? '');
             $tpl->set("col_{$i}_text", $cols[$idx]['text'] ?? '');
+            $tpl->set("col_{$i}_btn_text", $cols[$idx]['btn_text'] ?? '');
+            $tpl->set("col_{$i}_btn_url", $cols[$idx]['btn_url'] ?? '');
         }
         $tpl->set('searchmaps_height', $options['height'] ?? '400px');
+        $tpl->set('split_badge', $options['badge'] ?? 'À PROPOS');
+        $tpl->set('split_image', $options['image'] ?? '');
+        $tpl->set('split_btn_text', $options['btn_text'] ?? '');
+        $tpl->set('split_btn_url', $options['btn_url'] ?? '');
+        $tpl->set('split_reversed', !empty($options['reversed']));
+        $tpl->set('cta_btn_text', $options['btn_text'] ?? 'Prendre contact');
+        $tpl->set('cta_btn_url', $options['btn_url'] ?? '/contact');
+        $tpl->set('cta_image', $options['image'] ?? '');
+        $tpl->set('cta_parallax', !empty($options['parallax']));
+        $tpl->set('cta_parallax_speed', $options['parallax_speed'] ?? '0.25');
+        $tpl->set('items_json', isset($options['items']) ? json_encode($options['items'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) : '');
         $tpl->set('prordv_button_text', $options['button_text'] ?? 'Prendre rendez-vous en ligne');
         $tpl->set('prordv_url', $options['url'] ?? '/rendez-vous');
 
@@ -467,24 +510,27 @@ class HomeBuilderAdminController extends AdminController
 
     public function reorder()
     {
-        $__csrf = $_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null));
-        if (!\Core\Security\Csrf::validate($__csrf, false)) {
-            if (class_exists('\Utils\Show')) {
-                \Utils\Show::msg("Session expirée ou jeton de sécurité invalide. Veuillez réessayer.", 'error');
-            }
-            return null;
+        $data = !empty($this->jsonData) ? $this->jsonData : json_decode((string)file_get_contents('php://input'), true);
+        if (!is_array($data)) {
+            $data = [];
         }
 
-        $payload = file_get_contents('php://input');
-        $data = json_decode($payload, true);
+        $csrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($data['_csrf'] ?? ($_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null))));
+        if ($csrfToken !== null && !\Core\Security\Csrf::validate($csrfToken, false)) {
+            header('Content-Type: application/json');
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Jeton de sécurité CSRF invalide ou session expirée.']);
+            exit;
+        }
 
         if (isset($_POST['blocks'])) {
-            $data = ['blocks' => json_decode($_POST['blocks'], true)];
+            $data['blocks'] = is_string($_POST['blocks']) ? json_decode($_POST['blocks'], true) : $_POST['blocks'];
         }
 
         if (!isset($data['blocks']) || !is_array($data['blocks'])) {
+            header('Content-Type: application/json');
             echo json_encode(['success' => false, 'error' => 'Données manquantes']);
-            die();
+            exit;
         }
 
         $target = BlockManager::sanitizeTarget($data['target'] ?? $this->resolveCurrentTarget());
@@ -499,16 +545,15 @@ class HomeBuilderAdminController extends AdminController
         }
 
         if (empty($orderedIds)) {
+            header('Content-Type: application/json');
             echo json_encode(['success' => false, 'error' => 'Aucun bloc fourni']);
-            die();
+            exit;
         }
 
-        if ($blockManager->reorderBlocks($orderedIds)) {
-            echo json_encode(['success' => true]);
-        } else {
-            echo json_encode(['success' => false, 'error' => 'Erreur lors du réordonnancement']);
-        }
-        die();
+        $saved = $blockManager->reorderBlocks($orderedIds);
+        header('Content-Type: application/json');
+        echo json_encode(['success' => (bool)$saved]);
+        exit;
     }
 
     public function toggle($id)
@@ -602,6 +647,11 @@ class HomeBuilderAdminController extends AdminController
                 'border' => 'none',
                 'fontSize' => '16px',
                 'cursor' => 'pointer'
+            ],
+            'animation' => [
+                'type' => 'none',
+                'delay' => '0s',
+                'duration' => '0.7s'
             ]
         ];
         
@@ -616,6 +666,32 @@ class HomeBuilderAdminController extends AdminController
                     $styles[$section][$property] = $defaultValue;
                 }
             }
+        }
+
+        // Assainir les couleurs pour les champs HTML5 <input type="color"> (doit être un #hex à 7 caractères valide)
+        if (empty($styles['container']['backgroundColor']) || str_starts_with((string)$styles['container']['backgroundColor'], 'var(')) {
+            $styles['container']['backgroundColor'] = '#ffffff';
+        }
+        if (empty($styles['container']['gradientStart']) || str_starts_with((string)$styles['container']['gradientStart'], 'var(')) {
+            $styles['container']['gradientStart'] = '#ffffff';
+        }
+        if (empty($styles['container']['gradientEnd']) || str_starts_with((string)$styles['container']['gradientEnd'], 'var(')) {
+            $styles['container']['gradientEnd'] = '#f0f0f0';
+        }
+        if (empty($styles['title']['color']) || str_starts_with((string)$styles['title']['color'], 'var(')) {
+            $styles['title']['color'] = '#0f172a';
+        }
+        if (empty($styles['content']['color']) || str_starts_with((string)$styles['content']['color'], 'var(')) {
+            $styles['content']['color'] = '#475569';
+        }
+        if (empty($styles['links']['color']) || str_starts_with((string)$styles['links']['color'], 'var(')) {
+            $styles['links']['color'] = '#2563eb';
+        }
+        if (empty($styles['button']['backgroundColor']) || str_starts_with((string)$styles['button']['backgroundColor'], 'var(')) {
+            $styles['button']['backgroundColor'] = '#2563eb';
+        }
+        if (empty($styles['button']['color']) || str_starts_with((string)$styles['button']['color'], 'var(')) {
+            $styles['button']['color'] = '#ffffff';
         }
         
         // Préparer les variables booléennes pour les sélections
@@ -660,6 +736,16 @@ class HomeBuilderAdminController extends AdminController
         $templateData['buttonCursorPointer'] = ($styles['button']['cursor'] ?? 'pointer') === 'pointer';
         $templateData['buttonCursorDefault'] = ($styles['button']['cursor'] ?? 'pointer') === 'default';
         $templateData['buttonCursorNotAllowed'] = ($styles['button']['cursor'] ?? 'pointer') === 'not-allowed';
+
+        // Variables booléennes pour les animations d'apparition
+        $animType = $styles['animation']['type'] ?? 'none';
+        $templateData['animNone'] = ($animType === 'none');
+        $templateData['animFadeInUp'] = ($animType === 'fade-in-up');
+        $templateData['animFadeInDown'] = ($animType === 'fade-in-down');
+        $templateData['animFadeInLeft'] = ($animType === 'fade-in-left');
+        $templateData['animFadeInRight'] = ($animType === 'fade-in-right');
+        $templateData['animZoomIn'] = ($animType === 'zoom-in');
+        $templateData['animFlipUp'] = ($animType === 'flip-up');
         
         $response = new AdminResponse();
         $tpl = $response->createPluginTemplate('homebuilder', 'admin/styles');
@@ -692,6 +778,10 @@ class HomeBuilderAdminController extends AdminController
         
         $blockData = $block->toArray();
         $blockData['styles'] = $styles;
+        if (!isset($blockData['options']) || !is_array($blockData['options'])) {
+            $blockData['options'] = [];
+        }
+        $blockData['options']['use_theme_tokens'] = false;
         
         if ($BlockManager->updateBlock($id, $blockData)) {
             Show::msg('Styles appliqués avec succès', 'success');
@@ -733,21 +823,27 @@ class HomeBuilderAdminController extends AdminController
                 $options['height'] = $postData['image_height'] ?? '';
                 break;
             case 'hero':
+                $options['badge'] = $postData['hero_badge'] ?? '';
                 $options['subtitle'] = $postData['hero_subtitle'] ?? '';
                 $options['btn1_text'] = $postData['hero_btn1_text'] ?? '';
                 $options['btn1_url'] = $postData['hero_btn1_url'] ?? '';
                 $options['btn2_text'] = $postData['hero_btn2_text'] ?? '';
                 $options['btn2_url'] = $postData['hero_btn2_url'] ?? '';
                 $options['image'] = $postData['hero_image'] ?? '';
+                $options['parallax'] = !empty($postData['hero_parallax']);
+                $options['parallax_speed'] = $postData['hero_parallax_speed'] ?? '0.35';
                 break;
             case 'columns':
                 $cols = [];
-                for ($i = 1; $i <= 3; $i++) {
-                    if (!empty($postData["col_{$i}_title"]) || !empty($postData["col_{$i}_text"])) {
+                for ($i = 1; $i <= 6; $i++) {
+                    if (!empty($postData["col_{$i}_title"]) || !empty($postData["col_{$i}_text"]) || !empty($postData["col_{$i}_image"])) {
                         $cols[] = [
                             'icon' => $postData["col_{$i}_icon"] ?? 'fa-solid fa-check',
+                            'image' => $postData["col_{$i}_image"] ?? '',
                             'title' => $postData["col_{$i}_title"] ?? '',
-                            'text' => $postData["col_{$i}_text"] ?? ''
+                            'text' => $postData["col_{$i}_text"] ?? '',
+                            'btn_text' => $postData["col_{$i}_btn_text"] ?? '',
+                            'btn_url' => $postData["col_{$i}_btn_url"] ?? ''
                         ];
                     }
                 }
@@ -768,6 +864,33 @@ class HomeBuilderAdminController extends AdminController
                 break;
             case 'guestbook_cta':
                 $options['button_text'] = $postData['guestbook_button_text'] ?? 'Signer le livre d\'or';
+                break;
+            case 'split_about':
+                $options['badge'] = $postData['split_badge'] ?? 'À PROPOS';
+                $options['image'] = $postData['split_image'] ?? '';
+                $options['btn_text'] = $postData['split_btn_text'] ?? '';
+                $options['btn_url'] = $postData['split_btn_url'] ?? '';
+                $options['reversed'] = !empty($postData['split_reversed']);
+                break;
+            case 'cta_banner':
+                $options['btn_text'] = $postData['cta_btn_text'] ?? 'Prendre contact';
+                $options['btn_url'] = $postData['cta_btn_url'] ?? '/contact';
+                $options['image'] = $postData['cta_image'] ?? '';
+                $options['parallax'] = !empty($postData['cta_parallax']);
+                $options['parallax_speed'] = $postData['cta_parallax_speed'] ?? '0.25';
+                break;
+            case 'stats':
+            case 'steps':
+            case 'testimonials':
+            case 'pricing':
+            case 'faq':
+            case 'contact_info':
+                if (isset($postData['items_json']) && trim($postData['items_json']) !== '') {
+                    $decoded = json_decode($postData['items_json'], true);
+                    if (is_array($decoded)) {
+                        $options['items'] = $decoded;
+                    }
+                }
                 break;
         }
         
@@ -835,6 +958,13 @@ class HomeBuilderAdminController extends AdminController
                 $styles['button'][$prop] = $value; // Sauvegarder même si vide
             }
         }
+
+        // Traiter les styles d'animation d'apparition
+        $styles['animation'] = [
+            'type' => !empty($postData['animation_type']) ? trim((string)$postData['animation_type']) : 'none',
+            'delay' => !empty($postData['animation_delay']) ? trim((string)$postData['animation_delay']) : '0s',
+            'duration' => !empty($postData['animation_duration']) ? trim((string)$postData['animation_duration']) : '0.7s',
+        ];
         
         // Debug: Afficher les styles traités
         

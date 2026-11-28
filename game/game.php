@@ -72,9 +72,9 @@ function gameEndFrontHead()
     }
 
     $siteUrl = $core->getConfigVal('siteUrl');
-    $cssUrl = $siteUrl . '/plugin/game/template/public.css';
+    $cssUrl = $siteUrl . '/plugin/game/template/public.css?v=1.2.2';
 
-    return '<link rel="stylesheet" href="' . $cssUrl . '?v=' . VERSION . '">';
+    return '<link rel="stylesheet" href="' . $cssUrl . '">';
 }
 
 /**

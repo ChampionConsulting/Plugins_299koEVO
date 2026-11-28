@@ -53,10 +53,8 @@ class FaqAdminController extends AdminController
         }
 
         $categories = $faqManager->getCategories();
-        $configCategories = json_decode($this->runPlugin->getConfigVal('categories') ?: '[]', true);
-        if (!is_array($configCategories)) {
-            $configCategories = [];
-        }
+        $rawCategories = $this->runPlugin->getConfigVal('categories');
+        $configCategories = is_array($rawCategories) ? $rawCategories : (json_decode($rawCategories ?: '[]', true) ?: []);
 
         $tpl->set('questions', $questionsData);
         $tpl->set('categories', array_unique(array_merge($categories, $configCategories)));
@@ -89,10 +87,8 @@ class FaqAdminController extends AdminController
         $tpl = $response->createPluginTemplate('faq', 'admin-edit');
 
         $categories = $faqManager->getCategories();
-        $configCategories = json_decode($this->runPlugin->getConfigVal('categories') ?: '[]', true);
-        if (!is_array($configCategories)) {
-            $configCategories = [];
-        }
+        $rawCategories = $this->runPlugin->getConfigVal('categories');
+        $configCategories = is_array($rawCategories) ? $rawCategories : (json_decode($rawCategories ?: '[]', true) ?: []);
         $allCategories = array_unique(array_merge($categories, $configCategories));
         sort($allCategories);
 

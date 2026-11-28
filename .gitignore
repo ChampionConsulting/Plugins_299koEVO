@@ -1,0 +1,14 @@
+*.log
+.DS_Store
+*.tmp
+*.zip
+RAPPORT_*.md
+INVENTAIRE_*.md
+*.local.md
+
+# Fichiers d'agents IA et règles internes
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+.agents/
+

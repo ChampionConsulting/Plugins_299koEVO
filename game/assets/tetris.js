@@ -3,7 +3,7 @@
  * Strictly Zero External Dependencies - Fixed Timestep Loop at 59.73 Hz
  */
 
-(function () {
+window.ArcadeTetris = (function () {
     'use strict';
 
     // Game Boy Original Constants
@@ -25,32 +25,40 @@
     ];
 
     const $ = id => document.getElementById(id);
-    const boardEl = $('gb-board');
-    const nextEl = $('gb-next');
-    if (!boardEl || !nextEl) return;
+    let boardEl = null, nextEl = null;
+    let cells = [], nextCells = [];
 
-    // Build Board Matrix Cells
-    const cells = [], nextCells = [];
-    boardEl.innerHTML = '';
-    for (let i = 0; i < W * H; i++) {
-        const d = document.createElement('div');
-        d.className = 'evo-gb-cell';
-        boardEl.appendChild(d);
-        cells.push(d);
-    }
-    nextEl.innerHTML = '';
-    for (let i = 0; i < 16; i++) {
-        const d = document.createElement('div');
-        d.className = 'evo-gb-cell';
-        nextEl.appendChild(d);
-        nextCells.push(d);
+    function initBoard() {
+        boardEl = $('gb-board');
+        nextEl = $('gb-next');
+        if (!boardEl || !nextEl) return false;
+        if (cells.length > 0) return true;
+
+        boardEl.innerHTML = '';
+        cells = [];
+        for (let i = 0; i < W * H; i++) {
+            const d = document.createElement('div');
+            d.className = 'evo-gb-cell';
+            boardEl.appendChild(d);
+            cells.push(d);
+        }
+
+        nextEl.innerHTML = '';
+        nextCells = [];
+        for (let i = 0; i < 16; i++) {
+            const d = document.createElement('div');
+            d.className = 'evo-gb-cell';
+            nextEl.appendChild(d);
+            nextCells.push(d);
+        }
+        return true;
     }
 
     // State Variables
     let g = null;
     let state = 'title'; // 'title', 'play', 'pause', 'clear', 'over'
     let keys = {};
-    let acc = 0, lastTime = 0;
+    let acc = 0, lastTime = 0, loopRunning = false;
     let currentPalette = localStorage.getItem('game_tetris_palette') || 'gbc_color';
     let soundEnabled = localStorage.getItem('game_tetris_sound') !== '0';
 
@@ -68,7 +76,8 @@
     // Audio Synthesizer (Web Audio API)
     let audioCtx = null;
     function playBeep(freq, type, duration, gainVal) {
-        if (!soundEnabled) return;
+        const isEnabled = window.ArcadeAudio ? window.ArcadeAudio.isEnabled() : soundEnabled;
+        if (!isEnabled) return;
         try {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -156,8 +165,14 @@
         }
     }
 
+    function updateStatus(txt) {
+        const el = $('arcade-msg') || $('gb-status');
+        if (el) el.textContent = txt;
+    }
+
     // Start a new game
     function start() {
+        if (!initBoard()) return;
         g = {
             f: Array.from({ length: H }, () => Array(W).fill(0)), // field
             fc: Array.from({ length: H }, () => Array(W).fill('')), // field colors
@@ -176,24 +191,32 @@
         g.n = rnd();
         spawn();
         state = 'play';
-        $('gb-status').textContent = '';
+        updateStatus('Partie en cours ! Flèches pour bouger, Espace / ↑ pour tourner');
         draw();
+        lastTime = performance.now();
+        acc = 0;
+        if (!loopRunning) {
+            loopRunning = true;
+            requestAnimationFrame(loop);
+        }
     }
 
     // Game Over Handler
     function gameOver() {
         state = 'over';
         sound.over();
-        $('gb-status').textContent = 'GAME OVER • START pour rejouer';
+        updateStatus('GAME OVER • Cliquez sur JOUER ou Entrée pour relancer');
 
         totalGames++;
         localStorage.setItem('game_tetris_games', totalGames);
-        $('player-total-games').textContent = totalGames;
+        const pTotalEl = $('player-total-games') || $('arcade-player-total');
+        if (pTotalEl) pTotalEl.textContent = totalGames;
 
         if (g.s > personalBest) {
             personalBest = g.s;
             localStorage.setItem('game_tetris_best', personalBest);
-            $('player-best-score').textContent = personalBest;
+            const pBestEl = $('player-best-score') || $('arcade-player-pb');
+            if (pBestEl) pBestEl.textContent = personalBest;
         }
 
         if (g.s > 0) {
@@ -202,14 +225,9 @@
             const finalLevel = g.lv;
 
             setTimeout(() => {
-                const asked = prompt('Partie terminée ! Score : ' + finalScore + ' pts\nTon pseudo pour le classement :', playerName);
-                if (asked !== null) {
-                    const clean = asked.trim().toUpperCase().replace(/[^A-Z0-9_\-\s]/g, '').substring(0, 12);
-                    if (clean.length > 0) {
-                        playerName = clean;
-                        localStorage.setItem('game_tetris_pseudo', playerName);
-                        $('player-name-display').textContent = playerName;
-                    }
+                if (window.ArcadeHub) {
+                    window.ArcadeHub.recordScore('tetris', finalScore, finalLevel);
+                } else {
                     submitScore(playerName, finalScore, finalLines, finalLevel);
                 }
             }, 100);
@@ -348,6 +366,7 @@
 
     // Render loop
     function draw() {
+        if (!cells || cells.length === 0 || !g) return;
         const v = g.f.map(r => [...r]);
         const vc = g.fc.map(r => [...r]);
 
@@ -364,12 +383,13 @@
 
         v.forEach((r, y) => r.forEach((c, x) => {
             const e = cells[y * W + x];
+            if (!e) return;
             if (c) {
                 if (g.clr && g.clr.includes(y) && blink) {
                     e.className = 'evo-gb-cell flash';
                 } else {
-                    const pieceClass = vc[y][x] ? ' piece-' + vc[y][x] : '';
-                    e.className = 'evo-gb-cell on' + pieceClass;
+                    const pName = vc[y][x] || 'i';
+                    e.className = 'evo-gb-cell on piece-' + pName + ' cell-' + pName;
                 }
             } else {
                 e.className = 'evo-gb-cell';
@@ -378,23 +398,27 @@
 
         // Next Piece Preview
         const nm = SHAPES[g.n];
-        nextCells.forEach((e, i) => {
-            const y = i >> 2, x = i & 3;
-            if (nm[y] && nm[y][x]) {
-                const pieceClass = ' piece-' + PIECE_NAMES[g.n];
-                e.className = 'evo-gb-cell on' + pieceClass;
-            } else {
-                e.className = 'evo-gb-cell';
-            }
-        });
+        if (nm && nextCells && nextCells.length > 0) {
+            nextCells.forEach((e, i) => {
+                if (!e) return;
+                const y = i >> 2, x = i & 3;
+                if (nm[y] && nm[y][x]) {
+                    const pName = PIECE_NAMES[g.n] || 'i';
+                    e.className = 'evo-gb-cell on piece-' + pName + ' cell-' + pName;
+                } else {
+                    e.className = 'evo-gb-cell';
+                }
+            });
+        }
 
-        $('gb-lv').textContent = g.lv;
-        $('gb-li').textContent = g.l;
-        $('gb-sc').textContent = g.s;
+        const lvEl = $('gb-lv'); if (lvEl) lvEl.textContent = g.lv;
+        const liEl = $('gb-li'); if (liEl) liEl.textContent = g.l;
+        const scEl = $('gb-sc'); if (scEl) scEl.textContent = g.s;
     }
 
     // Master game loop with fixed-timestep accumulator
     function loop(t) {
+        if (!loopRunning) return;
         if (!lastTime) lastTime = t;
         acc += (t - lastTime) / 1000;
         lastTime = t;
@@ -408,53 +432,6 @@
         if (g) draw();
         requestAnimationFrame(loop);
     }
-
-    // Keyboard controls
-    window.addEventListener('keydown', e => {
-        if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '].includes(e.key)) {
-            e.preventDefault();
-        }
-        if (e.repeat) return;
-        keys[e.key] = true;
-
-        if (e.key === 'Enter') {
-            if (state === 'title' || state === 'over') {
-                start();
-            }
-        } else if (e.key === 'p' || e.key === 'P') {
-            if (state === 'play') {
-                state = 'pause';
-                $('gb-status').textContent = 'PAUSE';
-            } else if (state === 'pause') {
-                state = 'play';
-                $('gb-status').textContent = '';
-            }
-        } else if (e.key === 'z' || e.key === 'Z' || e.key === 'a' || e.key === 'A') {
-            turn(false); // Counter-Clockwise (B button)
-        } else if (e.key === 'x' || e.key === 'X' || e.key === 'b' || e.key === 'B' || e.key === 'ArrowUp') {
-            turn(true); // Clockwise (A button)
-        }
-    });
-
-    window.addEventListener('keyup', e => {
-        keys[e.key] = false;
-    });
-
-    // Touch & Game Boy Buttons Listeners
-    document.querySelectorAll('[data-gb-k]').forEach(btn => {
-        const k = btn.dataset.gbK;
-        btn.addEventListener('pointerdown', e => {
-            e.preventDefault();
-            if (navigator.vibrate) navigator.vibrate(12);
-            window.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
-        });
-        btn.addEventListener('pointerup', () => {
-            window.dispatchEvent(new KeyboardEvent('keyup', { key: k }));
-        });
-        btn.addEventListener('pointerleave', () => {
-            window.dispatchEvent(new KeyboardEvent('keyup', { key: k }));
-        });
-    });
 
     // Palette Switcher Handlers
     function setPalette(pal) {
@@ -637,22 +614,89 @@
     }
 
     // Initialize UI
-    setPalette(currentPalette);
-    $('player-name-display').textContent = playerName;
-    $('player-best-score').textContent = personalBest;
-    $('player-total-games').textContent = totalGames;
+    const pNameEl = $('player-name-display') || $('arcade-player-name');
+    if (pNameEl) pNameEl.textContent = playerName;
+    const pBestEl = $('player-best-score') || $('arcade-player-pb');
+    if (pBestEl) pBestEl.textContent = personalBest;
+    const pTotalEl = $('player-total-games') || $('arcade-player-total');
+    if (pTotalEl) pTotalEl.textContent = totalGames;
 
-    // Start initial board state and animation loop
-    g = {
-        f: Array.from({ length: H }, () => Array(W).fill(0)),
-        fc: Array.from({ length: H }, () => Array(W).fill('')),
-        s: 0, l: 0, lv: 0, n: 0, m: null, clr: null
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            initBoard();
+            setPalette(currentPalette);
+        });
+    } else {
+        initBoard();
+        setPalette(currentPalette);
+    }
+
+    let pauseCooldown = 0;
+
+    return {
+        init: function() {
+            initBoard();
+            setPalette(currentPalette);
+            if (state === 'pause') {
+                state = 'play';
+                updateStatus('Partie reprise !');
+            } else if (state !== 'play') {
+                state = 'title';
+                updateStatus('PRÊT ? APPUYEZ SUR ENTRÉE OU ▶ JOUER');
+            }
+        },
+        start: start,
+        stop: function() {
+            if (state === 'play') {
+                state = 'pause';
+                updateStatus('⏸ JEU EN PAUSE — Appuyez sur P ou ENTRÉE pour reprendre');
+            }
+        },
+        handleKey: function(key, isDown) {
+            if (isDown) {
+                if (key === 'Enter') {
+                    if (state === 'pause') {
+                        state = 'play';
+                        updateStatus('Partie reprise !');
+                    } else if (state !== 'play') {
+                        start();
+                    }
+                } else if (key === 'p' || key === 'P') {
+                    const now = Date.now();
+                    if (now - pauseCooldown < 250) return;
+                    pauseCooldown = now;
+
+                    if (state === 'play') {
+                        state = 'pause';
+                        updateStatus('⏸ JEU EN PAUSE — Appuyez sur P ou ENTRÉE pour reprendre');
+                    } else if (state === 'pause') {
+                        state = 'play';
+                        updateStatus('Partie reprise !');
+                    }
+                } else if (state === 'play') {
+                    if (key === 'ArrowLeft' || key === 'q' || key === 'Q') {
+                        keys['ArrowLeft'] = true;
+                    } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
+                        keys['ArrowRight'] = true;
+                    } else if (key === 'ArrowDown' || key === 's' || key === 'S') {
+                        keys['ArrowDown'] = true;
+                    } else if (key === 'z' || key === 'Z' || key === 'a' || key === 'A') {
+                        keys['z'] = true;
+                        turn(false);
+                    } else if (key === 'x' || key === 'X' || key === 'ArrowUp' || key === ' ' || key === 'w' || key === 'W') {
+                        keys['x'] = true;
+                        turn(true);
+                    }
+                }
+            } else {
+                if (key === 'ArrowLeft' || key === 'q' || key === 'Q') keys['ArrowLeft'] = false;
+                if (key === 'ArrowRight' || key === 'd' || key === 'D') keys['ArrowRight'] = false;
+                if (key === 'ArrowDown' || key === 's' || key === 'S') keys['ArrowDown'] = false;
+                if (key === 'z' || key === 'Z' || key === 'a' || key === 'A') keys['z'] = false;
+                if (key === 'x' || key === 'X' || key === 'ArrowUp' || key === ' ' || key === 'w' || key === 'W') keys['x'] = false;
+            }
+        },
+        setPalette: setPalette
     };
-    draw();
-    loadLeaderboards();
-    requestAnimationFrame(t => {
-        lastTime = t;
-        loop(t);
-    });
 
 })();

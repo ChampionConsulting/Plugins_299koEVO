@@ -84,37 +84,104 @@ function homebuilderIsPreview(): bool
 /**
  * Hook universel PageBuilder : affiche les sections visuelles associées à n'importe quelle page du CMS.
  */
-function homebuilderRenderPageSections($pageItem = null): void
+function homebuilderRenderPageSections($pageItem = null): string
 {
     if (!is_object($pageItem) || !method_exists($pageItem, 'getId')) {
-        return;
+        return '';
     }
     $pageId = (int) $pageItem->getId();
     if ($pageId <= 0) {
-        return;
+        return '';
     }
 
     $target = 'page_' . $pageId;
     $targetFile = DATA_PLUGIN . 'homebuilder/pages/' . $target . '.json';
     $preview = homebuilderIsPreview();
     if (!is_file($targetFile) && !$preview) {
-        return;
+        return '';
     }
 
     $manager = new \HomeBuilder\Entities\BlockManager($target);
     $blocks = $preview ? $manager->getAllBlocks() : $manager->getActiveBlocks();
     if (empty($blocks)) {
         if ($preview) {
-            echo '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '"></div>';
+            return '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '"></div>';
         }
-        return;
+        return '';
     }
 
-    echo '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">';
+    $html = '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">';
     foreach ($blocks as $block) {
-        echo $block->render();
+        $html .= $block->render();
     }
-    echo '</div>';
+    $html .= '</div>';
+    return $html;
+}
+
+/**
+ * Hook publicContent : enrichit les vues publiques des plugins (Blog, Contact, etc.) avec HomeBuilder
+ */
+function homebuilderEnrichPublicContent($content): string
+{
+    if (!is_string($content)) {
+        return (string)$content;
+    }
+
+    $core = \Core\Core::getInstance();
+    $currentPlugin = strtolower((string)$core->getPluginToCall());
+    if (empty($currentPlugin) || $currentPlugin === 'page') {
+        return $content;
+    }
+
+    $target = $currentPlugin;
+    $targetFile = DATA_PLUGIN . 'homebuilder/pages/' . $target . '.json';
+    if (!is_file($targetFile)) {
+        $targetFile = DATA_PLUGIN . 'homebuilder/pages/plugin_' . $target . '.json';
+        if (!is_file($targetFile)) {
+            return $content;
+        }
+        $target = 'plugin_' . $target;
+    }
+
+    $preview = homebuilderIsPreview();
+    $manager = new \HomeBuilder\Entities\BlockManager($target);
+    $blocks = $preview ? $manager->getAllBlocks() : $manager->getActiveBlocks();
+    if (empty($blocks)) {
+        return $content;
+    }
+
+    $beforeHtml = '';
+    $afterHtml = '';
+
+    foreach ($blocks as $block) {
+        $options = $block->getOptions();
+        $placement = $options['placement'] ?? '';
+        if ($placement === 'after') {
+            $afterHtml .= $block->render();
+        } elseif ($placement === 'before') {
+            $beforeHtml .= $block->render();
+        } else {
+            // Détection automatique : Hero / Bannière / Intro en haut, le reste en bas
+            $type = $block->getType();
+            $title = strtolower($block->getTitle());
+            if ($type === 'hero' || str_contains($title, 'hero') || str_contains($title, 'bannière') || str_contains($title, 'intro')) {
+                $beforeHtml .= $block->render();
+            } else {
+                $afterHtml .= $block->render();
+            }
+        }
+    }
+
+    $result = '';
+    if ($beforeHtml !== '') {
+        $result .= '<div class="evo-pb-sections-stack evo-pb-stack-before" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">' . $beforeHtml . '</div>';
+    }
+    $result .= $content;
+    if ($afterHtml !== '') {
+        $result .= '<div class="evo-pb-sections-stack evo-pb-stack-after" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">' . $afterHtml . '</div>';
+    }
+
+    return $result;
 }
 
 /**

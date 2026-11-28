@@ -23,8 +23,13 @@
                 {% ENDFOR %}
             </select>
 
-            <label for="content">Contenu ou description</label>
-            <textarea id="content" name="content" rows="4">{{ content }}</textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; margin-bottom: 4px;">
+                <label for="content" style="margin: 0; font-weight: 600;">Contenu ou description</label>
+                <button type="button" id="btn-toggle-editor" class="button secondary" style="padding: 2px 8px; font-size: 0.78rem; cursor: pointer;">
+                    <i class="fa-solid fa-code"></i> Mode Code HTML
+                </button>
+            </div>
+            <textarea id="content" name="content" rows="10" class="editor">{{ content }}</textarea>
 
             <label style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px;">
                 <input type="checkbox" name="active" {% IF active %}checked{% ENDIF %}>
@@ -35,10 +40,13 @@
         <!-- Options HERO -->
         <div id="hero-options" class="form-section-panel" style="display: none; background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; margin-bottom: 16px;">
             <h3 style="margin-top: 0;"><i class="fa-solid fa-star" style="color:var(--evo-primary,#0ea5e9);"></i> Bannière Hero d'accueil</h3>
-            <p style="color: var(--adm-text-muted);">Configurez le sous-titre percutant, l'image de fond et les boutons d'appel à l'action.</p>
+            <p style="color: var(--adm-text-muted);">Configurez le badge, le sous-titre percutant, l'image de fond et les boutons d'appel à l'action.</p>
             
-            <label for="hero_subtitle">Sous-titre ou accroche</label>
-            <input type="text" id="hero_subtitle" name="hero_subtitle" value="{{ hero_subtitle }}" placeholder="La plateforme de référence de votre territoire">
+            <label for="hero_badge">Badge ou sur-titre (optionnel)</label>
+            <input type="text" id="hero_badge" name="hero_badge" value="{{ hero_badge }}" placeholder="Ex: Bienvenue sur notre site · Solutions et services pour votre activité">
+
+            <label for="hero_subtitle" style="margin-top: 10px;">Sous-titre ou accroche</label>
+            <input type="text" id="hero_subtitle" name="hero_subtitle" value="{{ hero_subtitle }}" placeholder="Une phrase d'accroche pour présenter votre activité">
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px;">
                 <div>
@@ -63,47 +71,148 @@
             </div>
 
             <label for="hero_image" style="margin-top: 10px;">Image de fond (optionnelle)</label>
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <input type="text" id="hero_image" name="hero_image" value="{{ hero_image }}" placeholder="/data/media/mon-image.jpg" style="flex: 1;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <img id="thumb_hero_image" src="{{ hero_image }}" alt="Aperçu" style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--cb-border, #cbd5e1); display: {% IF hero_image %}block{% ELSE %}none{% ENDIF %};" />
+                <input type="text" id="hero_image" name="hero_image" value="{{ hero_image }}" placeholder="/data/media/mon-image.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_hero_image')" onchange="updateThumb(this, 'thumb_hero_image')">
                 {{ filemanagerDisplayManagerButton("hero_image", "Médiathèque") }}
+            </div>
+
+            <div style="margin-top: 12px; padding: 10px 14px; background: var(--cb-bg-alt, #f8fafc); border: 1px solid var(--cb-border, #e2e8f0); border-radius: 8px;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; margin: 0; font-size: 0.88rem;">
+                    <input type="checkbox" id="hero_parallax" name="hero_parallax" value="1" {% IF hero_parallax %}checked{% ENDIF %}>
+                    <i class="fa-solid fa-water" style="color: #0284c7;"></i> Effet Parallaxe au défilement (l'image de fond glisse à vitesse fluide)
+                </label>
             </div>
         </div>
 
         <!-- Options COLONNES / AVANTAGES -->
         <div id="columns-options" class="form-section-panel" style="display: none; background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; margin-bottom: 16px;">
-            <h3 style="margin-top: 0;"><i class="fa-solid fa-table-columns" style="color:var(--evo-primary,#0ea5e9);"></i> Colonnes / Grille de fonctionnalités</h3>
-            <p style="color: var(--adm-text-muted);">Affichez jusqu'à 3 caractéristiques ou points forts avec une icône FontAwesome.</p>
+            <h3 style="margin-top: 0;"><i class="fa-solid fa-table-columns" style="color:var(--evo-primary,#0ea5e9);"></i> Colonnes / Grille de services ou cartes</h3>
+            <p style="color: var(--adm-text-muted);">Personnalisez chaque colonne avec une image de fond (cartes photographiques), une icône FontAwesome, un titre, un texte descriptif et un bouton d'action.</p>
             
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                 <!-- Col 1 -->
                 <div style="border: 1px solid var(--adm-border); border-radius: 8px; padding: 14px; background: var(--evo-surface-alt, #f8fafc);">
-                    <h4 style="margin: 0 0 10px;">Colonne 1</h4>
-                    <label for="col_1_icon">Icône FontAwesome</label>
-                    <input type="text" id="col_1_icon" name="col_1_icon" value="{{ col_1_icon }}" placeholder="fa-solid fa-bolt">
+                    <h4 style="margin: 0 0 10px; color: var(--adm-text);">Colonne 1</h4>
                     <label for="col_1_title">Titre</label>
-                    <input type="text" id="col_1_title" name="col_1_title" value="{{ col_1_title }}" placeholder="Rapidité">
-                    <label for="col_1_text">Texte</label>
+                    <input type="text" id="col_1_title" name="col_1_title" value="{{ col_1_title }}" placeholder="Service ou Prestation 1">
+                    
+                    <label for="col_1_text" style="margin-top: 8px;">Texte descriptif</label>
                     <textarea id="col_1_text" name="col_1_text" rows="3" placeholder="Description courte...">{{ col_1_text }}</textarea>
+
+                    <label for="col_1_image" style="margin-top: 8px;">Image de fond (carte photo)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <img id="thumb_col_1_image" src="{{ col_1_image }}" alt="Aperçu" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adm-border); display: {% IF col_1_image %}block{% ELSE %}none{% ENDIF %};" />
+                        <input type="text" id="col_1_image" name="col_1_image" value="{{ col_1_image }}" placeholder="/data/media/service-1.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_col_1_image')" onchange="updateThumb(this, 'thumb_col_1_image')">
+                        {{ filemanagerDisplayManagerButton("col_1_image", "Médiathèque") }}
+                    </div>
+
+                    <label for="col_1_icon" style="margin-top: 8px;">Ou Icône FontAwesome (si pas d'image)</label>
+                    <input type="text" id="col_1_icon" name="col_1_icon" value="{{ col_1_icon }}" placeholder="fa-solid fa-star">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                        <div>
+                            <label for="col_1_btn_text">Bouton (Texte)</label>
+                            <input type="text" id="col_1_btn_text" name="col_1_btn_text" value="{{ col_1_btn_text }}" placeholder="En savoir plus">
+                        </div>
+                        <div>
+                            <label for="col_1_btn_url">Bouton (Lien)</label>
+                            <input type="text" id="col_1_btn_url" name="col_1_btn_url" value="{{ col_1_btn_url }}" placeholder="/service-1">
+                        </div>
+                    </div>
                 </div>
+
                 <!-- Col 2 -->
                 <div style="border: 1px solid var(--adm-border); border-radius: 8px; padding: 14px; background: var(--evo-surface-alt, #f8fafc);">
-                    <h4 style="margin: 0 0 10px;">Colonne 2</h4>
-                    <label for="col_2_icon">Icône FontAwesome</label>
-                    <input type="text" id="col_2_icon" name="col_2_icon" value="{{ col_2_icon }}" placeholder="fa-solid fa-shield-halved">
+                    <h4 style="margin: 0 0 10px; color: var(--adm-text);">Colonne 2</h4>
                     <label for="col_2_title">Titre</label>
-                    <input type="text" id="col_2_title" name="col_2_title" value="{{ col_2_title }}" placeholder="Sécurité">
-                    <label for="col_2_text">Texte</label>
+                    <input type="text" id="col_2_title" name="col_2_title" value="{{ col_2_title }}" placeholder="Service ou Prestation 2">
+                    
+                    <label for="col_2_text" style="margin-top: 8px;">Texte descriptif</label>
                     <textarea id="col_2_text" name="col_2_text" rows="3" placeholder="Description courte...">{{ col_2_text }}</textarea>
+
+                    <label for="col_2_image" style="margin-top: 8px;">Image de fond (carte photo)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <img id="thumb_col_2_image" src="{{ col_2_image }}" alt="Aperçu" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adm-border); display: {% IF col_2_image %}block{% ELSE %}none{% ENDIF %};" />
+                        <input type="text" id="col_2_image" name="col_2_image" value="{{ col_2_image }}" placeholder="/data/media/service-2.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_col_2_image')" onchange="updateThumb(this, 'thumb_col_2_image')">
+                        {{ filemanagerDisplayManagerButton("col_2_image", "Médiathèque") }}
+                    </div>
+
+                    <label for="col_2_icon" style="margin-top: 8px;">Ou Icône FontAwesome (si pas d'image)</label>
+                    <input type="text" id="col_2_icon" name="col_2_icon" value="{{ col_2_icon }}" placeholder="fa-solid fa-star">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                        <div>
+                            <label for="col_2_btn_text">Bouton (Texte)</label>
+                            <input type="text" id="col_2_btn_text" name="col_2_btn_text" value="{{ col_2_btn_text }}" placeholder="En savoir plus">
+                        </div>
+                        <div>
+                            <label for="col_2_btn_url">Bouton (Lien)</label>
+                            <input type="text" id="col_2_btn_url" name="col_2_btn_url" value="{{ col_2_btn_url }}" placeholder="/service-2">
+                        </div>
+                    </div>
                 </div>
+
                 <!-- Col 3 -->
                 <div style="border: 1px solid var(--adm-border); border-radius: 8px; padding: 14px; background: var(--evo-surface-alt, #f8fafc);">
-                    <h4 style="margin: 0 0 10px;">Colonne 3</h4>
-                    <label for="col_3_icon">Icône FontAwesome</label>
-                    <input type="text" id="col_3_icon" name="col_3_icon" value="{{ col_3_icon }}" placeholder="fa-solid fa-heart">
+                    <h4 style="margin: 0 0 10px; color: var(--adm-text);">Colonne 3</h4>
                     <label for="col_3_title">Titre</label>
-                    <input type="text" id="col_3_title" name="col_3_title" value="{{ col_3_title }}" placeholder="Proximité">
-                    <label for="col_3_text">Texte</label>
+                    <input type="text" id="col_3_title" name="col_3_title" value="{{ col_3_title }}" placeholder="Service ou Prestation 3">
+                    
+                    <label for="col_3_text" style="margin-top: 8px;">Texte descriptif</label>
                     <textarea id="col_3_text" name="col_3_text" rows="3" placeholder="Description courte...">{{ col_3_text }}</textarea>
+
+                    <label for="col_3_image" style="margin-top: 8px;">Image de fond (carte photo)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <img id="thumb_col_3_image" src="{{ col_3_image }}" alt="Aperçu" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adm-border); display: {% IF col_3_image %}block{% ELSE %}none{% ENDIF %};" />
+                        <input type="text" id="col_3_image" name="col_3_image" value="{{ col_3_image }}" placeholder="/data/media/service-3.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_col_3_image')" onchange="updateThumb(this, 'thumb_col_3_image')">
+                        {{ filemanagerDisplayManagerButton("col_3_image", "Médiathèque") }}
+                    </div>
+
+                    <label for="col_3_icon" style="margin-top: 8px;">Ou Icône FontAwesome (si pas d'image)</label>
+                    <input type="text" id="col_3_icon" name="col_3_icon" value="{{ col_3_icon }}" placeholder="fa-solid fa-star">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                        <div>
+                            <label for="col_3_btn_text">Bouton (Texte)</label>
+                            <input type="text" id="col_3_btn_text" name="col_3_btn_text" value="{{ col_3_btn_text }}" placeholder="En savoir plus">
+                        </div>
+                        <div>
+                            <label for="col_3_btn_url">Bouton (Lien)</label>
+                            <input type="text" id="col_3_btn_url" name="col_3_btn_url" value="{{ col_3_btn_url }}" placeholder="/service-3">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 4 -->
+                <div style="border: 1px solid var(--adm-border); border-radius: 8px; padding: 14px; background: var(--evo-surface-alt, #f8fafc);">
+                    <h4 style="margin: 0 0 10px; color: var(--adm-text);">Colonne 4 (Optionnelle)</h4>
+                    <label for="col_4_title">Titre</label>
+                    <input type="text" id="col_4_title" name="col_4_title" value="{{ col_4_title }}" placeholder="Service ou Prestation 4">
+                    
+                    <label for="col_4_text" style="margin-top: 8px;">Texte descriptif</label>
+                    <textarea id="col_4_text" name="col_4_text" rows="3" placeholder="Description courte...">{{ col_4_text }}</textarea>
+
+                    <label for="col_4_image" style="margin-top: 8px;">Image de fond (carte photo)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <img id="thumb_col_4_image" src="{{ col_4_image }}" alt="Aperçu" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adm-border); display: {% IF col_4_image %}block{% ELSE %}none{% ENDIF %};" />
+                        <input type="text" id="col_4_image" name="col_4_image" value="{{ col_4_image }}" placeholder="/data/media/service-4.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_col_4_image')" onchange="updateThumb(this, 'thumb_col_4_image')">
+                        {{ filemanagerDisplayManagerButton("col_4_image", "Médiathèque") }}
+                    </div>
+
+                    <label for="col_4_icon" style="margin-top: 8px;">Ou Icône FontAwesome (si pas d'image)</label>
+                    <input type="text" id="col_4_icon" name="col_4_icon" value="{{ col_4_icon }}" placeholder="fa-solid fa-star">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                        <div>
+                            <label for="col_4_btn_text">Bouton (Texte)</label>
+                            <input type="text" id="col_4_btn_text" name="col_4_btn_text" value="{{ col_4_btn_text }}" placeholder="En savoir plus">
+                        </div>
+                        <div>
+                            <label for="col_4_btn_url">Bouton (Lien)</label>
+                            <input type="text" id="col_4_btn_url" name="col_4_btn_url" value="{{ col_4_btn_url }}" placeholder="#">
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -182,8 +291,9 @@
         <div id="image-options" class="form-section-panel" style="display: none; background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; margin-bottom: 16px;">
             <h3 style="margin-top: 0;">Options de l'image</h3>
             <label for="image_src">Image</label>
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <input type="text" id="image_src" name="image_src" value="{{ image_src }}" placeholder="/data/media/mon-image.jpg" style="flex: 1;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <img id="thumb_image_src" src="{{ image_src }}" alt="Aperçu" style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--cb-border, #cbd5e1); display: {% IF image_src %}block{% ELSE %}none{% ENDIF %};" />
+                <input type="text" id="image_src" name="image_src" value="{{ image_src }}" placeholder="/data/media/mon-image.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_image_src')" onchange="updateThumb(this, 'thumb_image_src')">
                 {{ filemanagerDisplayManagerButton("image_src", "Médiathèque") }}
             </div>
             <label for="image_alt">Texte alternatif</label>
@@ -223,6 +333,72 @@
             <input type="text" id="guestbook_button_text" name="guestbook_button_text" value="{{ guestbook_button_text }}">
         </div>
 
+        <!-- Options À propos / Split -->
+        <div id="split-about-options" class="form-section-panel" style="display: none; background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; margin-bottom: 16px;">
+            <h3 style="margin-top: 0;"><i class="fa-solid fa-id-card" style="color: #7c3aed;"></i> Présentation / À propos</h3>
+            <label for="split_badge">Badge ou sous-titre (ex: À PROPOS)</label>
+            <input type="text" id="split_badge" name="split_badge" value="{{ split_badge }}">
+            <label for="split_image">Image illustrative (URL ou Médiathèque)</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <img id="thumb_split_image" src="{{ split_image }}" alt="Aperçu" style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--cb-border, #cbd5e1); display: {% IF split_image %}block{% ELSE %}none{% ENDIF %};" />
+                <input type="text" id="split_image" name="split_image" value="{{ split_image }}" placeholder="/data/media/portrait.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_split_image')" onchange="updateThumb(this, 'thumb_split_image')">
+                {{ filemanagerDisplayManagerButton("split_image", "Médiathèque") }}
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;">
+                <div>
+                    <label for="split_btn_text">Texte du bouton</label>
+                    <input type="text" id="split_btn_text" name="split_btn_text" value="{{ split_btn_text }}" placeholder="En savoir plus">
+                </div>
+                <div>
+                    <label for="split_btn_url">Lien du bouton</label>
+                    <input type="text" id="split_btn_url" name="split_btn_url" value="{{ split_btn_url }}" placeholder="/contact">
+                </div>
+            </div>
+
+            <div style="margin-top: 12px; padding: 10px 14px; background: var(--cb-bg-alt, #f8fafc); border: 1px solid var(--cb-border, #e2e8f0); border-radius: 8px;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; margin: 0; font-size: 0.88rem;">
+                    <input type="checkbox" id="split_reversed" name="split_reversed" value="1" {% IF split_reversed %}checked{% ENDIF %}>
+                    <i class="fa-solid fa-arrows-left-right" style="color: #7c3aed;"></i> Inverser la disposition (Texte à gauche, image à droite)
+                </label>
+            </div>
+        </div>
+
+        <!-- Options Appel à l'action (Bannière CTA) -->
+        <div id="cta-banner-options" class="form-section-panel" style="display: none; background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; margin-bottom: 16px;">
+            <h3 style="margin-top: 0;"><i class="fa-solid fa-paper-plane" style="color: #dc2626;"></i> Bannière d'appel à l'action</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;">
+                <div>
+                    <label for="cta_btn_text">Texte du bouton</label>
+                    <input type="text" id="cta_btn_text" name="cta_btn_text" value="{{ cta_btn_text }}" placeholder="Prendre contact">
+                </div>
+                <div>
+                    <label for="cta_btn_url">Lien du bouton</label>
+                    <input type="text" id="cta_btn_url" name="cta_btn_url" value="{{ cta_btn_url }}" placeholder="/contact">
+                </div>
+            </div>
+
+            <label for="cta_image" style="margin-top: 12px;">Image de fond (optionnelle)</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <img id="thumb_cta_image" src="{{ cta_image }}" alt="Aperçu" style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--cb-border, #cbd5e1); display: {% IF cta_image %}block{% ELSE %}none{% ENDIF %};" />
+                <input type="text" id="cta_image" name="cta_image" value="{{ cta_image }}" placeholder="/data/media/cta-bg.jpg" style="flex: 1;" oninput="updateThumb(this, 'thumb_cta_image')" onchange="updateThumb(this, 'thumb_cta_image')">
+                {{ filemanagerDisplayManagerButton("cta_image", "Médiathèque") }}
+            </div>
+
+            <div style="margin-top: 12px; padding: 10px 14px; background: var(--cb-bg-alt, #f8fafc); border: 1px solid var(--cb-border, #e2e8f0); border-radius: 8px;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; margin: 0; font-size: 0.88rem;">
+                    <input type="checkbox" id="cta_parallax" name="cta_parallax" value="1" {% IF cta_parallax %}checked{% ENDIF %}>
+                    <i class="fa-solid fa-water" style="color: #0284c7;"></i> Effet Parallaxe au défilement
+                </label>
+            </div>
+        </div>
+
+        <!-- Options Éléments structurés (Stats, Steps, Tarifs, Témoignages, FAQ, Contact) -->
+        <div id="items-options" class="form-section-panel" style="display: none; background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; margin-bottom: 16px;">
+            <h3 style="margin-top: 0;"><i class="fa-solid fa-cubes-stacked" style="color: #2563eb;"></i> Éléments de la section (JSON structuré)</h3>
+            <p style="color: var(--adm-text-muted); font-size: 0.85rem;">Personnalisez les éléments (chiffres, étapes, cartes de tarifs, témoignages, questions/réponses ou coordonnées) :</p>
+            <textarea id="items_json" name="items_json" rows="8" style="font-family: monospace; font-size: 0.85rem;">{{ items_json }}</textarea>
+        </div>
+
         <div style="display: flex; gap: 10px; margin-top: 20px;">
             <button type="submit" class="button">
                 <i class="fa-regular fa-floppy-disk"></i> Enregistrer les modifications
@@ -248,7 +424,15 @@ document.addEventListener('DOMContentLoaded', function() {
             'image': 'image-options',
             'latest_articles': 'latest-articles-options',
             'latest_sondages': 'latest-sondages-options',
-            'guestbook_cta': 'guestbook-options'
+            'guestbook_cta': 'guestbook-options',
+            'split_about': 'split-about-options',
+            'cta_banner': 'cta-banner-options',
+            'stats': 'items-options',
+            'steps': 'items-options',
+            'testimonials': 'items-options',
+            'pricing': 'items-options',
+            'faq': 'items-options',
+            'contact_info': 'items-options'
         };
         if (panels[type]) {
             var el = document.getElementById(panels[type]);
@@ -257,5 +441,51 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     document.getElementById('type').addEventListener('change', updateOptions);
     updateOptions();
+
+    window.updateThumb = function(input, thumbId) {
+        var thumb = document.getElementById(thumbId);
+        if (!thumb) return;
+        var val = input.value.trim();
+        if (val) {
+            thumb.src = val;
+            thumb.style.display = 'block';
+        } else {
+            thumb.style.display = 'none';
+        }
+    };
+
+    // TinyMCE Form Sync and Toggle
+    var form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function() {
+            if (typeof tinymce !== 'undefined') {
+                tinymce.triggerSave();
+            }
+        });
+    }
+
+    var toggleEditorBtn = document.getElementById('btn-toggle-editor');
+    if (toggleEditorBtn) {
+        toggleEditorBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (typeof tinymce !== 'undefined') {
+                var ed = tinymce.get('content');
+                if (ed) {
+                    ed.save();
+                    ed.remove();
+                    toggleEditorBtn.innerHTML = '<i class="fa-solid fa-pen-nib"></i> Activer Éditeur Visuel';
+                } else {
+                    tinymce.init({
+                        selector: '#content',
+                        license_key: 'gpl',
+                        language: 'fr_FR',
+                        plugins: 'autoresize link image media lists code table',
+                        toolbar: 'blocks | bold italic underline | bullist numlist | link image | code'
+                    });
+                    toggleEditorBtn.innerHTML = '<i class="fa-solid fa-code"></i> Mode Code HTML';
+                }
+            }
+        });
+    }
 });
 </script>

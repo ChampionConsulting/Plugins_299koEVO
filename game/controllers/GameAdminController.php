@@ -13,8 +13,10 @@ defined('ROOT') or exit('No direct script access allowed');
 
 class GameAdminController extends AdminController
 {
+    private const ALLOWED_GAMES = ['all', 'tetris', 'dk', 'dkjr', 'pacman'];
+
     /**
-     * Dashboard d'administration du jeu Tetris
+     * Dashboard d'administration de la Salle d'Arcade & Leaderboards
      */
     public function index()
     {
@@ -26,31 +28,39 @@ class GameAdminController extends AdminController
             return;
         }
 
-        $this->runPlugin->setMainTitle('Gestion du Jeu Tetris & Leaderboard');
-        $this->runPlugin->setTitleTag('Administration Tetris | 299ko EVO');
+        $selectedGame = strtolower((string) ($_GET['game'] ?? 'all'));
+        if (!in_array($selectedGame, self::ALLOWED_GAMES, true)) {
+            $selectedGame = 'all';
+        }
+
+        $this->runPlugin->setMainTitle('Gestion de la Salle d\'Arcade & Leaderboards');
+        $this->runPlugin->setTitleTag('Administration Arcade | 299ko EVO');
 
         $response = new AdminResponse();
         $tpl = $response->createPluginTemplate('game', 'admin');
 
         $allScores = GameScore::all();
+        if ($selectedGame !== 'all') {
+            $allScores = array_filter($allScores, function ($s) use ($selectedGame) {
+                return $s->getGame() === $selectedGame;
+            });
+        }
+
         usort($allScores, function ($a, $b) {
             return $b->getScore() <=> $a->getScore();
         });
 
-        // Statistiques
+        // Statistiques selon filtre
         $totalGames = count($allScores);
         $highScore = !empty($allScores) ? $allScores[0]->getScore() : 0;
-        $totalLines = array_reduce($allScores, function ($acc, $s) {
-            return $acc + $s->getLines();
-        }, 0);
         $uniquePlayers = count(array_unique(array_map(function ($s) {
             return $s->getPlayerToken();
         }, $allScores)));
 
+        $tpl->set('selectedGame', $selectedGame);
         $tpl->set('scores', array_slice($allScores, 0, 50));
         $tpl->set('totalGames', $totalGames);
         $tpl->set('highScore', $highScore);
-        $tpl->set('totalLines', $totalLines);
         $tpl->set('uniquePlayers', $uniquePlayers);
         $tpl->set('config', $this->runPlugin->getConfig());
         $tpl->set('csrfToken', \Core\Security\Csrf::token());
@@ -79,7 +89,10 @@ class GameAdminController extends AdminController
             return;
         }
 
-        $navLabel = trim(filter_var($_POST['nav_label'] ?? 'Tetris', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+        $navLabel = trim(filter_var($_POST['nav_label'] ?? 'Arcade', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+        $defaultGame = in_array($_POST['default_game'] ?? '', ['tetris', 'dk', 'dkjr', 'pacman'])
+            ? $_POST['default_game']
+            : 'tetris';
         $defaultPalette = in_array($_POST['default_palette'] ?? '', ['gb_classic', 'gbc_color', 'gb_pocket']) 
             ? $_POST['default_palette'] 
             : 'gbc_color';
@@ -88,12 +101,13 @@ class GameAdminController extends AdminController
 
         $config = $this->runPlugin->getConfig();
         $config['nav_label'] = $navLabel;
+        $config['default_game'] = $defaultGame;
         $config['default_palette'] = $defaultPalette;
         $config['sound_enabled'] = $soundEnabled;
         $config['max_leaderboard'] = $maxLeaderboard;
 
         $this->pluginsManager->savePluginConfig($this->runPlugin);
-        Show::msg('Configuration de Tetris enregistrée avec succès !', 'success');
+        Show::msg('Configuration de l\'Arcade enregistrée avec succès !', 'success');
 
         $this->core->redirect($this->router->generate('admin-game-index'));
     }
@@ -109,7 +123,7 @@ class GameAdminController extends AdminController
             return;
         }
 
-        $score = GameScore::findPK((int) $id);
+        $score = GameScore::findPK($id);
         if ($score) {
             $score->delete();
             Show::msg('Score supprimé avec succès.', 'success');
@@ -121,7 +135,7 @@ class GameAdminController extends AdminController
     }
 
     /**
-     * Réinitialisation complète du leaderboard
+     * Réinitialisation du leaderboard (global ou par jeu)
      */
     public function resetScores($token)
     {
@@ -131,12 +145,17 @@ class GameAdminController extends AdminController
             return;
         }
 
+        $game = strtolower((string) ($_GET['game'] ?? 'all'));
         $all = GameScore::all();
+        $count = 0;
         foreach ($all as $score) {
-            $score->delete();
+            if ($game === 'all' || $score->getGame() === $game) {
+                $score->delete();
+                $count++;
+            }
         }
 
-        Show::msg('Le classement a été entièrement réinitialisé.', 'success');
+        Show::msg("Le classement ($count scores) a été réinitialisé.", 'success');
         $this->core->redirect($this->router->generate('admin-game-index'));
     }
 }

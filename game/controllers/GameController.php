@@ -11,20 +11,31 @@ defined('ROOT') or exit('No direct script access allowed');
 
 class GameController extends PublicController
 {
+    protected bool $enforceCsrf = false;
+
+    private const ALLOWED_GAMES = ['tetris', 'dk', 'dkjr', 'pacman'];
+
     /**
-     * Page publique de jeu
+     * Page publique de la Salle d'Arcade (4 jeux)
      */
-    public function play()
+    public function play($gameId = null)
     {
-        $this->runPlugin->setMainTitle($this->runPlugin->getConfigVal('nav_label') ?: 'Game Boy Tetris');
-        $this->runPlugin->setTitleTag('Game Boy Tetris & Leaderboard | 299ko EVO');
+        $requestedGame = strtolower((string) ($gameId ?: ($_GET['game'] ?? 'tetris')));
+        if (!in_array($requestedGame, self::ALLOWED_GAMES, true)) {
+            $requestedGame = 'tetris';
+        }
+
+        $navLabel = $this->runPlugin->getConfigVal('nav_label') ?: 'Salle d\'Arcade';
+        $this->runPlugin->setMainTitle($navLabel);
+        $this->runPlugin->setTitleTag('Salle d\'Arcade Rétro (Tetris, Donkey Kong, DK Jr, Pac-Man) | 299ko EVO');
 
         $response = new PublicResponse();
         $tpl = $response->createPluginTemplate('game', 'public');
 
-        $topScores = GameScore::getTopScores(10);
-        $todayTop = GameScore::getTodayTop(5);
+        $topScores = GameScore::getTopScores($requestedGame, 10);
+        $todayTop = GameScore::getTodayTop($requestedGame, 5);
 
+        $tpl->set('activeGame', $requestedGame);
         $tpl->set('topScores', $topScores);
         $tpl->set('todayTop', $todayTop);
         $tpl->set('defaultPalette', $this->runPlugin->getConfigVal('default_palette') ?: 'gbc_color');
@@ -35,11 +46,16 @@ class GameController extends PublicController
     }
 
     /**
-     * API REST JSON : Récupération des classements (Top 10, Aujourd'hui, et Mes Records)
+     * API REST JSON : Récupération des classements selon le jeu
      */
     public function apiScores()
     {
         header('Content-Type: application/json; charset=utf-8');
+
+        $game = strtolower((string) ($_GET['game'] ?? 'tetris'));
+        if (!in_array($game, self::ALLOWED_GAMES, true)) {
+            $game = 'tetris';
+        }
 
         $token = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) ($_GET['player_token'] ?? ($_GET['token'] ?? '')));
 
@@ -50,9 +66,10 @@ class GameController extends PublicController
                 'lines' => $s->getLines(),
                 'level' => $s->getLevel(),
                 'palette' => $s->getPalette(),
+                'game' => $s->getGame(),
                 'date' => date('d/m/Y H:i', strtotime($s->getCreatedAt()))
             ];
-        }, GameScore::getTopScores(10));
+        }, GameScore::getTopScores($game, 10));
 
         $today = array_map(function ($s) {
             return [
@@ -61,9 +78,10 @@ class GameController extends PublicController
                 'lines' => $s->getLines(),
                 'level' => $s->getLevel(),
                 'palette' => $s->getPalette(),
+                'game' => $s->getGame(),
                 'date' => date('H:i', strtotime($s->getCreatedAt()))
             ];
-        }, GameScore::getTodayTop(10));
+        }, GameScore::getTodayTop($game, 10));
 
         $player = [];
         if (!empty($token)) {
@@ -74,13 +92,15 @@ class GameController extends PublicController
                     'lines' => $s->getLines(),
                     'level' => $s->getLevel(),
                     'palette' => $s->getPalette(),
+                    'game' => $s->getGame(),
                     'date' => date('d/m/Y H:i', strtotime($s->getCreatedAt()))
                 ];
-            }, GameScore::getPlayerScores($token, 5));
+            }, GameScore::getPlayerScores($token, $game, 5));
         }
 
         echo json_encode([
             'ok' => true,
+            'game' => $game,
             'top' => $top,
             'today' => $today,
             'player' => $player
@@ -89,7 +109,7 @@ class GameController extends PublicController
     }
 
     /**
-     * API REST JSON : Enregistrement d'un score avec contrôles d'intégrité
+     * API REST JSON : Enregistrement d'un score multi-jeux avec contrôles d'intégrité
      */
     public function apiSaveScore()
     {
@@ -102,6 +122,11 @@ class GameController extends PublicController
         }
 
         $input = json_decode(file_get_contents('php://input'), true) ?: [];
+
+        $game = strtolower((string) ($input['game'] ?? 'tetris'));
+        if (!in_array($game, self::ALLOWED_GAMES, true)) {
+            $game = 'tetris';
+        }
 
         $rawName = trim((string) ($input['name'] ?? ''));
         $name = mb_strtoupper(preg_replace('/[^a-zA-Z0-9_\-\s]/', '', $rawName));
@@ -122,23 +147,29 @@ class GameController extends PublicController
             $token = bin2hex(random_bytes(16));
         }
 
-        // Garde-fous d'intégrité anti-triche :
-        // 1. Plafonds standard Game Boy Tetris
-        if ($score <= 0 || $score > 999999 || $lines < 0 || $lines > 999 || $level < 0 || $level > 30) {
+        // Garde-fous d'intégrité anti-triche selon le jeu
+        if ($score <= 0 || $score > 9999999 || $level < 0 || $level > 100) {
             http_response_code(400);
             echo json_encode(['ok' => false, 'error' => 'Score hors limites réalistes']);
             exit;
         }
 
-        // 2. Cohérence lignes / score : un Tetris à 100 000 pts avec 0 ligne est impossible
-        if ($lines === 0 && $score > 300) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'Incohérence lignes / score']);
-            exit;
+        if ($game === 'tetris') {
+            if ($score > 999999 || $lines < 0 || $lines > 999 || $level > 30) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'error' => 'Score Tetris invalide']);
+                exit;
+            }
+            if ($lines === 0 && $score > 300) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'error' => 'Incohérence lignes / score']);
+                exit;
+            }
         }
 
         try {
             $gameScore = new GameScore([
+                'game' => $game,
                 'player_token' => $token,
                 'player_name' => $name,
                 'score' => $score,
@@ -149,12 +180,13 @@ class GameController extends PublicController
             ]);
             $gameScore->save();
 
-            // Vérifier si c'est un record personnel
-            $playerScores = GameScore::getPlayerScores($token, 10);
+            // Vérifier si c'est un record personnel pour ce jeu
+            $playerScores = GameScore::getPlayerScores($token, $game, 10);
             $isBest = (!empty($playerScores) && $playerScores[0]->getScore() === $score);
 
             echo json_encode([
                 'ok' => true,
+                'game' => $game,
                 'token' => $token,
                 'is_personal_best' => $isBest,
                 'score' => $score,

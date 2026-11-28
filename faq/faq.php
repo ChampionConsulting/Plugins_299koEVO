@@ -63,12 +63,12 @@ function faqRenderQuestions(string $category = ''): string
             ],
         ];
 
-        $itemsHtml .= '    <div class="adcom-faq-item">' . "\n";
-        $itemsHtml .= '        <button class="adcom-faq-header" type="button" aria-expanded="false">' . "\n";
+        $itemsHtml .= '    <div class="evo-faq-item faq-item">' . "\n";
+        $itemsHtml .= '        <button class="evo-faq-header faq-question" type="button" aria-expanded="false">' . "\n";
         $itemsHtml .= '            <span>' . htmlspecialchars($qTitle, ENT_QUOTES, 'UTF-8') . '</span>' . "\n";
-        $itemsHtml .= '            <i class="fa-solid fa-plus adcom-faq-icon" aria-hidden="true"></i>' . "\n";
+        $itemsHtml .= '            <i class="fa-solid fa-plus evo-faq-icon" aria-hidden="true"></i>' . "\n";
         $itemsHtml .= '        </button>' . "\n";
-        $itemsHtml .= '        <div class="adcom-faq-body">' . "\n";
+        $itemsHtml .= '        <div class="evo-faq-body faq-answer">' . "\n";
         $itemsHtml .= '            ' . $qAnswerRaw . "\n";
         $itemsHtml .= '        </div>' . "\n";
         $itemsHtml .= '    </div>' . "\n";
@@ -82,7 +82,7 @@ function faqRenderQuestions(string $category = ''): string
 
     $catAttr = $category !== '' ? ' data-category="' . htmlspecialchars($category, ENT_QUOTES, 'UTF-8') . '"' : '';
 
-    $output = '<div class="adcom-faq-wrapper"' . $catAttr . '>' . "\n";
+    $output = '<div class="evo-faq-wrapper faq-accordion"' . $catAttr . '>' . "\n";
     $output .= $itemsHtml;
     $output .= '</div>' . "\n";
     $output .= '<script type="application/ld+json">' . "\n" . $schemaJson . "\n" . '</script>' . "\n";
@@ -116,9 +116,9 @@ if (class_exists('\Content\ContentParser')) {
         }
 
         if ($title !== '') {
-            return '<section class="adcom-section evo-section faq-section" style="background-color: var(--adcom-bg-alt, var(--evo-surface-alt, #f8f6f4));">' . "\n"
-                . '    <div class="adcom-container evo-container adcom-fade-up">' . "\n"
-                . '        <h2 class="adcom-section-title evo-section-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h2>' . "\n"
+            return '<section class="evo-section faq-section" style="background-color: var(--evo-surface-alt, #f8f6f4);">' . "\n"
+                . '    <div class="evo-container">' . "\n"
+                . '        <h2 class="evo-section-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h2>' . "\n"
                 . '        ' . $accordion . "\n"
                 . '    </div>' . "\n"
                 . '</section>';

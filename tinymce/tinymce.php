@@ -187,7 +187,7 @@ function openTinyMapPicker(editor) {
                 </div>
                 <div style="padding:16px 18px; display:flex; flex-direction:column; gap:12px;">
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <input type="text" id="tinyMapSearch" placeholder="Rechercher une adresse ou une ville (ex : Bourges)..." style="flex:1; min-width:220px; margin:0;" />
+                        <input type="text" id="tinyMapSearch" placeholder="Rechercher une adresse ou une ville (ex : Paris, Lyon, 10 rue de la Paix)..." style="flex:1; min-width:220px; margin:0;" />
                         <button type="button" id="tinyMapSearchBtn" class="button small"><i class="fa-solid fa-magnifying-glass"></i> Chercher</button>
                     </div>
                     <div style="font-size:0.82rem; color:#475569;"><i class="fa-solid fa-computer-mouse"></i> Cliquez directement sur la carte ou faites glisser le marqueur pour choisir le point.</div>

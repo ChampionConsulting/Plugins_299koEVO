@@ -108,12 +108,12 @@
             <div class="annonce-form-grid">
                 <div class="annonce-form-row">
                     <label for="annonce_city">Ville ou commune <span class="required">*</span></label>
-                    <input type="text" id="annonce_city" name="city" value="{{item.city}}" required placeholder="Ex: Bourges, Saint-Doulchard...">
+                    <input type="text" id="annonce_city" name="city" value="{{item.city}}" required placeholder="Ex: Paris, Lyon, Bordeaux...">
                 </div>
 
                 <div class="annonce-form-row">
                     <label for="annonce_postal">Code postal</label>
-                    <input type="text" id="annonce_postal" name="postal_code" value="{{item.postal_code}}" placeholder="Ex: 18000">
+                    <input type="text" id="annonce_postal" name="postal_code" value="{{item.postal_code}}" placeholder="Ex: 75001">
                 </div>
 
                 <div class="annonce-form-row">

@@ -300,8 +300,8 @@
                                         <input type="hidden" id="cfg_bubble_color" name="bubble_color" value="{{config.bubble_color|default('#1f62a9')}}">
 
                                         <div class="lc-swatches-row">
-                                            <button type="button" class="lc-swatch" style="background:#1f62a9" title="Bleu Déclic (#1f62a9)" onclick="applyColor('#1f62a9')"></button>
-                                            <button type="button" class="lc-swatch" style="background:#ea580c" title="Orange Bourges (#ea580c)" onclick="applyColor('#ea580c')"></button>
+                                            <button type="button" class="lc-swatch" style="background:#1f62a9" title="Bleu Océan (#1f62a9)" onclick="applyColor('#1f62a9')"></button>
+                                            <button type="button" class="lc-swatch" style="background:#ea580c" title="Orange Vif (#ea580c)" onclick="applyColor('#ea580c')"></button>
                                             <button type="button" class="lc-swatch" style="background:#059669" title="Vert Émeraude (#059669)" onclick="applyColor('#059669')"></button>
                                             <button type="button" class="lc-swatch" style="background:#7c3aed" title="Violet Électrique (#7c3aed)" onclick="applyColor('#7c3aed')"></button>
                                             <button type="button" class="lc-swatch" style="background:#e11d48" title="Rose Framboise (#e11d48)" onclick="applyColor('#e11d48')"></button>

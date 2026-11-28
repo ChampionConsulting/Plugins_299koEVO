@@ -47,7 +47,11 @@ class BlockManager
             return 'home';
         }
         $clean = preg_replace('/[^a-zA-Z0-9_-]/', '', $raw);
-        return ($clean !== '' && str_starts_with($clean, 'page_')) ? $clean : 'home';
+        $allowed = ['blog', 'contact', 'shop', 'forum', 'guestbook'];
+        if (in_array($clean, $allowed, true) || str_starts_with($clean, 'page_') || str_starts_with($clean, 'plugin_')) {
+            return $clean;
+        }
+        return 'home';
     }
 
     public function getTarget(): string
@@ -63,13 +67,16 @@ class BlockManager
         $config = Util::readJsonFile($this->configFile, true);
         $this->blocks = [];
         
-        
+        $rawBlocks = [];
         if (isset($config['blocks']) && is_array($config['blocks'])) {
-            foreach ($config['blocks'] as $blockData) {
-                $this->blocks[] = new Block($blockData);
-            }
+            $rawBlocks = $config['blocks'];
+        } elseif (is_array($config) && array_is_list($config)) {
+            $rawBlocks = $config;
         }
-        
+
+        foreach ($rawBlocks as $blockData) {
+            $this->blocks[] = new Block($blockData);
+        }
     }
 
     /**
@@ -100,6 +107,15 @@ class BlockManager
         // Debug: log avant écriture
         
         $result = Util::writeJsonFile($this->configFile, $config);
+
+        // SYNC: Si on sauvegarde 'home' ou 'page_1', maintenir les 2 synchronises
+        if ($this->target === 'home') {
+            $page1File = DATA_PLUGIN . 'homebuilder/pages/page_1.json';
+            Util::writeJsonFile($page1File, $config);
+        } elseif ($this->target === 'page_1') {
+            $homeFile = DATA_PLUGIN . 'homebuilder/blocks.json';
+            Util::writeJsonFile($homeFile, $config);
+        }
         
         return $result;
     }
@@ -337,6 +353,11 @@ class BlockManager
             'split_about' => 'Section À propos (2 colonnes)',
             'columns' => 'Grille de services / avantages',
             'testimonials' => 'Témoignages clients',
+            'stats' => 'Chiffres clés',
+            'steps' => 'Étapes numérotées',
+            'pricing' => 'Tarifs / formules',
+            'faq' => 'Questions fréquentes (FAQ)',
+            'contact_info' => 'Coordonnées de contact',
             'cta_banner' => 'Bandeau Appel à l\'Action',
             'text' => 'Texte & Titre',
             'button' => 'Bouton d\'action (CTA)',
@@ -380,6 +401,11 @@ class BlockManager
                 'category' => 'Preuve sociale',
                 'desc' => 'Cartes de témoignages et retours d\'expérience clients.'
             ],
+            'stats' => ['label' => 'Chiffres clés', 'icon' => 'fa-solid fa-chart-simple', 'color' => '#ea580c', 'category' => 'Preuve sociale', 'desc' => 'Chiffres mis en avant.'],
+            'steps' => ['label' => 'Étapes numérotées', 'icon' => 'fa-solid fa-list-ol', 'color' => '#0d9488', 'category' => 'Présentation', 'desc' => 'Étapes d\'un parcours.'],
+            'pricing' => ['label' => 'Tarifs / formules', 'icon' => 'fa-solid fa-tags', 'color' => '#c026d3', 'category' => 'Offres', 'desc' => 'Formules et prix.'],
+            'faq' => ['label' => 'Questions fréquentes', 'icon' => 'fa-solid fa-circle-question', 'color' => '#0891b2', 'category' => 'Offres', 'desc' => 'Questions et réponses dépliables.'],
+            'contact_info' => ['label' => 'Coordonnées', 'icon' => 'fa-solid fa-location-dot', 'color' => '#e11d48', 'category' => 'Contact', 'desc' => 'Adresse, téléphone, e-mail.'],
             'cta_banner' => [
                 'label' => 'Bandeau Appel à l\'Action',
                 'icon' => 'fa-solid fa-paper-plane',

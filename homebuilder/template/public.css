@@ -6,8 +6,19 @@
 .evo-pb-sections-stack {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    margin: 1.5rem 0;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.homepage-block-html,
+.homepage-block-hero {
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
 }
 
 .homepage-block.evo-pb-clean {
@@ -213,4 +224,88 @@
     max-width: 600px;
     margin: 0 auto 1.35rem;
     color: var(--evo-text-muted);
+}
+
+/* ==========================================================================
+   Animations au Scroll (Scroll Reveal & Effet Salient) - Zéro !important
+   ========================================================================== */
+
+.homepage-block[data-hb-anim] {
+    opacity: 0;
+    transition-property: opacity, transform;
+    transition-duration: var(--hb-anim-dur, 0.7s);
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--hb-anim-del, 0s);
+    will-change: opacity, transform;
+}
+
+.homepage-block[data-hb-anim="fade-in-up"] {
+    transform: translateY(35px);
+}
+
+.homepage-block[data-hb-anim="fade-in-down"] {
+    transform: translateY(-35px);
+}
+
+.homepage-block[data-hb-anim="fade-in-left"] {
+    transform: translateX(-45px);
+}
+
+.homepage-block[data-hb-anim="fade-in-right"] {
+    transform: translateX(45px);
+}
+
+.homepage-block[data-hb-anim="zoom-in"] {
+    transform: scale(0.93);
+}
+
+.homepage-block[data-hb-anim="flip-up"] {
+    transform: perspective(800px) rotateX(18deg) translateY(25px);
+}
+
+/* Déclenchement quand le bloc entre dans l'écran */
+.homepage-block[data-hb-anim].hb-in-view {
+    opacity: 1;
+    transform: none;
+}
+
+/* Désactivation propre pour les personnes sensibles aux animations */
+@media (prefers-reduced-motion: reduce) {
+    .homepage-block[data-hb-anim] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* ==========================================================================
+   Parallaxe Continue au Scroll (Fluid Parallax 60fps) - Zéro !important
+   ========================================================================== */
+
+.homebuilder-hero-section.is-parallax,
+.homepage-block.is-parallax {
+    position: relative;
+    overflow: hidden;
+}
+
+.homebuilder-hero-section.is-parallax .hb-parallax-bg,
+.homepage-block.is-parallax .hb-parallax-bg {
+    position: absolute;
+    top: -25%;
+    left: 0;
+    width: 100%;
+    height: 150%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+}
+
+.homebuilder-hero-section.is-parallax .hero-inner,
+.homepage-block.is-parallax > *:not(.hb-parallax-bg):not(style) {
+    position: relative;
+    z-index: 1;
 }
