@@ -12,6 +12,7 @@ class HomeBuilderController extends PublicController
 {
     public function home()
     {
+        \Template\Template::addGlobal('IS_HOMEPAGE', true);
         $manager = new BlockManager();
         $blocks = homebuilderIsPreview() ? $manager->getAllBlocks() : $manager->getActiveBlocks();
 
