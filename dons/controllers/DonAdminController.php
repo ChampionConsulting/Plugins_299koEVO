@@ -212,12 +212,11 @@ class DonAdminController extends AdminController
         $pluginsManager = PluginsManager::getInstance();
         if ($pluginsManager->savePluginConfig($this->runPlugin)) {
             Show::msg(Lang::get('core-changes-saved'), 'success');
-            header('location:' . $this->router->generate('dons-admin-list'));
+            return new \Core\Responses\RedirectResponse($this->router->generate('dons-admin-list'));
         } else {
             Show::msg(Lang::get('core-changes-not-saved'), 'error');
-            header('location:' . $this->router->generate('dons-admin-params'));
+            return new \Core\Responses\RedirectResponse($this->router->generate('dons-admin-params'));
         }
-        die();
     }
 
     public function edit()
@@ -325,11 +324,8 @@ class DonAdminController extends AdminController
 
     public function chartData()
     {
-        header('Content-Type: application/json');
         $donManager = new DonManager();
-        $dailyData = $donManager->getDailyDonations(30);
-        echo json_encode($dailyData);
-        die();
+        return new \Core\Responses\ApiResponse($donManager->getDailyDonations(30));
     }
 }
 

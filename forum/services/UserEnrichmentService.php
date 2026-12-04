@@ -211,7 +211,7 @@ class UserEnrichmentService
             'has_valid_avatar' => $avatar !== '',
             'avatar_initials' => self::getAvatarInitials($username),
             'avatar_tone' => self::getAvatarTone($username),
-            'avatar_color' => 'var(--evo-accent)',
+            'avatar_color' => 'var(--mu-primary)',
             'bio' => $cmsData ? ($cmsData->bio ?? '') : '',
             'group_id' => $cmsData ? ($cmsData->group_id ?? null) : null,
             'group_name' => $cmsData ? ($cmsData->group_name ?? null) : null,

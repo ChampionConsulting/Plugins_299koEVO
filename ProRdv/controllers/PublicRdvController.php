@@ -171,7 +171,7 @@ class PublicRdvController extends Controller
 
         $commerce = $this->service->getCommerceById($cid);
         if (!$commerce) {
-            exit('Commerce introuvable');
+            return new \Core\Responses\StringResponse('Commerce introuvable', 'text/plain', 404);
         }
 
         $prestas = $this->service->getPrestations($cid);
@@ -183,7 +183,7 @@ class PublicRdvController extends Controller
             }
         }
         if (!$presta) {
-            exit('Prestation introuvable');
+            return new \Core\Responses\StringResponse('Prestation introuvable', 'text/plain', 404);
         }
 
         $extra = [];

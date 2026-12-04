@@ -5,7 +5,7 @@
     <label for="category-list-edit-parentId">{{Lang.blog.categories.categoryParent}}</label>
     {{categoriesManager.outputAsSelect(category.parentId, category.id, "category-list-edit-parentId")}}
     
-    <div style="margin: 1.25rem 0 1rem; border-top: 1px solid var(--evo-border, #e2e8f0); padding-top: 0.75rem;">
+    <div style="margin: 1.25rem 0 1rem; border-top: 1px solid var(--mu-border-color, #e2e8f0); padding-top: 0.75rem;">
         <label style="display: block; font-weight: 600; margin-bottom: 0.25rem;"><i class="fa-solid fa-user-lock"></i> Restrictions d'accès (Groupes VIP)</label>
         <p class="font-small color-muted" style="margin-bottom: 0.6rem;">Les articles de cette catégorie hériteront automatiquement de ces restrictions.</p>
         <div style="display: flex; flex-direction: column; gap: 0.4rem; max-height: 160px; overflow-y: auto;">

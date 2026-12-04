@@ -2,24 +2,15 @@
  * SocialFeed - Feuille de styles moderne
  */
 :root {
-    --sf-bg: var(--evo-surface, #f8fafc);
-    --sf-card-bg: var(--evo-card-bg, #ffffff);
-    --sf-border: var(--evo-border, #e2e8f0);
-    --sf-text: var(--evo-text, #1e293b);
-    --sf-text-muted: var(--evo-text-muted, #64748b);
-    --sf-primary: var(--evo-accent, #3b82f6);
-    --sf-primary-hover: var(--evo-accent-hover, #2563eb);
-    --sf-heart: var(--evo-danger, #ef4444);
-    --sf-radius: var(--evo-radius-lg, 14px);
-}
-
-:root[data-theme="dark"],
-html[data-theme="dark"] {
-    --sf-bg: var(--evo-surface, #0f172a);
-    --sf-card-bg: var(--evo-card-bg, #1e293b);
-    --sf-border: var(--evo-border, #334155);
-    --sf-text: var(--evo-text, #f8fafc);
-    --sf-text-muted: var(--evo-text-muted, #94a3b8);
+    --sf-bg: var(--mu-background-color, #f8fafc);
+    --sf-card-bg: var(--mu-card-background-color, #ffffff);
+    --sf-border: var(--mu-border-color, #e2e8f0);
+    --sf-text: var(--mu-color, #1e293b);
+    --sf-text-muted: var(--mu-muted-color, #64748b);
+    --sf-primary: var(--mu-primary, #3b82f6);
+    --sf-primary-hover: var(--mu-primary-hover, #2563eb);
+    --sf-heart: var(--mu-error, #ef4444);
+    --sf-radius: var(--mu-border-radius, 14px);
 }
 
 .socialfeed-page-wrapper {
@@ -76,12 +67,12 @@ html[data-theme="dark"] {
 
 .scope-tab:hover {
     color: var(--sf-text);
-    background: var(--evo-accent-soft, rgba(59, 130, 246, 0.1));
+    background: rgba(59, 130, 246, 0.1);
 }
 
 .scope-tab.active {
     background: var(--sf-primary);
-    color: var(--evo-accent-text, #fff);
+    color: var(--mu-primary-inverse, #fff);
 }
 
 .social-source-chips {
@@ -98,19 +89,19 @@ html[data-theme="dark"] {
     border-radius: 20px;
     font-size: 0.85rem;
     border: 1px solid var(--sf-border);
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.08));
+    background: rgba(125, 125, 125, 0.08);
     color: var(--sf-text-muted);
     cursor: pointer;
     transition: all 0.2s;
 }
 
 .source-chip:hover {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.16));
+    background: rgba(125, 125, 125, 0.16);
     color: var(--sf-text);
 }
 
 .source-chip.active {
-    background: var(--evo-accent-soft, rgba(59, 130, 246, 0.15));
+    background: rgba(59, 130, 246, 0.15);
     border-color: var(--sf-primary);
     color: var(--sf-primary);
     font-weight: 600;
@@ -216,7 +207,7 @@ html[data-theme="dark"] {
     gap: 0.4rem;
     padding: 0.4rem 0.75rem;
     border-radius: 6px;
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.08));
+    background: rgba(125, 125, 125, 0.08);
     border: 1px solid var(--sf-border);
     color: var(--sf-text-muted);
     font-size: 0.85rem;
@@ -225,7 +216,7 @@ html[data-theme="dark"] {
 }
 
 .btn-tool:hover {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.16));
+    background: rgba(125, 125, 125, 0.16);
     color: var(--sf-text);
 }
 
@@ -234,7 +225,7 @@ html[data-theme="dark"] {
     align-items: center;
     gap: 0.5rem;
     background: var(--sf-primary);
-    color: var(--evo-accent-text, #fff);
+    color: var(--mu-primary-inverse, #fff);
     border: none;
     border-radius: 8px;
     padding: 0.5rem 1.25rem;
@@ -446,7 +437,7 @@ html[data-theme="dark"] {
     padding: 0.6rem 1.25rem;
     border-radius: 9999px;
     border: 1px solid var(--sf-border);
-    background: var(--evo-surface-alt, rgba(255, 255, 255, 0.08));
+    background: rgba(255, 255, 255, 0.08);
     color: var(--sf-text);
     text-decoration: none;
     font-weight: 600;
@@ -467,7 +458,7 @@ html[data-theme="dark"] {
     border-radius: 9999px;
     border: 1px solid var(--sf-primary);
     background: var(--sf-primary);
-    color: var(--evo-accent-text, #fff);
+    color: var(--mu-primary-inverse, #fff);
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
@@ -497,8 +488,8 @@ html[data-theme="dark"] {
 
 .btn-follow.following:hover {
     background: rgba(239, 68, 68, 0.15);
-    border-color: var(--evo-danger, #ef4444);
-    color: var(--evo-danger, #ef4444);
+    border-color: var(--mu-error, #ef4444);
+    color: var(--mu-error, #ef4444);
 }
 
 .btn-follow.following:hover .text-following {
@@ -615,7 +606,7 @@ html[data-theme="dark"] {
 }
 
 .btn-format {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.08));
+    background: rgba(125, 125, 125, 0.08);
     border: 1px solid var(--sf-border);
     color: var(--sf-text-muted);
     border-radius: 6px;
@@ -631,7 +622,7 @@ html[data-theme="dark"] {
 }
 
 .btn-format:hover {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.16));
+    background: rgba(125, 125, 125, 0.16);
     color: var(--sf-text);
 }
 
@@ -642,7 +633,7 @@ html[data-theme="dark"] {
 }
 
 .post-text .mention {
-    color: var(--evo-accent, #38bdf8);
+    color: var(--mu-primary, #38bdf8);
     text-decoration: none;
     font-weight: 600;
 }
@@ -651,10 +642,10 @@ html[data-theme="dark"] {
     text-decoration: underline;
 }
 
-.text-gold { color: var(--evo-warning, #f59e0b); }
-.text-emerald { color: var(--evo-success, #10b981); }
+.text-gold { color: var(--mu-warning, #f59e0b); }
+.text-emerald { color: var(--mu-success, #10b981); }
 .text-purple { color: #a855f7; }
-.text-blue { color: var(--evo-info, #3b82f6); }
+.text-blue { color: var(--mu-info, #3b82f6); }
 .text-cyan { color: #06b6d4; }
 
 /* CARTES SOCIALES (POST, BLOG, AGENDA) */
@@ -742,7 +733,7 @@ html[data-theme="dark"] {
 
 .btn-icon:hover {
     color: var(--sf-text);
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.12));
+    background: rgba(125, 125, 125, 0.12);
 }
 
 .dropdown-menu {
@@ -851,9 +842,9 @@ html[data-theme="dark"] {
     font-weight: 600;
 }
 
-.badge-blog { background: var(--evo-accent-soft, rgba(59, 130, 246, 0.15)); color: var(--sf-primary); }
+.badge-blog { background: rgba(59, 130, 246, 0.15); color: var(--sf-primary); }
 .badge-agenda { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
-.badge-meteo { background: var(--evo-warning-soft, rgba(234, 179, 8, 0.15)); color: var(--evo-warning, #eab308); }
+.badge-meteo { background: rgba(234, 179, 8, 0.15); color: var(--mu-warning, #eab308); }
 
 .post-text {
     font-size: 0.95rem;
@@ -901,7 +892,7 @@ html[data-theme="dark"] {
 
 .action-btn:hover {
     color: var(--sf-text);
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.08));
+    background: rgba(125, 125, 125, 0.08);
 }
 
 .action-btn.liked {
@@ -994,7 +985,7 @@ html[data-theme="dark"] {
 }
 
 .comment-bubble {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.08));
+    background: rgba(125, 125, 125, 0.08);
     border-radius: 10px;
     padding: 0.5rem 0.75rem;
     flex: 1;
@@ -1026,7 +1017,7 @@ html[data-theme="dark"] {
 .btn-comment-submit {
     background: var(--sf-primary);
     border: none;
-    color: var(--evo-accent-text, #fff);
+    color: var(--mu-primary-inverse, #fff);
     border-radius: 50%;
     width: 32px;
     height: 32px;
@@ -1382,7 +1373,7 @@ html[data-theme="dark"] {
     gap: 0.4rem;
     padding: 0.5rem 1rem;
     border-radius: 9999px;
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.08));
+    background: rgba(125, 125, 125, 0.08);
     color: var(--sf-text-muted);
     font-size: 0.9rem;
     font-weight: 600;
@@ -1392,13 +1383,13 @@ html[data-theme="dark"] {
 }
 
 .groups-tab:hover {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.16));
+    background: rgba(125, 125, 125, 0.16);
     color: var(--sf-text);
 }
 
 .groups-tab.active {
     background: var(--sf-primary);
-    color: var(--evo-accent-text, #fff);
+    color: var(--mu-primary-inverse, #fff);
 }
 
 .groups-grid {
@@ -1545,7 +1536,7 @@ html[data-theme="dark"] {
 }
 
 .btn-outline-sm:hover {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.1));
+    background: rgba(125, 125, 125, 0.1);
 }
 
 .btn-join-group {
@@ -1556,7 +1547,7 @@ html[data-theme="dark"] {
     font-weight: 600;
     cursor: pointer;
     background: var(--sf-primary);
-    color: var(--evo-accent-text, #fff);
+    color: var(--mu-primary-inverse, #fff);
     transition: all 0.2s;
 }
 
@@ -1565,7 +1556,7 @@ html[data-theme="dark"] {
 }
 
 .btn-join-group.joined {
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.1));
+    background: rgba(125, 125, 125, 0.1);
     color: var(--sf-text-muted);
     border: 1px solid var(--sf-border);
 }
@@ -1578,7 +1569,7 @@ html[data-theme="dark"] {
 .badge-owner {
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--evo-warning, #f59e0b);
+    color: var(--mu-warning, #f59e0b);
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
@@ -1608,7 +1599,7 @@ html[data-theme="dark"] {
     padding: 1rem;
     text-align: center;
     transition: all 0.2s;
-    background: var(--evo-surface-alt, rgba(125, 125, 125, 0.04));
+    background: rgba(125, 125, 125, 0.04);
 }
 
 .type-card-content i {

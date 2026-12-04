@@ -200,8 +200,7 @@ class GuestbookController extends PublicController
 
         if ($guestbookManager->saveEntry($entry)) {
             // Redirection avec message de succès silencieux
-            header('location:' . $this->router->generate('guestbook-home'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('guestbook-home'));
         } else {
             Show::msg(Lang::get('guestbook.error'), 'error');
             return $this->home();

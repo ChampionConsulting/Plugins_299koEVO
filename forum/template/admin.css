@@ -1,6 +1,6 @@
 /**
  * Forum Plugin - Styles Administration (299koEVO)
- * Utilise exclusivement les tokens --evo-* du socle commun.
+ * Utilise exclusivement les tokens tokens universels µCSS (--mu-*) du socle commun.
  */
 
 .forum-admin-module .forum-adm-toolbar {
@@ -27,24 +27,24 @@
 }
 
 .forum-adm-kpi-card {
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-md);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     padding: 1.15rem 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    box-shadow: var(--evo-shadow-sm);
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 .forum-adm-kpi-card.is-warning {
-    background: var(--evo-warning-bg);
-    border-color: var(--evo-warning-border);
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.25);
 }
 
 .forum-adm-kpi-card.is-success {
-    background: var(--evo-success-bg);
-    border-color: var(--evo-success-border);
+    background: rgba(22, 163, 74, 0.1);
+    border-color: rgba(22, 163, 74, 0.25);
 }
 
 .forum-adm-kpi-label {
@@ -52,7 +52,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -61,18 +61,18 @@
 .forum-adm-kpi-value {
     font-size: 1.75rem;
     font-weight: 800;
-    color: var(--evo-text);
+    color: var(--mu-color);
     line-height: 1.2;
 }
 
 .forum-adm-kpi-card.is-warning .forum-adm-kpi-value,
 .forum-adm-kpi-card.is-warning .forum-adm-kpi-label {
-    color: var(--evo-warning);
+    color: var(--mu-warning);
 }
 
 .forum-adm-kpi-card.is-success .forum-adm-kpi-value,
 .forum-adm-kpi-card.is-success .forum-adm-kpi-label {
-    color: var(--evo-success);
+    color: var(--mu-success);
 }
 
 .forum-adm-badge-inline {
@@ -84,22 +84,22 @@
     font-size: 0.72rem;
     font-weight: 700;
     margin-left: 6px;
-    background: var(--evo-warning-bg);
-    color: var(--evo-warning);
-    border: 1px solid var(--evo-warning-border);
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--mu-warning);
+    border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
 /* Arborescence des catégories en administration */
 .forum-adm-row-lvl1 td {
-    background: var(--evo-card-bg);
+    background: var(--mu-card-background-color);
 }
 
 .forum-adm-row-lvl2 td {
-    background: var(--evo-surface);
+    background: var(--mu-background-color);
 }
 
 .forum-adm-row-lvl3 td {
-    background: var(--evo-accent-soft);
+    background: rgba(14, 165, 233, 0.1);
 }
 
 .forum-adm-cat-cell {
@@ -110,22 +110,22 @@
 
 .forum-adm-indent-lvl2 {
     padding-left: 1.75rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .forum-adm-indent-lvl3 {
     padding-left: 3.5rem;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
 }
 
 .forum-adm-cat-icon {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     width: 18px;
     text-align: center;
 }
 
 .forum-adm-cat-icon-muted {
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     width: 18px;
     text-align: center;
 }
@@ -146,14 +146,14 @@
 .forum-adm-desc-preview {
     max-width: 380px;
     font-size: 0.88rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
     line-height: 1.45;
 }
 
 .forum-adm-section-box {
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-md);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     padding: 1.25rem 1.5rem;
     margin-bottom: 1.5rem;
 }
@@ -161,7 +161,7 @@
 .forum-adm-section-box h3 {
     margin-top: 0;
     margin-bottom: 1rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -180,7 +180,7 @@
     align-items: center;
     margin-top: 1.25rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--evo-border);
+    border-top: 1px solid var(--mu-border-color);
 }
 
 .forum-adm-center-actions {

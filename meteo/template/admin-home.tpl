@@ -16,7 +16,30 @@
                         <legend>{{Lang.meteo.location}}</legend>
                         <div class="form-group">
                             <label>{{Lang.meteo.default-city}}</label>
-                            <input type="text" name="default_city" value="{{defaultCity}}" required>
+                            <input type="text" name="default_city" value="{{defaultCity}}" list="meteo-cities-datalist" placeholder="Choisir ou saisir une ville..." required>
+                            <datalist id="meteo-cities-datalist">
+                                <option value="Paris"></option>
+                                <option value="Lyon"></option>
+                                <option value="Marseille"></option>
+                                <option value="Toulouse"></option>
+                                <option value="Bordeaux"></option>
+                                <option value="Lille"></option>
+                                <option value="Nantes"></option>
+                                <option value="Strasbourg"></option>
+                                <option value="Rennes"></option>
+                                <option value="Nice"></option>
+                                <option value="Montpellier"></option>
+                                <option value="Tours"></option>
+                                <option value="Orléans"></option>
+                                <option value="Bourges"></option>
+                                <option value="Dijon"></option>
+                                <option value="Clermont-Ferrand"></option>
+                                <option value="Reims"></option>
+                                <option value="Rouen"></option>
+                                <option value="Grenoble"></option>
+                                <option value="Brest"></option>
+                            </datalist>
+                            <small>Sélectionnez une ville dans la liste ou saisissez librement le nom de votre commune (par défaut héritée du Territoire dans Configuration).</small>
                         </div>
                         <div class="form-group">
                             <label>{{Lang.meteo.default-country}}</label>

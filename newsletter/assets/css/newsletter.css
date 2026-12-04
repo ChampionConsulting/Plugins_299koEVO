@@ -55,13 +55,13 @@
 
 .newsletter-modal-content {
     position: relative;
-    background: var(--evo-card-bg);
-    color: var(--evo-text);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
     width: 90%;
     max-width: 500px;
     border-radius: 12px;
-    border: 1px solid var(--evo-border);
-    box-shadow: var(--evo-shadow-md);
+    border: 1px solid var(--mu-border-color);
+    box-shadow: var(--mu-card-box-shadow);
     overflow: hidden;
     transform: translateY(20px);
     transition: transform 0.3s;
@@ -73,31 +73,31 @@
 
 .newsletter-modal-header {
     padding: 15px 20px;
-    border-bottom: 1px solid var(--evo-border);
+    border-bottom: 1px solid var(--mu-border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--evo-surface);
+    background: var(--mu-background-color);
 }
 
 .newsletter-modal-header h3 {
     margin: 0;
     font-size: 1.2rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .newsletter-modal-close {
     background: none;
     border: none;
     font-size: 1.2rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     cursor: pointer;
     padding: 5px;
     transition: color 0.2s;
 }
 
 .newsletter-modal-close:hover {
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .newsletter-modal-body {
@@ -107,8 +107,8 @@
 .newsletter-rgpd {
     margin: 15px 0;
     padding: 10px;
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 6px;
     font-size: 0.85rem;
 }
@@ -124,20 +124,20 @@
 
 .newsletter-rgpd-text {
     display: block;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     margin-left: 20px;
 }
 
 /* --- USER PROFILE SETTINGS --- */
 .newsletter-icon-subscribed {
     font-size: 1.5rem;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     margin-top: 0.25rem;
 }
 
 .newsletter-icon-unsubscribed {
     font-size: 1.5rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     margin-top: 0.25rem;
 }
 

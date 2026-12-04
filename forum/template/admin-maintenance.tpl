@@ -34,7 +34,7 @@
         </form>
     </div>
     {% ELSE %}
-    <div class="evo-notice evo-notice-success">
+    <div class="alert alert-success">
         <i class="fa-solid fa-check-circle"></i> Tout est en ordre ! Aucun élément orphelin détecté.
     </div>
     {% ENDIF %}

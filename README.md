@@ -76,7 +76,7 @@ Chaque plugin dispose de son propre dossier de configuration et de templates (`<
 
 - **Protection Antispam & Sécurité Formulaires** : Tous les plugins avec formulaire public intègrent automatiquement la protection `antispam` (299nobot).
 - **Protection CSRF** : Toutes les requêtes `POST` en administration comme en front requièrent un jeton valide via `Csrf::token()` ou `[a:token]`.
-- **Zéro `!important` dans les CSS** : Les styles des plugins doivent s'adapter aux design tokens (`--evo-*`) et respecter la cascade naturelle.
+- **Zéro `!important` dans les CSS** : Les styles des plugins doivent s'adapter aux design tokens µCSS (`--mu-*`) et respecter la cascade naturelle.
 - **Support Thème Clair / Thème Sombre** : Tout rendu visuel public ou d'administration doit prendre en compte `[data-theme="dark"]`.
 - **Permissions Unix & Serveur** : Fichiers en `644`, dossiers en `755`.
 

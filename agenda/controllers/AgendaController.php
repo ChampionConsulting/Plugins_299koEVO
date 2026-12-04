@@ -179,11 +179,69 @@ class AgendaController extends PublicController
         $pagination = false;
         if ($totalSafePages > 1) {
             $pagination = [];
-            for ($i = 1; $i <= $totalSafePages; $i++) {
+
+            // Bouton page précédente
+            if ($currentPage > 1) {
+                $pagination[] = [
+                    'num' => '«',
+                    'url' => $this->router->generate('agenda-index-page', ['page' => $currentPage - 1]),
+                    'active' => false,
+                    'is_nav' => true
+                ];
+            }
+
+            // Calcul fenêtre dynamique (max ~7 boutons visibles)
+            $range = 2;
+            $start = max(1, $currentPage - $range);
+            $end = min($totalSafePages, $currentPage + $range);
+
+            if ($start > 1) {
+                $pagination[] = [
+                    'num' => 1,
+                    'url' => $this->router->generate('agenda-index-page', ['page' => 1]),
+                    'active' => ($currentPage == 1)
+                ];
+                if ($start > 2) {
+                    $pagination[] = [
+                        'num' => '…',
+                        'url' => '#',
+                        'active' => false,
+                        'is_ellipsis' => true
+                    ];
+                }
+            }
+
+            for ($i = $start; $i <= $end; $i++) {
                 $pagination[] = [
                     'num' => $i,
                     'url' => $this->router->generate('agenda-index-page', ['page' => $i]),
                     'active' => ($i == $currentPage)
+                ];
+            }
+
+            if ($end < $totalSafePages) {
+                if ($end < $totalSafePages - 1) {
+                    $pagination[] = [
+                        'num' => '…',
+                        'url' => '#',
+                        'active' => false,
+                        'is_ellipsis' => true
+                    ];
+                }
+                $pagination[] = [
+                    'num' => $totalSafePages,
+                    'url' => $this->router->generate('agenda-index-page', ['page' => $totalSafePages]),
+                    'active' => ($currentPage == $totalSafePages)
+                ];
+            }
+
+            // Bouton page suivante
+            if ($currentPage < $totalSafePages) {
+                $pagination[] = [
+                    'num' => '»',
+                    'url' => $this->router->generate('agenda-index-page', ['page' => $currentPage + 1]),
+                    'active' => false,
+                    'is_nav' => true
                 ];
             }
         }
@@ -245,8 +303,7 @@ class AgendaController extends PublicController
 
         // Si l'URL actuelle est /agenda/event/123 sans le slug ou avec un mauvais slug, 301 redirection canonique vers l'URL propre avec slug
         if ($idParam !== $expectedSlugId) {
-            header('Location: ' . $expectedUrl, true, 301);
-            exit();
+            return new \Core\Responses\RedirectResponse($expectedUrl, 301);
         }
 
         $response->setTitle('<i class="fa-solid fa-calendar-day"></i> ' . $eventTitle);

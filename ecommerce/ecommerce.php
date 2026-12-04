@@ -55,4 +55,11 @@ namespace {
         return \Ecommerce\Hooks::endFrontHead($param);
     }
 
+    if (class_exists('\\Core\\Core')) {
+        \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+            require_once PLUGINS . 'ecommerce/entities/FeaturedProductsBlock.php';
+            $registry->register(new \Ecommerce\Entities\FeaturedProductsBlock());
+        });
+    }
+
 }

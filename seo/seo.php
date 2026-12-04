@@ -160,7 +160,7 @@ function seoBlogAfterSave(int $postId, array $postData)
 
 function seoGenerateSitemap(): int
 {
-    $items = ['/', '/recherche'];
+    $items = ['/'];
     if (class_exists('\Blog\Entities\NewsManager')) {
         $news = (new \Blog\Entities\NewsManager())->getItems();
         foreach ($news as $item) {
@@ -204,19 +204,40 @@ function seoGenerateSitemap(): int
 }
 
 function seoEndFrontBody() {
-    echo '<div id="seo_social_float"><ul>';
-    echo seoGetSocialIcons('<li>', '</li>');
-    echo '</ul></div>';
+    $plugin = \Core\Plugin\PluginsManager::getInstance()->getPlugin('seo');
+    if ($plugin && $plugin->getConfigVal('position') === 'float') {
+        echo '<div id="seo_social_float"><ul>';
+        echo seoGetSocialIcons('<li>', '</li>');
+        echo '</ul></div>';
+    }
 }
 
 function seoMainNavigation() {
-    echo seoGetSocialIcons('<li class="seo_element">', '</li>');
+    $plugin = \Core\Plugin\PluginsManager::getInstance()->getPlugin('seo');
+    if (!$plugin) return;
+    $pos = $plugin->getConfigVal('position');
+    if (in_array($pos, ['menu', 'menu_right', 'menu_left'])) {
+        $posClass = ($pos === 'menu_left') ? 'seo_nav_left' : 'seo_nav_right';
+        echo seoGetSocialIcons('<li class="seo_element ' . $posClass . '">', '</li>');
+    }
 }
 
 function seoFooter() {
-    echo '<div id="seo_social"><ul>';
-    echo seoGetSocialIcons('<li>', '</li>');
-    echo '</ul></div>';
+    $plugin = \Core\Plugin\PluginsManager::getInstance()->getPlugin('seo');
+    if ($plugin && $plugin->getConfigVal('position') === 'footer') {
+        echo '<div id="seo_social" class="seo_social_footer"><ul>';
+        echo seoGetSocialIcons('<li>', '</li>');
+        echo '</ul></div>';
+    }
+}
+
+function seoEndFooter() {
+    $plugin = \Core\Plugin\PluginsManager::getInstance()->getPlugin('seo');
+    if ($plugin && $plugin->getConfigVal('position') === 'endfooter') {
+        echo '<div id="seo_social" class="seo_social_endfooter"><ul>';
+        echo seoGetSocialIcons('<li>', '</li>');
+        echo '</ul></div>';
+    }
 }
 
 function seoGetSocialIcons($before = '', $after = '') {

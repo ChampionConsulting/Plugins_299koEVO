@@ -149,8 +149,7 @@ class FaqAdminController extends AdminController
             Show::msg(Lang::get('core-changes-not-saved'), 'error');
         }
 
-        header('location:' . $this->router->generate('faq-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('faq-admin-list'));
     }
 
     public function delete($id)
@@ -174,8 +173,7 @@ class FaqAdminController extends AdminController
             Show::msg(Lang::get('faq-admin.delete-error'), 'error');
         }
 
-        header('location:' . $this->router->generate('faq-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('faq-admin-list'));
     }
 }
 

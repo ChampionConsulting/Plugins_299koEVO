@@ -70,7 +70,7 @@ namespace LiveChat {
 
             $bubbleColor = !empty($config['bubble_color']) ? htmlspecialchars($config['bubble_color'], ENT_QUOTES, 'UTF-8') : '';
             if (!empty($bubbleColor)) {
-                echo '<style>:root { --evo-accent: ' . $bubbleColor . '; --evo-accent-hover: ' . $bubbleColor . '; --lc-bubble-color: ' . $bubbleColor . '; }</style>' . "\n";
+                echo '<style>:root { --lc-bubble-color: ' . $bubbleColor . '; }</style>' . "\n";
             }
 
             echo '<link rel="stylesheet" href="/plugin/' . $dirName . '/assets/livechat.css?v=' . $cssVer . '">';

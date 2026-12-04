@@ -1,47 +1,53 @@
-{% set HIDE_PAGE_TITLE = true %}
-<article>
+<!-- Hero d'article pleine largeur (titre + métadonnées + photo atmosphérique) -->
+<header class="blog-article-hero evo-plugin-hero"{% IF item.getImg() %} style="background-image: linear-gradient(135deg, rgba(11, 16, 27, 0.84) 0%, rgba(15, 23, 42, 0.76) 55%, rgba(180, 83, 9, 0.58) 100%), url('{{item.getImgUrl}}'); background-size: cover; background-position: center;"{% ENDIF %}>
+	<div class="evo-plugin-hero__inner">
+		<div class="evo-plugin-hero__topline">
+			<a href="{{runPlugin.getPublicUrl}}" class="evo-plugin-hero__pill" style="text-decoration: none;">
+				<i class="fa-solid fa-arrow-left"></i> {{Lang.blog.back-to-list}}
+			</a>
+			{% IF count(categories) > 0 %}
+				{% FOR cat IN categories %}
+					<a href="{{cat.url}}" class="evo-plugin-hero__badge" style="text-decoration: none;">{{cat.label}}</a>
+				{% ENDFOR %}
+			{% ENDIF %}
+		</div>
+		<h1 class="evo-plugin-hero__title">{{item.getName}}</h1>
+		<p class="evo-plugin-hero__subtitle">
+			<i class="fa-regular fa-calendar"></i> {{formattedDate}}
+			{% IF updatedDate %}
+				· <i class="fa-solid fa-rotate-right"></i> {{updatedDate}}
+			{% ENDIF %}
+			{% IF canReadFull && runPlugin.getConfigVal("comments") && item.getCommentsOff == false %}
+				·
+				<a href="#comments" style="color: inherit; text-decoration: underline;">
+				{% IF newsManager.countComments() == 0 %}
+					{{Lang.blog.comments.none-comments}}
+				{% ELSEIF newsManager.countComments() == 1 %}
+					{{Lang.blog.comments-one-comment}}
+				{% ELSE %}
+					{{Lang.blog.comments-nb-comments(newsManager.countComments())}}
+				{% ENDIF %}
+				</a>
+			{% ENDIF %}
+		</p>
+	</div>
+</header>
+
+<article class="blog-article-editorial blog-article-editorial-card">
 	{% IF isScheduled %}
-		<div style="background:rgba(245,158,11,0.12); border-left:4px solid #f59e0b; padding:10px 16px; border-radius:6px; margin-bottom:16px; color:#d97706; font-size:0.9rem;">
+		<div class="alert alert-warning" style="margin-bottom: 1.25rem;">
 			<i class="fa-solid fa-clock"></i> <strong>Publication programmée :</strong> Cet article reste masqué aux visiteurs et sera automatiquement publié le {{ item.getReadablePublishedDate() }}.
 		</div>
 	{% ENDIF %}
-	<header>
-		{% IF item.getImg() %}
+	{% IF item.getImg() %}
+		<figure class="blog-article-featured">
 			<img class="featured" src="{{item.getImgUrl}}" alt="{{item.getName}}"/>
-		{% ENDIF %}
-		<div class="item-head">
-			<p class="date">
-				{{formattedDate}}
-				{% IF updatedDate %}
-					| <span class="blog-date-updated"><i class="fa-solid fa-rotate-right"></i> {{updatedDate}}</span>
-				{% ENDIF %}
-				{% IF canReadFull && runPlugin.getConfigVal("comments") && item.getCommentsOff == false %}
-					|
-					<a href="#comments">
-					{% IF newsManager.countComments() == 0 %}
-						{{Lang.blog.comments.none-comments}}
-					{% ELSEIF newsManager.countComments() == 1 %}
-						{{Lang.blog.comments-one-comment}}
-					{% ELSE %}
-						{{Lang.blog.comments-nb-comments(newsManager.countComments())}}
-					{% ENDIF %}
-					</a> | 
-				{% ENDIF %}
-				{% IF count(categories) == 0 %}
-					{{Lang.blog.categories.none}}
-				{% ELSE %}
-					dans
-					{% FOR cat IN categories %}
-						<span class="blog-label-category"><a href="{{cat.url}}">{{cat.label}}</a></span> 
-					{% ENDFOR %}
-				{% ENDIF %}
-				| <a href="{{runPlugin.getPublicUrl}}">{{Lang.blog.back-to-list}}</a>
-			</p>
-		</div>
-		
-	</header>
-	{{TOC}}
-	{{generatedHtml}}
+		</figure>
+	{% ENDIF %}
+	<div class="blog-article-prose">
+		{{TOC}}
+		{{generatedHtml}}
+	</div>
 
 	<section class="blog-share-section">
 		<div class="blog-share-label">

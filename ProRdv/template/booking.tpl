@@ -26,7 +26,7 @@
             <p style="color:var(--prordv-text-muted);font-size:0.85rem;margin:0;">Pensez à vérifier votre dossier de courriers indésirables (spams) si vous ne le recevez pas d'ici quelques instants.</p>
         </div>
         <div style="text-align:center;">
-            <a href="/rdv/{{ commerce.slug }}" class="btn" style="display:inline-block;background:var(--prordv-success);color:var(--evo-accent-text, #fff);padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Réserver un autre créneau</a>
+            <a href="/rdv/{{ commerce.slug }}" class="btn" style="display:inline-block;background:var(--prordv-success);color:var(--mu-primary-inverse, #ffffff);padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Réserver un autre créneau</a>
         </div>
         {% else %}
 

@@ -213,6 +213,7 @@ class HomeBuilderAdminController extends AdminController
                 'contentPreview' => $preview,
                 'editUrl' => $this->router->generate('admin-homebuilder-edit', ['id' => $block->getId()]) . '?target=' . urlencode($target),
                 'stylesUrl' => $this->router->generate('admin-homebuilder-styles', ['id' => $block->getId()]) . '?target=' . urlencode($target),
+                'duplicateUrl' => $this->router->generate('admin-homebuilder-duplicate', ['id' => $block->getId()]) . '?target=' . urlencode($target),
                 'deleteUrl' => $this->router->generate('admin-homebuilder-delete', ['id' => $block->getId()]) . '?target=' . urlencode($target),
                 'toggleUrl' => $this->router->generate('admin-homebuilder-toggle', ['id' => $block->getId()]) . '?target=' . urlencode($target)
             ];
@@ -255,19 +256,244 @@ class HomeBuilderAdminController extends AdminController
         return $response;
     }
 
+    private function sanitizeButtonsJson(?string $raw): ?array
+    {
+        if ($raw === null || trim($raw) === '') {
+            return null;
+        }
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            return null;
+        }
+        $allowedStyles = ['primary', 'secondary', 'outline'];
+        $allowedZones = ['top', 'middle', 'bottom'];
+        $allowedCols = ['left', 'center', 'right'];
+        $clean = [];
+        foreach (array_values($decoded) as $i => $b) {
+            if (!is_array($b)) {
+                continue;
+            }
+            $text = trim(strip_tags((string) ($b['text'] ?? '')));
+            if ($text === '') {
+                continue;
+            }
+            $url = trim((string) ($b['url'] ?? '#'));
+            if ($url === '' || preg_match('/^\s*javascript:/i', $url)) {
+                $url = '#';
+            }
+            $clean[] = [
+                'id' => preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($b['id'] ?? ('btn_' . ($i + 1)))) ?: ('btn_' . ($i + 1)),
+                'text' => mb_substr($text, 0, 120),
+                'url' => mb_substr($url, 0, 300),
+                'style' => in_array($b['style'] ?? '', $allowedStyles, true) ? (string) $b['style'] : 'primary',
+                'target' => (($b['target'] ?? '') === '_blank') ? '_blank' : '_self',
+                'icon' => preg_replace('/[^a-zA-Z0-9\s_-]/', '', trim((string) ($b['icon'] ?? ''))),
+                'zone' => in_array($b['zone'] ?? '', $allowedZones, true) ? (string) $b['zone'] : 'bottom',
+                'col' => in_array($b['col'] ?? '', $allowedCols, true) ? (string) $b['col'] : 'center',
+            ];
+        }
+        return $clean;
+    }
+
+    public function duplicate($id)
+    {
+        $csrf = $_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null));
+        $target = $this->resolveCurrentTarget();
+        if (!\Core\Security\Csrf::validate($csrf, false)) {
+            Show::msg('Jeton de sécurité CSRF invalide.', 'error');
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
+        }
+
+        $manager = new BlockManager($target);
+        $orig = $manager->getBlock($id);
+        if (!$orig) {
+            Show::msg('Section introuvable.', 'error');
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
+        }
+
+        $copy = $orig->toArray();
+        $copy['id'] = $manager->generateBlockId();
+        $copy['title'] = trim((string) ($copy['title'] ?? 'Section')) . ' (copie)';
+        $copy['order'] = count($manager->getAllBlocks()) + 1;
+        if ($manager->addBlock($copy)) {
+            Show::msg('Section dupliquée avec succès.', 'success');
+        } else {
+            Show::msg('Erreur lors de la duplication.', 'error');
+        }
+        return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
+    }
+
+    private function resolvePreviewUrls(string $target, ?array $availableTargets = null): array
+    {
+        $targets = $availableTargets ?? $this->buildAvailableTargets();
+        $currentTargetUrl = $this->core->getConfigVal('siteUrl') ?: '/';
+        foreach ($targets as $tInfo) {
+            if ($tInfo['key'] === $target) {
+                $currentTargetUrl = $tInfo['url'];
+                break;
+            }
+        }
+        $previewBase = (string) $currentTargetUrl;
+        if (parse_url($previewBase, PHP_URL_PATH) === null || parse_url($previewBase, PHP_URL_PATH) === '') {
+            $previewBase = rtrim($previewBase, '/') . '/';
+        }
+        $previewUrl = $previewBase . (str_contains($previewBase, '?') ? '&' : '?') . 'hb_preview=1';
+        return [
+            'siteHomeUrl' => (string) $currentTargetUrl,
+            'previewUrl' => $previewUrl,
+        ];
+    }
+
+    public function previewBlock(): \Core\Responses\ApiResponse
+    {
+        $response = new \Core\Responses\ApiResponse();
+        $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null)));
+        if (!\Core\Security\Csrf::validate($csrf, false)) {
+            $response->status = \Core\Responses\ApiResponse::STATUS_BAD_REQUEST;
+            $response->body = ['success' => false, 'error' => 'Jeton CSRF invalide.'];
+            return $response;
+        }
+
+        $target = $this->resolveCurrentTarget();
+        $manager = new BlockManager($target);
+        $rawId = trim((string) ($_POST['block_id'] ?? ''));
+        $existingBlock = $rawId !== '' ? $manager->getBlock($rawId) : null;
+        $blockId = $existingBlock ? $existingBlock->getId() : ($rawId !== '' ? preg_replace('/[^a-zA-Z0-9_-]/', '', $rawId) : 'preview_new');
+
+        $existingOpts = $existingBlock ? ($existingBlock->getOptions() ?? []) : [];
+        if (!isset($_POST['type']) && $existingBlock) {
+            $_POST['type'] = $existingBlock->getType();
+        }
+        $processedOpts = isset($_POST['from_styles']) ? [] : $this->processOptions($_POST);
+        if (isset($_POST['options']) && is_array($_POST['options'])) {
+            $processedOpts = array_merge($processedOpts, $_POST['options']);
+        }
+        $mergedOpts = array_merge($existingOpts, $processedOpts);
+
+        if (isset($_POST['from_styles']) && $_POST['from_styles'] === '1') {
+            $styles = $this->processStyles($_POST);
+            $mergedOpts['use_theme_tokens'] = false;
+            $parsedButtons = $this->sanitizeButtonsJson($_POST['buttons_json'] ?? null);
+            if ($parsedButtons !== null) {
+                $mergedOpts['buttons'] = $parsedButtons;
+            }
+            $newType = $existingBlock ? $existingBlock->getType() : 'text';
+            $tempBlock = new Block([
+                'id' => $blockId,
+                'type' => $newType,
+                'title' => $existingBlock ? $existingBlock->getTitle() : '',
+                'content' => $existingBlock ? $existingBlock->getContent() : '',
+                'order' => $existingBlock ? $existingBlock->getOrder() : 999,
+                'active' => $existingBlock ? $existingBlock->isActive() : true,
+                'options' => $mergedOpts,
+                'parentId' => $existingBlock ? $existingBlock->getParentId() : null,
+                'children' => $existingBlock ? $existingBlock->getChildren() : [],
+                'styles' => $styles,
+            ]);
+            $response->status = \Core\Responses\ApiResponse::STATUS_SUCCESS;
+            $response->body = [
+                'success' => true,
+                'blockId' => $blockId,
+                'html' => $tempBlock->render(),
+            ];
+            return $response;
+        }
+
+        $styles = $existingBlock ? ($existingBlock->getStyles() ?? []) : (new Block(['id' => $blockId]))->getStyles();
+        if (isset($_POST['block_variant'])) {
+            $styles['variant'] = preg_replace('/[^a-z0-9_-]/i', '', (string) $_POST['block_variant']) ?: 'default';
+        }
+        $styles['full_width'] = !empty($_POST['block_full_width']);
+        if (!empty($_POST['block_seamless'])) {
+            $styles['surface'] = 'seamless';
+        } elseif (isset($_POST['block_seamless_present'])) {
+            unset($styles['surface']);
+        }
+        if (isset($_POST['block_animation'])) {
+            if (!isset($styles['animation']) || !is_array($styles['animation'])) {
+                $styles['animation'] = ['delay' => '0s', 'duration' => '0.7s'];
+            }
+            $styles['animation']['type'] = preg_replace('/[^a-z0-9_-]/i', '', (string) $_POST['block_animation']) ?: 'none';
+        }
+
+        $children = $existingBlock ? $existingBlock->getChildren() : [];
+        $newType = (string) ($_POST['type'] ?? ($existingBlock ? $existingBlock->getType() : 'text'));
+        if ($newType === 'container' && isset($_POST['children_json'])) {
+            $decodedChildren = json_decode((string) $_POST['children_json'], true);
+            if (is_array($decodedChildren)) {
+                $cleanChildren = [];
+                foreach (array_values($decodedChildren) as $idx => $ch) {
+                    if (!is_array($ch) || empty($ch['type'])) {
+                        continue;
+                    }
+                    $cid = !empty($ch['id']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $ch['id']) : ('child_' . $idx);
+                    $cleanChildren[] = [
+                        'id' => $cid,
+                        'type' => preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $ch['type']),
+                        'title' => (string) ($ch['title'] ?? ''),
+                        'content' => (string) ($ch['content'] ?? ''),
+                        'order' => $idx + 1,
+                        'active' => !isset($ch['active']) || !empty($ch['active']),
+                        'styles' => is_array($ch['styles'] ?? null) ? $ch['styles'] : ['surface' => 'seamless'],
+                        'options' => is_array($ch['options'] ?? null) ? $ch['options'] : [],
+                    ];
+                }
+                $children = $cleanChildren;
+            }
+        }
+
+        $tempBlock = new Block([
+            'id' => $blockId,
+            'type' => $newType,
+            'title' => (string) ($_POST['title'] ?? ''),
+            'content' => (string) ($_POST['content'] ?? ''),
+            'order' => $existingBlock ? $existingBlock->getOrder() : 999,
+            'active' => isset($_POST['active']),
+            'options' => $mergedOpts,
+            'parentId' => $_POST['parentId'] ?? ($existingBlock ? $existingBlock->getParentId() : null),
+            'children' => $children,
+            'styles' => $styles,
+        ]);
+
+        $response->status = \Core\Responses\ApiResponse::STATUS_SUCCESS;
+        $response->body = [
+            'success' => true,
+            'blockId' => $blockId,
+            'html' => $tempBlock->render(),
+        ];
+        return $response;
+    }
+
     public function add()
     {
         $target = $this->resolveCurrentTarget();
         $manager = new BlockManager($target);
+        $previewInfo = $this->resolvePreviewUrls($target);
         $response = new AdminResponse();
         $tpl = $response->createPluginTemplate('homebuilder', 'admin/edit');
 
         $tpl->set('edit_send_link', $this->router->generate('admin-homebuilder-add-send') . '?target=' . urlencode($target));
+        $tpl->set('back_link', $this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
+        $tpl->set('styles_link', '');
+        $tpl->set('previewUrl', $previewInfo['previewUrl']);
+        $tpl->set('siteHomeUrl', $previewInfo['siteHomeUrl']);
+        $tpl->set('previewBlockUrl', $this->router->generate('admin-homebuilder-preview-block'));
+        $tpl->set('currentTarget', $target);
+        $tpl->set('block_id', '');
+        $tpl->set('is_new_block', true);
+        $tpl->set('btn_align', '');
+        $tpl->set('btn_order', '1,2');
+        $tpl->set('btn_offset_x', 0);
+        $tpl->set('btn_offset_y', 0);
+        $tpl->set('elements_order', '');
+        $tpl->set('buttons_json', '[]');
         $tpl->set('blockTypes', $manager->getAvailableBlockTypes());
         $tpl->set('colors', $manager->getAvailableColors());
         $tpl->set('sizes', $manager->getAvailableSizes());
         $tpl->set('title', 'Nouveau bloc');
-        $tpl->set('type', 'text');
+        $allowedTypes = array_keys($manager->getAvailableBlockTypes());
+        $requestedType = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($_GET['type'] ?? ''));
+        $tpl->set('type', in_array($requestedType, $allowedTypes, true) ? $requestedType : 'text');
         $tpl->set('content', '');
         $tpl->set('active', true);
         $tpl->set('button_url', '');
@@ -340,8 +566,7 @@ class HomeBuilderAdminController extends AdminController
             foreach ($errors as $error) {
                 Show::msg($error, 'error');
             }
-            header('location:' . $this->router->generate('admin-homebuilder-add') . '?target=' . urlencode($target));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder-add') . '?target=' . urlencode($target));
         }
 
         if ($manager->addBlock($blockData)) {
@@ -350,8 +575,7 @@ class HomeBuilderAdminController extends AdminController
             Show::msg('Erreur lors de la création du bloc', 'error');
         }
 
-        header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
     }
 
     public function edit($id)
@@ -362,16 +586,31 @@ class HomeBuilderAdminController extends AdminController
 
         if (!$block) {
             Show::msg('Bloc non trouvé', 'error');
-            header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
         }
 
         $options = $block->getOptions() ?? [];
+        $previewInfo = $this->resolvePreviewUrls($target);
 
         $response = new AdminResponse();
         $tpl = $response->createPluginTemplate('homebuilder', 'admin/edit');
 
         $tpl->set('edit_send_link', $this->router->generate('admin-homebuilder-edit-send', ['id' => $block->getId()]) . '?target=' . urlencode($target));
+        $tpl->set('back_link', $this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
+        $tpl->set('styles_link', $this->router->generate('admin-homebuilder-styles', ['id' => $block->getId()]) . '?target=' . urlencode($target));
+        $tpl->set('previewUrl', $previewInfo['previewUrl']);
+        $tpl->set('siteHomeUrl', $previewInfo['siteHomeUrl']);
+        $tpl->set('previewBlockUrl', $this->router->generate('admin-homebuilder-preview-block'));
+        $tpl->set('currentTarget', $target);
+        $tpl->set('block_id', $block->getId());
+        $tpl->set('is_new_block', false);
+        $tpl->set('btn_align', (string) ($options['btn_align'] ?? ''));
+        $tpl->set('btn_order', (string) ($options['btn_order'] ?? '1,2'));
+        $tpl->set('btn_offset_x', (int) ($options['btn_offset_x'] ?? 0));
+        $tpl->set('btn_offset_y', (int) ($options['btn_offset_y'] ?? 0));
+        $elOrder = $options['elements_order'] ?? [];
+        $tpl->set('elements_order', is_array($elOrder) ? implode(',', $elOrder) : (string) $elOrder);
+        $tpl->set('buttons_json', json_encode($block->getNormalizedButtons(), JSON_UNESCAPED_UNICODE));
         $tpl->set('blockTypes', $manager->getAvailableBlockTypes());
         $tpl->set('colors', $manager->getAvailableColors());
         $tpl->set('sizes', $manager->getAvailableSizes());
@@ -431,6 +670,33 @@ class HomeBuilderAdminController extends AdminController
         $tpl->set('prordv_button_text', $options['button_text'] ?? 'Prendre rendez-vous en ligne');
         $tpl->set('prordv_url', $options['url'] ?? '/rendez-vous');
 
+        // Gabarit / variante visuelle, pleine largeur & animation rapide
+        $styles = $block->getStyles() ?? [];
+        $tpl->set('block_variant', (string)($styles['variant'] ?? ($options['variant'] ?? 'default')));
+        $tpl->set('block_full_width', !empty($styles['full_width']) || !empty($options['full_width']));
+        $tpl->set('block_seamless', ($styles['surface'] ?? '') === 'seamless');
+        $tpl->set('block_animation', (string)($styles['animation']['type'] ?? 'none'));
+
+        // Options Conteneur / Grille libre & blocs enfants (Agenda, Météo, Carte, etc.)
+        $tpl->set('container_columns', (string)($options['columns'] ?? '2'));
+        $tpl->set('container_gap', (string)($options['gap'] ?? '24px'));
+        $tpl->set('container_max_width', (string)($options['max_width'] ?? '1220px'));
+        $tpl->set('container_show_title', !empty($options['show_title']));
+        $tpl->set('children_json', json_encode(array_values($block->getChildren() ?: []), JSON_UNESCAPED_UNICODE));
+
+        // Liste des types de blocs ajoutables dans une grille libre (natifs + plugins)
+        $childTypes = $manager->getAvailableBlockTypes();
+        unset($childTypes['container']);
+        $tpl->set('childBlockTypesJson', json_encode($childTypes, JSON_UNESCAPED_UNICODE));
+
+        // Formulaire natif d'un bloc plugin dynamique (ex: agenda_grid, weather_capsule, interactive_map...)
+        $providerFormHtml = '';
+        $provider = \HomeBuilder\Entities\BlockRegistry::getInstance()->get($block->getType());
+        if ($provider !== null && method_exists($provider, 'renderForm')) {
+            $providerFormHtml = (string) $provider->renderForm($block);
+        }
+        $tpl->set('provider_form_html', $providerFormHtml);
+
         $response->addTemplate($tpl);
         $response->setTitle('Modifier le bloc');
         return $response;
@@ -452,24 +718,74 @@ class HomeBuilderAdminController extends AdminController
         
         if (!$block) {
             Show::msg('Bloc non trouvé', 'error');
-            header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
         }
         
         $existingOpts = $block->getOptions() ?? [];
-        $mergedOpts = array_merge($existingOpts, $this->processOptions($_POST));
+        $processedOpts = $this->processOptions($_POST);
+        // Fusion des options envoyées par les formulaires de blocs plugins dynamiques (name="options[...]")
+        if (isset($_POST['options']) && is_array($_POST['options'])) {
+            $processedOpts = array_merge($processedOpts, $_POST['options']);
+        }
+        $mergedOpts = array_merge($existingOpts, $processedOpts);
+
+        // Mise à jour des styles rapides (gabarit/variante, pleine largeur, surface, animation)
+        $styles = $block->getStyles() ?? [];
+        if (isset($_POST['block_variant'])) {
+            $styles['variant'] = preg_replace('/[^a-z0-9_-]/i', '', (string)$_POST['block_variant']) ?: 'default';
+        }
+        $styles['full_width'] = !empty($_POST['block_full_width']);
+        if (!empty($_POST['block_seamless'])) {
+            $styles['surface'] = 'seamless';
+        } elseif (isset($_POST['block_seamless_present'])) {
+            unset($styles['surface']);
+        }
+        if (isset($_POST['block_animation'])) {
+            if (!isset($styles['animation']) || !is_array($styles['animation'])) {
+                $styles['animation'] = ['delay' => '0s', 'duration' => '0.7s'];
+            }
+            $styles['animation']['type'] = preg_replace('/[^a-z0-9_-]/i', '', (string)$_POST['block_animation']) ?: 'none';
+        }
+
+        // Mise à jour des blocs enfants si conteneur grille libre
+        $children = $block->getChildren();
+        $newType = $_POST['type'] ?? $block->getType();
+        if ($newType === 'container' && isset($_POST['children_json'])) {
+            $decodedChildren = json_decode((string)$_POST['children_json'], true);
+            if (is_array($decodedChildren)) {
+                $cleanChildren = [];
+                foreach (array_values($decodedChildren) as $idx => $ch) {
+                    if (!is_array($ch) || empty($ch['type'])) {
+                        continue;
+                    }
+                    $cid = !empty($ch['id']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$ch['id']) : ('child_' . uniqid());
+                    $cStyles = is_array($ch['styles'] ?? null) ? $ch['styles'] : ['surface' => 'seamless'];
+                    $cleanChildren[] = [
+                        'id'      => $cid,
+                        'type'    => preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$ch['type']),
+                        'title'   => (string)($ch['title'] ?? ''),
+                        'content' => (string)($ch['content'] ?? ''),
+                        'order'   => $idx + 1,
+                        'active'  => !isset($ch['active']) || !empty($ch['active']),
+                        'styles'  => $cStyles,
+                        'options' => is_array($ch['options'] ?? null) ? $ch['options'] : [],
+                    ];
+                }
+                $children = $cleanChildren;
+            }
+        }
 
         $blockData = [
             'id' => $id,
-            'type' => $_POST['type'] ?? $block->getType(),
+            'type' => $newType,
             'title' => $_POST['title'] ?? '',
             'content' => $_POST['content'] ?? '',
             'order' => $block->getOrder(),
             'active' => isset($_POST['active']),
             'options' => $mergedOpts,
             'parentId' => $_POST['parentId'] ?? $block->getParentId(),
-            'children' => $block->getChildren(),
-            'styles' => $block->getStyles()
+            'children' => $children,
+            'styles' => $styles
         ];
         
         $errors = $BlockManager->validateBlockData($blockData);
@@ -477,8 +793,7 @@ class HomeBuilderAdminController extends AdminController
         if (empty($errors)) {
             if ($BlockManager->updateBlock($id, $blockData)) {
                 Show::msg('Bloc modifié avec succès', 'success');
-                header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
-                die();
+                return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
             } else {
                 Show::msg('Erreur lors de la modification du bloc', 'error');
             }
@@ -489,8 +804,7 @@ class HomeBuilderAdminController extends AdminController
         }
         
         // En cas d'erreur, retour au formulaire d'édition
-        header('location:' . $this->router->generate('admin-homebuilder-edit', ['id' => $id]) . '?target=' . urlencode($target));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder-edit', ['id' => $id]) . '?target=' . urlencode($target));
     }
 
     public function delete($id)
@@ -504,8 +818,7 @@ class HomeBuilderAdminController extends AdminController
             Show::msg('Erreur lors de la suppression du bloc', 'error');
         }
         
-        header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($target));
     }
 
     public function reorder()
@@ -598,8 +911,7 @@ class HomeBuilderAdminController extends AdminController
         
         if (!$block) {
             Show::msg('Bloc non trouvé', 'error');
-            header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
         }
         
         // Récupérer les styles existants
@@ -695,6 +1007,8 @@ class HomeBuilderAdminController extends AdminController
         }
         
         // Préparer les variables booléennes pour les sélections
+        $currentTarget = $this->resolveCurrentTarget();
+        $previewInfo = $this->resolvePreviewUrls($currentTarget);
         $templateData = [
             'block' => $block,
             'block_id' => $block->getId(),
@@ -702,8 +1016,14 @@ class HomeBuilderAdminController extends AdminController
             'block_type' => $block->getType(),
             'block_html' => $block->render(),
             'styles' => $styles,
-            'edit_link' => $this->router->generate('admin-homebuilder-styles-send', ['id' => $block->getId()]) . '?target=' . urlencode($this->resolveCurrentTarget()),
-            'back_link' => $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget())
+            'currentTarget' => $currentTarget,
+            'previewUrl' => $previewInfo['previewUrl'],
+            'siteHomeUrl' => $previewInfo['siteHomeUrl'],
+            'previewBlockUrl' => $this->router->generate('admin-homebuilder-preview-block'),
+            'buttons_json' => json_encode($block->getNormalizedButtons(), JSON_UNESCAPED_UNICODE),
+            'edit_block_link' => $this->router->generate('admin-homebuilder-edit', ['id' => $block->getId()]) . '?target=' . urlencode($currentTarget),
+            'edit_link' => $this->router->generate('admin-homebuilder-styles-send', ['id' => $block->getId()]) . '?target=' . urlencode($currentTarget),
+            'back_link' => $this->router->generate('admin-homebuilder') . '?target=' . urlencode($currentTarget)
         ];
 
         // Variables booléennes pour le type de fond
@@ -768,8 +1088,7 @@ class HomeBuilderAdminController extends AdminController
         
         if (!$block) {
             Show::msg('Bloc non trouvé', 'error');
-            header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
         }
         
         $styles = $this->processStyles($_POST);
@@ -782,6 +1101,10 @@ class HomeBuilderAdminController extends AdminController
             $blockData['options'] = [];
         }
         $blockData['options']['use_theme_tokens'] = false;
+        $parsedButtons = $this->sanitizeButtonsJson($_POST['buttons_json'] ?? null);
+        if ($parsedButtons !== null) {
+            $blockData['options']['buttons'] = $parsedButtons;
+        }
         
         if ($BlockManager->updateBlock($id, $blockData)) {
             Show::msg('Styles appliqués avec succès', 'success');
@@ -789,15 +1112,14 @@ class HomeBuilderAdminController extends AdminController
             Show::msg('Erreur lors de l\'application des styles', 'error');
         }
         
-        header('location:' . $this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('admin-homebuilder') . '?target=' . urlencode($this->resolveCurrentTarget()));
     }
 
     private function processOptions($postData)
     {
         $options = [];
         
-        switch ($postData['type']) {
+        switch ($postData['type'] ?? '') {
             case 'button':
                 $options['url'] = $postData['button_url'] ?? '#';
                 $options['button_text'] = $postData['button_text'] ?? 'Cliquer ici';
@@ -879,6 +1201,12 @@ class HomeBuilderAdminController extends AdminController
                 $options['parallax'] = !empty($postData['cta_parallax']);
                 $options['parallax_speed'] = $postData['cta_parallax_speed'] ?? '0.25';
                 break;
+            case 'container':
+                $options['columns'] = preg_replace('/[^0-9-]/', '', (string)($postData['container_columns'] ?? '2')) ?: '2';
+                $options['gap'] = trim((string)($postData['container_gap'] ?? '24px')) ?: '24px';
+                $options['max_width'] = trim((string)($postData['container_max_width'] ?? '1220px')) ?: '1220px';
+                $options['show_title'] = !empty($postData['container_show_title']);
+                break;
             case 'stats':
             case 'steps':
             case 'testimonials':
@@ -894,6 +1222,46 @@ class HomeBuilderAdminController extends AdminController
                 break;
         }
         
+        // Boutons dynamiques (0..N avec position sur la grille 3x3)
+        if (isset($postData['buttons_json'])) {
+            $parsedButtons = $this->sanitizeButtonsJson((string) $postData['buttons_json']);
+            if ($parsedButtons !== null) {
+                $options['buttons'] = $parsedButtons;
+            }
+        }
+
+        // Options transverses de placement visuel (alignement, ordre, décalage X/Y des boutons & ordre des éléments internes)
+        if (isset($postData['btn_align'])) {
+            $align = trim((string) $postData['btn_align']);
+            $options['btn_align'] = in_array($align, ['left', 'center', 'right'], true) ? $align : '';
+        }
+        if (isset($postData['btn_order'])) {
+            $order = trim((string) $postData['btn_order']);
+            $options['btn_order'] = ($order === '2,1') ? '2,1' : '1,2';
+        }
+        if (isset($postData['btn_offset_x'])) {
+            $options['btn_offset_x'] = max(-320, min(320, (int) $postData['btn_offset_x']));
+        }
+        if (isset($postData['btn_offset_y'])) {
+            $options['btn_offset_y'] = max(-120, min(120, (int) $postData['btn_offset_y']));
+        }
+        if (isset($postData['elements_order'])) {
+            $rawOrder = trim((string) $postData['elements_order']);
+            if ($rawOrder !== '') {
+                $allowed = ['badge', 'title', 'subtitle', 'content', 'buttons'];
+                $clean = [];
+                foreach (explode(',', $rawOrder) as $k) {
+                    $k = trim($k);
+                    if (in_array($k, $allowed, true) && !in_array($k, $clean, true)) {
+                        $clean[] = $k;
+                    }
+                }
+                $options['elements_order'] = $clean;
+            } else {
+                $options['elements_order'] = [];
+            }
+        }
+
         return $options;
     }
 

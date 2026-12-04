@@ -128,9 +128,7 @@ class PwaController extends PublicController
         $raw = file_get_contents('php://input');
         $data = json_decode($raw, true);
         if (!is_array($data) || empty($data['endpoint']) || empty($data['keys']['p256dh']) || empty($data['keys']['auth'])) {
-            header('HTTP/1.1 400 Bad Request');
-            echo 'Invalid subscription';
-            die();
+            return new \Core\Responses\ApiResponse(['error' => 'Invalid subscription'], 400);
         }
         $file = DATA_PLUGIN . 'pwa/subscriptions.json';
         $subs = Util::readJsonFile($file, true);
@@ -160,9 +158,7 @@ class PwaController extends PublicController
             ];
             Util::writeJsonFile($file, $subs);
         }
-        header('Content-Type: application/json');
-        echo json_encode(['ok' => true]);
-        die();
+        return new \Core\Responses\ApiResponse(['ok' => true]);
     }
 
     public function unsubscribe()
@@ -170,9 +166,7 @@ class PwaController extends PublicController
         $raw = file_get_contents('php://input');
         $data = json_decode($raw, true);
         if (!is_array($data) || empty($data['endpoint'])) {
-            header('HTTP/1.1 400 Bad Request');
-            echo 'Invalid endpoint';
-            die();
+            return new \Core\Responses\ApiResponse(['error' => 'Invalid endpoint'], 400);
         }
         $file = DATA_PLUGIN . 'pwa/subscriptions.json';
         $subs = Util::readJsonFile($file, true);
@@ -183,9 +177,7 @@ class PwaController extends PublicController
             return !isset($s['endpoint']) || $s['endpoint'] !== $data['endpoint'];
         }));
         Util::writeJsonFile($file, $subs);
-        header('Content-Type: application/json');
-        echo json_encode(['ok' => true]);
-        die();
+        return new \Core\Responses\ApiResponse(['ok' => true]);
     }
     private function formatIconUrl(string $path): string
     {

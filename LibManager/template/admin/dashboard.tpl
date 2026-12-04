@@ -37,7 +37,7 @@
                     <span class="button small secondary" style="cursor: default; text-transform: uppercase; font-size: 0.72rem; padding: 2px 8px;">{{ lib.type }}</span>
                 </td>
                 <td>
-                    <code style="font-size: 0.8rem; background: var(--evo-bg); padding: 3px 6px; border-radius: 4px;">{{ lib.install_path }}</code>
+                    <code style="font-size: 0.8rem; background: var(--mu-background-color); padding: 3px 6px; border-radius: 4px;">{{ lib.install_path }}</code>
                 </td>
                 <td class="version-current">
                     <strong>{{ lib.current_version }}</strong>
@@ -67,9 +67,9 @@ async function checkAll(force = false) {
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Vérification en cours...';
 
     status.style.display = 'block';
-    status.style.background = 'var(--evo-info-bg)';
-    status.style.color = 'var(--evo-info)';
-    status.style.border = '1px solid var(--evo-info-border)';
+    status.style.background = 'rgba(2, 132, 199, 0.1)';
+    status.style.color = 'var(--mu-info)';
+    status.style.border = '1px solid rgba(2, 132, 199, 0.25)';
     status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Interrogation des versions (en parallèle)...';
 
     try {
@@ -124,26 +124,26 @@ async function checkAll(force = false) {
         }
 
         if (rateLimitCount > 0) {
-            status.style.background = 'var(--evo-warning-bg)';
-            status.style.color = 'var(--evo-warning)';
-            status.style.border = '1px solid var(--evo-warning-border)';
+            status.style.background = 'rgba(245, 158, 11, 0.1)';
+            status.style.color = 'var(--mu-warning)';
+            status.style.border = '1px solid rgba(245, 158, 11, 0.25)';
             status.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Limite de requêtes GitHub atteinte pour certaines librairies. Utilisez le cache ou réessayez dans quelques minutes.`;
         } else if (outdatedCount > 0) {
-            status.style.background = 'var(--evo-warning-bg)';
-            status.style.color = 'var(--evo-warning)';
-            status.style.border = '1px solid var(--evo-warning-border)';
+            status.style.background = 'rgba(245, 158, 11, 0.1)';
+            status.style.color = 'var(--mu-warning)';
+            status.style.border = '1px solid rgba(245, 158, 11, 0.25)';
             status.innerHTML = `<i class="fa-solid fa-circle-info"></i> <strong>${outdatedCount}</strong> bibliothèque(s) peuvent être mises à jour.`;
         } else {
-            status.style.background = 'var(--evo-success-bg)';
-            status.style.color = 'var(--evo-success)';
-            status.style.border = '1px solid var(--evo-success-border)';
+            status.style.background = 'rgba(22, 163, 74, 0.1)';
+            status.style.color = 'var(--mu-success)';
+            status.style.border = '1px solid rgba(22, 163, 74, 0.25)';
             status.innerHTML = `<i class="fa-solid fa-circle-check"></i> Toutes les bibliothèques vérifiées sont à jour ! (${data.time})`;
         }
 
     } catch (e) {
-        status.style.background = 'var(--evo-danger-bg)';
-        status.style.color = 'var(--evo-danger)';
-        status.style.border = '1px solid var(--evo-danger-border)';
+        status.style.background = 'rgba(220, 38, 38, 0.1)';
+        status.style.color = 'var(--mu-error)';
+        status.style.border = '1px solid rgba(220, 38, 38, 0.25)';
         status.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${e.message}`;
     } finally {
         btn.disabled = false;

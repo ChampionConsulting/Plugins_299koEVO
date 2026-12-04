@@ -1,3 +1,16 @@
+<header class="blog-editorial-header">
+	<div class="blog-editorial-eyebrow">
+		<i class="fa-solid fa-feather-pointed"></i>
+		<span>{% IF currentCategory %}Rubrique • {{currentCategory.label}}{% ELSE %}Le Magazine &amp; Actualités{% ENDIF %}</span>
+	</div>
+	<h1 class="blog-editorial-title">
+		{% IF currentCategory %}{{currentCategory.label}}{% ELSEIF runPlugin.getConfigVal("label") %}{{ runPlugin.getConfigVal("label") }}{% ELSE %}Blog &amp; Actualités{% ENDIF %}
+	</h1>
+	{% IF runPlugin.getConfigVal("subtitle") != "" %}
+		<p class="blog-editorial-subtitle">{{ runPlugin.getConfigVal("subtitle") }}</p>
+	{% ENDIF %}
+</header>
+
 {% IF displayCategoriesBar && count(allCategories) > 0 %}
 	<nav class="blog-categories-nav-bar" aria-label="{{Lang.blog-categories}}">
 		<div class="blog-categories-scroll">

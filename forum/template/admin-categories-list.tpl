@@ -89,7 +89,7 @@
                                     <i class="{{forum.icon}} forum-adm-cat-icon"></i>
                                     {% ENDIF %}
                                     <strong>{{forum.name}}</strong>
-                                    <span class="evo-badge evo-badge-info">Niveau 3</span>
+                                    <span class="badge badge-info">Niveau 3</span>
                                 </div>
                             </td>
                             <td><code>{{forum.slug}}</code></td>

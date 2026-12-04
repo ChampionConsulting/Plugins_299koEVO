@@ -8,7 +8,7 @@
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
-        <div style="background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border, #cbd5e1); border-radius: 8px; padding: 16px;">
+        <div style="background: var(--mu-card-background-color, #fff); border: 1px solid var(--adm-border, #cbd5e1); border-radius: 8px; padding: 16px;">
             <h4><i class="fa-solid fa-user"></i> Informations client</h4>
             <p><strong>Nom :</strong> {{ order.getCustomerName() }}</p>
             <p><strong>Email :</strong> <a href="mailto:{{ order.getCustomerEmail() }}">{{ order.getCustomerEmail() }}</a></p>
@@ -16,7 +16,7 @@
             <p><strong>Adresse de livraison :</strong><br>{{ order.getCustomerAddress() }}</p>
         </div>
 
-        <div style="background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border, #cbd5e1); border-radius: 8px; padding: 16px;">
+        <div style="background: var(--mu-card-background-color, #fff); border: 1px solid var(--adm-border, #cbd5e1); border-radius: 8px; padding: 16px;">
             <h4><i class="fa-solid fa-sliders"></i> Gestion du statut &amp; Expédition</h4>
             <form id="order-status-form" style="margin-top: 10px;">
                 <input type="hidden" name="token" value="{{ token }}">
@@ -47,7 +47,7 @@
             
             <hr style="margin: 12px 0; border: none; border-top: 1px solid var(--adm-border, #e2e8f0);">
             <p><strong>Moyen de règlement :</strong> {{ order.getPaymentMethodLabel() }}</p>
-            <p><strong>Montant Total TTC :</strong> <strong style="font-size: 1.2rem; color: var(--evo-primary, #0284c7);">{{ order.getTotal() }} €</strong></p>
+            <p><strong>Montant Total TTC :</strong> <strong style="font-size: 1.2rem; color: var(--mu-primary, #0284c7);">{{ order.getTotal() }} €</strong></p>
         </div>
     </div>
 

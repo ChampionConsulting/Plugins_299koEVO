@@ -306,7 +306,7 @@ function toggleRejectBox(id) {
 <style>
 .ann-counter-badge { background: #0284c7; color: #fff; font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; margin-left: 4px; font-weight: 700; }
 .ann-counter-alert { background: #f59e0b; }
-.ann-empty-box { padding: 1.5rem; text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; }
+.ann-empty-box { padding: 1.5rem; text-align: center; background: var(--mu-card-background-color, #f8fafc); border: 1px dashed var(--mu-border-color, #cbd5e1); border-radius: 10px; color: var(--mu-muted-color, #64748b); }
 .ann-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
 .ann-badge-available { background: #dcfce7; color: #166534; }
 .ann-badge-reserved  { background: #fef3c7; color: #92400e; }
@@ -323,7 +323,8 @@ function toggleRejectBox(id) {
 :root[data-theme="dark"] .ann-badge-available { background: rgba(34, 197, 94, 0.2); color: #86efac; }
 :root[data-theme="dark"] .ann-badge-reserved  { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
 :root[data-theme="dark"] .ann-badge-sold      { background: rgba(2, 132, 199, 0.2); color: #bae6fd; }
-:root[data-theme="dark"] .ann-badge-closed    { background: rgba(255,255,255,0.1); color: #cbd5e1; }
+:root[data-theme="dark"] .ann-badge-closed,
+:root[data-theme="dark"] .ann-badge-draft     { background: rgba(255,255,255,0.1); color: #cbd5e1; }
 :root[data-theme="dark"] .ann-badge-pending   { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
 :root[data-theme="dark"] .ann-badge-rejected  { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
 </style>

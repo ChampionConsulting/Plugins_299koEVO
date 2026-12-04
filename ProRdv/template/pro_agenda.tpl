@@ -17,7 +17,7 @@
                 <a href="/rdv/{{ commerce.slug }}" target="_blank" class="btn" style="display:inline-flex;align-items:center;gap:6px;background:var(--prordv-surface-alt);color:var(--prordv-text);border:1px solid var(--prordv-border);padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.9rem;">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Page publique
                 </a>
-                <a href="/pro/rdv/config?commerce_id={{ commerce.id }}" class="btn" style="display:inline-flex;align-items:center;gap:6px;background:var(--prordv-primary);color:var(--evo-accent-text, #fff);padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.9rem;">
+                <a href="/pro/rdv/config?commerce_id={{ commerce.id }}" class="btn" style="display:inline-flex;align-items:center;gap:6px;background:var(--prordv-primary);color:var(--mu-primary-inverse, #ffffff);padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.9rem;">
                     <i class="fa-solid fa-gear"></i> Paramètres
                 </a>
             </div>
@@ -82,7 +82,7 @@
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <!-- Bouton SMS Magique de rappel -->
                     {% if rdv.sms_url %}
-                    <a href="{{ rdv.sms_url }}" class="btn" style="display:inline-flex;align-items:center;gap:6px;background:var(--evo-info, #3b82f6);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.85rem;" title="Envoyer un rappel par SMS en 1 clic">
+                    <a href="{{ rdv.sms_url }}" class="btn" style="display:inline-flex;align-items:center;gap:6px;background:var(--mu-info);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.85rem;" title="Envoyer un rappel par SMS en 1 clic">
                         <i class="fa-solid fa-comment-sms"></i> SMS Rappel
                     </a>
                     {% endif %}
@@ -93,7 +93,7 @@
                         <input type="hidden" name="id" value="{{ rdv.id }}">
                         <input type="hidden" name="act" value="confirme">
                         <input type="hidden" name="d" value="{{ d }}">
-                        <button type="submit" style="display:inline-flex;align-items:center;gap:6px;background:var(--prordv-success);color:var(--evo-accent-text, #fff);border:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;">
+                        <button type="submit" style="display:inline-flex;align-items:center;gap:6px;background:var(--prordv-success);color:var(--mu-primary-inverse, #ffffff);border:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;">
                             <i class="fa-solid fa-check"></i> Valider
                         </button>
                     </form>
@@ -104,7 +104,7 @@
                         <input type="hidden" name="id" value="{{ rdv.id }}">
                         <input type="hidden" name="act" value="annule">
                         <input type="hidden" name="d" value="{{ d }}">
-                        <button type="submit" style="display:inline-flex;align-items:center;gap:6px;background:var(--evo-danger-soft, rgba(239,68,68,0.15));color:var(--prordv-danger);border:1px solid var(--prordv-danger);padding:8px 12px;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;">
+                        <button type="submit" style="display:inline-flex;align-items:center;gap:6px;background:rgba(239, 68, 68, 0.12));color:var(--prordv-danger);border:1px solid var(--prordv-danger);padding:8px 12px;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;">
                             <i class="fa-solid fa-xmark"></i> Annuler
                         </button>
                     </form>

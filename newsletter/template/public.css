@@ -51,15 +51,15 @@
 
 .newsletter-modal-content {
     position: relative;
-    background: var(--evo-card-bg);
-    color: var(--evo-text);
-    border: 1px solid var(--evo-border);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 12px;
     max-width: 500px;
     width: 90%;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: var(--evo-shadow-md);
+    box-shadow: var(--mu-card-box-shadow);
     z-index: 10001;
     animation: modalFadeIn 0.3s ease;
 }
@@ -81,12 +81,12 @@
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem;
-    border-bottom: 2px solid var(--evo-border);
+    border-bottom: 2px solid var(--mu-border-color);
 }
 
 .newsletter-modal-header h3 {
     margin: 0;
-    color: var(--evo-text);
+    color: var(--mu-color);
     font-size: 1.5rem;
 }
 
@@ -94,14 +94,14 @@
     background: transparent;
     border: none;
     font-size: 1.5rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     cursor: pointer;
     padding: 0.5rem;
     transition: color 0.3s ease;
 }
 
 .newsletter-modal-close:hover {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
 }
 
 .newsletter-modal-body {
@@ -111,8 +111,8 @@
 .newsletter-rgpd {
     margin: 1.5rem 0;
     padding: 1rem;
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 8px;
 }
 
@@ -135,31 +135,31 @@
     margin-left: 1.75rem;
     font-size: 0.85rem;
     line-height: 1.5;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .newsletter-modal-body label {
     display: block;
     margin-bottom: 0.5rem;
     font-weight: 500;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
 }
 
 .newsletter-modal-body input[type="email"] {
     width: 100%;
     padding: 0.75rem;
-    border: 2px solid var(--evo-input-border);
+    border: 2px solid var(--mu-form-element-border-color, var(--mu-border-color));
     border-radius: 6px;
     font-size: 1rem;
     margin-bottom: 1rem;
-    background: var(--evo-input-bg);
-    color: var(--evo-text);
+    background: var(--mu-form-element-background-color, var(--mu-card-background-color));
+    color: var(--mu-color);
     transition: border-color 0.3s ease;
 }
 
 .newsletter-modal-body input[type="email"]:focus {
     outline: none;
-    border-color: var(--evo-accent);
+    border-color: var(--mu-primary);
 }
 
 .newsletter-modal-body .button {

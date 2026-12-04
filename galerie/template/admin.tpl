@@ -349,12 +349,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (isHiddenState) {
                 this.dataset.state = 'displayed';
-                this.innerHTML = '<i class="fa-solid fa-eye"></i> {{ Lang.galerie.hide-hidden }}';
+                this.innerHTML = '<i class="fa-solid fa-eye"></i> {{ Lang.galerie.hide-hidden|escape("js") }}';
                 hiddenItems.forEach(item => item.style.display = 'flex');
                 visibleItems.forEach(item => item.style.display = 'none');
             } else {
                 this.dataset.state = 'hidden';
-                this.innerHTML = '<i class="fa-solid fa-eye-slash"></i> {{ Lang.galerie.toggle-hidden }}';
+                this.innerHTML = '<i class="fa-solid fa-eye-slash"></i> {{ Lang.galerie.toggle-hidden|escape("js") }}';
                 hiddenItems.forEach(item => item.style.display = 'none');
                 visibleItems.forEach(item => item.style.display = 'flex');
             }

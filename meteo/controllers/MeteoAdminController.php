@@ -21,7 +21,11 @@ class MeteoAdminController extends AdminController
         
         $plugin = PluginsManager::getInstance()->getPlugin('meteo');
         
-        $tpl->set('defaultCity', $plugin->getConfigVal('defaultCity') ?? 'Bourges');
+        $territory = \Core\Core::getInstance()->getTerritory();
+        $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+        $cfgCity = trim((string) ($plugin->getConfigVal('defaultCity') ?? ''));
+        $tpl->set('defaultCity', $cfgCity !== '' ? $cfgCity : $fallbackCity);
+        $tpl->set('territoryCity', $territory['city']);
         $tpl->set('defaultCountry', $plugin->getConfigVal('defaultCountry') ?? 'FR');
         $tpl->set('latitude', $plugin->getConfigVal('latitude') ?? '');
         $tpl->set('longitude', $plugin->getConfigVal('longitude') ?? '');
@@ -53,8 +57,11 @@ class MeteoAdminController extends AdminController
         
         $plugin = PluginsManager::getInstance()->getPlugin('meteo');
         
+        $territory = \Core\Core::getInstance()->getTerritory();
+        $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+        $postedCity = trim((string) ($_POST['default_city'] ?? ''));
         $config = [
-            'defaultCity' => trim($_POST['default_city'] ?? 'Bourges'),
+            'defaultCity' => $postedCity !== '' ? $postedCity : $fallbackCity,
             'defaultCountry' => strtoupper(trim($_POST['default_country'] ?? 'FR')),
             'latitude' => $this->sanitizeCoordinate($_POST['latitude'] ?? ''),
             'longitude' => $this->sanitizeCoordinate($_POST['longitude'] ?? ''),

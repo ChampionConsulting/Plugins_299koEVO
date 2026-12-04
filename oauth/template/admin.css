@@ -3,7 +3,7 @@
     display: flex;
     gap: 0.5rem;
     margin-bottom: 1.5rem;
-    border-bottom: 1px solid var(--evo-border, #cbd5e1);
+    border-bottom: 1px solid var(--mu-border-color);
     padding-bottom: 0.5rem;
 }
 
@@ -13,19 +13,19 @@
     background: none;
     cursor: pointer;
     font-weight: 600;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color);
     transition: all 0.3s;
-    border-radius: var(--evo-radius-sm, 6px);
+    border-radius: var(--mu-border-radius);
 }
 
 .auth-admin-tabs .tab-btn:hover {
-    background-color: var(--evo-surface-alt, #f1f5f9);
-    color: var(--evo-text, #0f172a);
+    background-color: var(--mu-background-color);
+    color: var(--mu-color);
 }
 
 .auth-admin-tabs .tab-btn.active {
-    background-color: var(--evo-accent, #2563eb);
-    color: var(--evo-accent-text, #ffffff);
+    background-color: var(--mu-primary);
+    color: var(--mu-primary-inverse, #ffffff);
 }
 
 .auth-tab-content {
@@ -44,13 +44,13 @@
 
 /* Dynamic fields list */
 .dynamic-field-row {
-    background: var(--evo-surface, #ffffff);
-    border: 1px solid var(--evo-border, #cbd5e1);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     padding: 1rem;
     margin-bottom: 1rem;
-    border-radius: var(--evo-radius-md, 8px);
+    border-radius: var(--mu-border-radius);
     position: relative;
-    box-shadow: var(--evo-shadow-sm, 0 1px 2px rgba(0,0,0,0.05));
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 .dynamic-field-row .remove-field {

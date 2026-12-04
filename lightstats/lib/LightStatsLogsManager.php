@@ -129,11 +129,18 @@ class LightStatsLogsManager {
 
         $host = strtolower(preg_replace('/^www\./i', '', $host));
 
-        // Détection domaines internes à exclure
-        $internalHosts = ['vivre-bourges.fr', '299ko.flexcb.fr', 'declic18.test', 'localhost', '127.0.0.1'];
-        $currentHost = !empty($_SERVER['HTTP_HOST']) ? strtolower(preg_replace('/^www\./i', '', $_SERVER['HTTP_HOST'])) : '';
+        // Détection dynamique des domaines internes à exclure (dérivés de siteUrl et de l'hôte courant)
+        $internalHosts = ['localhost', '127.0.0.1'];
+        $currentHost = !empty($_SERVER['HTTP_HOST']) ? strtolower(preg_replace('/^www\./i', '', explode(':', (string) $_SERVER['HTTP_HOST'])[0])) : '';
         if ($currentHost !== '') {
             $internalHosts[] = $currentHost;
+        }
+        $configSiteUrl = class_exists('\Core\Core') ? (string) (\Core\Core::getInstance()->getConfigVal('siteUrl') ?? '') : '';
+        if ($configSiteUrl !== '') {
+            $cfgHost = parse_url($configSiteUrl, PHP_URL_HOST);
+            if ($cfgHost) {
+                $internalHosts[] = strtolower(preg_replace('/^www\./i', '', $cfgHost));
+            }
         }
         if (defined('SITE_URL')) {
             $siteHost = parse_url(SITE_URL, PHP_URL_HOST);
@@ -141,6 +148,7 @@ class LightStatsLogsManager {
                 $internalHosts[] = strtolower(preg_replace('/^www\./i', '', $siteHost));
             }
         }
+        $internalHosts = array_values(array_unique($internalHosts));
 
         foreach ($internalHosts as $internal) {
             if ($internal !== '' && ($host === $internal || str_ends_with($host, '.' . $internal))) {

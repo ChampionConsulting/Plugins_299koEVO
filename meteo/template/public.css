@@ -14,12 +14,12 @@
 }
 
 .meteo-forecast-item {
-    background: var(--evo-card-bg);
-    border: 1px solid var(--evo-border);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 16px;
     padding: 1.5rem;
     text-align: center;
-    box-shadow: var(--evo-shadow-sm);
+    box-shadow: var(--mu-card-box-shadow);
     transition: transform 0.2s ease;
 }
 
@@ -30,7 +30,7 @@
 .meteo-forecast-date {
     font-weight: 700;
     margin-bottom: 0.5rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
     text-transform: capitalize;
 }
 
@@ -43,12 +43,12 @@
 .temp-max {
     font-size: 1.5rem;
     font-weight: 800;
-    color: var(--evo-danger);
+    color: var(--mu-error);
 }
 
 .temp-min {
     font-size: 1.1rem;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     margin-left: 0.75rem;
     opacity: 0.85;
 }
@@ -66,25 +66,25 @@
 
 .meteo-hourly-item {
     flex: 0 0 90px;
-    background: var(--evo-card-bg);
+    background: var(--mu-card-background-color);
     border-radius: 12px;
     padding: 1rem 0.5rem;
     text-align: center;
-    box-shadow: var(--evo-shadow-sm);
-    border: 1px solid var(--evo-border);
+    box-shadow: var(--mu-card-box-shadow);
+    border: 1px solid var(--mu-border-color);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 }
 
-.meteo-hourly-item.temp-hot { background: var(--evo-warning-bg); border-color: var(--evo-warning-border); }
-.meteo-hourly-item.temp-cold { background: var(--evo-info-bg); border-color: var(--evo-info-border); }
+.meteo-hourly-item.temp-hot { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); }
+.meteo-hourly-item.temp-cold { background: rgba(2, 132, 199, 0.1); border-color: rgba(2, 132, 199, 0.25); }
 
 .meteo-hourly-time {
     font-weight: 600;
     font-size: 0.85rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     margin-bottom: 0.5rem;
 }
 
@@ -96,12 +96,12 @@
 .meteo-hourly-temp {
     font-weight: 800;
     font-size: 1.1rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .meteo-hourly-precip {
     font-size: 0.7rem;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     margin-top: 0.25rem;
     font-weight: 600;
 }
@@ -111,8 +111,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--evo-surface);
-    color: var(--evo-text-muted);
+    background: var(--mu-background-color);
+    color: var(--mu-muted-color);
     font-weight: 700;
     font-size: 0.7rem;
     text-transform: uppercase;
@@ -124,7 +124,7 @@
     position: sticky;
     left: 0;
     z-index: 2;
-    box-shadow: var(--evo-shadow-sm);
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 

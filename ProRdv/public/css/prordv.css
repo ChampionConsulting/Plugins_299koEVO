@@ -1,29 +1,29 @@
 /* ==========================================================================
-   ProRdv - Rendez-vous et Espace Pro (Design System Universel --evo-*)
+   ProRdv - Rendez-vous et Espace Pro (Design System Universel --mu-*)
    ========================================================================== */
 :root {
-    --prordv-card-bg: var(--evo-card-bg, #ffffff);
-    --prordv-surface: var(--evo-surface, #f8fafc);
-    --prordv-surface-alt: var(--evo-surface-alt, #f1f5f9);
-    --prordv-border: var(--evo-border, #e2e8f0);
-    --prordv-text: var(--evo-text, #0f172a);
-    --prordv-text-muted: var(--evo-text-muted, #64748b);
-    --prordv-primary: var(--evo-accent, #0f766e);
-    --prordv-primary-hover: var(--evo-accent-hover, #0d5f58);
-    --prordv-success: var(--evo-success, #10b981);
-    --prordv-warning: var(--evo-warning, #f59e0b);
-    --prordv-danger: var(--evo-danger, #ef4444);
-    --prordv-radius: var(--evo-radius-lg, 14px);
+    --prordv-card-bg: var(--mu-card-background-color, #ffffff);
+    --prordv-surface: var(--mu-background-color, #f8fafc);
+    --prordv-surface-alt: var(--mu-background-color, #f1f5f9);
+    --prordv-border: var(--mu-border-color, #e2e8f0);
+    --prordv-text: var(--mu-color, #0f172a);
+    --prordv-text-muted: var(--mu-muted-color, #64748b);
+    --prordv-primary: var(--mu-primary, #0f766e);
+    --prordv-primary-hover: var(--mu-primary-hover, #0d5f58);
+    --prordv-success: var(--mu-success, #10b981);
+    --prordv-warning: var(--mu-warning, #f59e0b);
+    --prordv-danger: var(--mu-error, #ef4444);
+    --prordv-radius: var(--mu-border-radius, 14px);
 }
 
 :root[data-theme="dark"],
 html[data-theme="dark"] {
-    --prordv-card-bg: var(--evo-card-bg, #1e293b);
-    --prordv-surface: var(--evo-surface, #0f172a);
-    --prordv-surface-alt: var(--evo-surface-alt, #334155);
-    --prordv-border: var(--evo-border, #334155);
-    --prordv-text: var(--evo-text, #f8fafc);
-    --prordv-text-muted: var(--evo-text-muted, #94a3b8);
+    --prordv-card-bg: var(--mu-card-background-color, #1e293b);
+    --prordv-surface: var(--mu-background-color, #0f172a);
+    --prordv-surface-alt: var(--mu-background-color, #334155);
+    --prordv-border: var(--mu-border-color, #334155);
+    --prordv-text: var(--mu-color, #f8fafc);
+    --prordv-text-muted: var(--mu-muted-color, #94a3b8);
 }
 
 .prordv-booking-wrapper,
@@ -60,7 +60,7 @@ html[data-theme="dark"] {
 
 .prordv-badge-online {
     display: inline-block;
-    background: var(--evo-success-soft, rgba(16, 185, 129, 0.12));
+    background: rgba(16, 185, 129, 0.12));
     color: var(--prordv-success);
     font-weight: 700;
     font-size: 0.85rem;
@@ -71,7 +71,7 @@ html[data-theme="dark"] {
 
 .prordv-badge-pro {
     display: inline-block;
-    background: var(--evo-success-soft, rgba(16, 185, 129, 0.12));
+    background: rgba(16, 185, 129, 0.12));
     color: var(--prordv-success);
     font-weight: 700;
     font-size: 0.8rem;
@@ -103,28 +103,28 @@ html[data-theme="dark"] {
 }
 
 .prordv-alert-success {
-    background: var(--evo-success-soft, rgba(16, 185, 129, 0.12));
+    background: rgba(16, 185, 129, 0.12));
     border: 1px solid var(--prordv-success);
     color: var(--prordv-success);
     text-align: center;
 }
 
 .prordv-alert-danger {
-    background: var(--evo-danger-soft, rgba(239, 68, 68, 0.12));
+    background: rgba(239, 68, 68, 0.12));
     border: 1px solid var(--prordv-danger);
     color: var(--prordv-danger);
 }
 
 .prordv-alert-warning {
-    background: var(--evo-warning-soft, rgba(245, 158, 11, 0.12));
+    background: rgba(245, 158, 11, 0.12));
     border: 1px solid var(--prordv-warning);
     color: var(--prordv-warning);
 }
 
 .prordv-alert-info {
-    background: var(--evo-accent-soft, rgba(59, 130, 246, 0.12));
-    border-left: 4px solid var(--evo-info, #3b82f6);
-    color: var(--evo-info, #3b82f6);
+    background: rgba(14, 165, 233, 0.12));
+    border-left: 4px solid var(--mu-info, #3b82f6);
+    color: var(--mu-info, #3b82f6);
     padding: 12px 16px;
     border-radius: 8px;
     margin-bottom: 20px;
@@ -184,7 +184,7 @@ html[data-theme="dark"] {
 
 .prordv-presta-card.selected {
     border-color: var(--prordv-success);
-    background: var(--evo-success-soft, rgba(16, 185, 129, 0.08));
+    background: rgba(16, 185, 129, 0.12));
 }
 
 .prordv-presta-duree {
@@ -236,7 +236,7 @@ html[data-theme="dark"] {
 
 .slot-pill.selected {
     background: var(--prordv-success);
-    color: var(--evo-accent-text, #ffffff);
+    color: var(--mu-primary-inverse, #ffffff);
     border-color: var(--prordv-success);
     box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
 }
@@ -245,7 +245,7 @@ html[data-theme="dark"] {
     width: 100%;
     padding: 14px;
     background: var(--prordv-success);
-    color: var(--evo-accent-text, #ffffff);
+    color: var(--mu-primary-inverse, #ffffff);
     border: none;
     border-radius: 10px;
     font-size: 1.05rem;
@@ -290,11 +290,11 @@ html[data-theme="dark"] {
 
 .prordv-rdv-card.attente {
     border-color: var(--prordv-warning);
-    background: var(--evo-warning-soft, rgba(245, 158, 11, 0.08));
+    background: rgba(245, 158, 11, 0.12));
 }
 
 .badge-statut-confirme {
-    background: var(--evo-success-soft, rgba(16, 185, 129, 0.15));
+    background: rgba(16, 185, 129, 0.12));
     color: var(--prordv-success);
     font-size: 0.75rem;
     font-weight: 700;
@@ -304,7 +304,7 @@ html[data-theme="dark"] {
 }
 
 .badge-statut-attente {
-    background: var(--evo-warning-soft, rgba(245, 158, 11, 0.15));
+    background: rgba(245, 158, 11, 0.12));
     color: var(--prordv-warning);
     font-size: 0.75rem;
     font-weight: 700;

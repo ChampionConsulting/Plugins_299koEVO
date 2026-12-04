@@ -49,7 +49,7 @@
     font-size: 0.88rem;
     font-weight: 700;
     line-height: 1;
-    color: var(--evo-text, inherit);
+    color: var(--mu-color, inherit);
     margin-left: -6px;
     z-index: 15;
     position: relative;
@@ -62,7 +62,7 @@
 body.theme-dark .meteo-widget-compact__temp,
 :root[data-theme="dark"] .meteo-widget-compact__temp,
 html[data-theme="dark"] .meteo-widget-compact__temp {
-    color: var(--evo-text, #f8fafc);
+    color: var(--mu-color, #f8fafc);
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 

@@ -4,7 +4,7 @@
     display: flex;
     gap: 1rem;
     margin-bottom: 2rem;
-    border-bottom: 2px solid var(--evo-border);
+    border-bottom: 2px solid var(--mu-border-color);
 }
 
 .guestbook-tabs .tab-button {
@@ -14,17 +14,17 @@
     border-bottom: 3px solid transparent;
     cursor: pointer;
     font-size: 1rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     transition: all 0.25s ease;
 }
 
 .guestbook-tabs .tab-button:hover {
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .guestbook-tabs .tab-button.active {
-    color: var(--evo-accent);
-    border-bottom-color: var(--evo-accent);
+    color: var(--mu-primary);
+    border-bottom-color: var(--mu-primary);
     font-weight: 700;
 }
 
@@ -43,12 +43,12 @@
 .guestbook-entry {
     margin-bottom: 2rem;
     padding: 1.5rem;
-    background: var(--evo-card-bg);
-    border: 1px solid var(--evo-border);
-    border-left: 4px solid var(--evo-accent);
-    border-radius: var(--evo-radius-md);
-    box-shadow: var(--evo-shadow-sm);
-    color: var(--evo-text);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-left: 4px solid var(--mu-primary);
+    border-radius: var(--mu-border-radius);
+    box-shadow: var(--mu-card-box-shadow);
+    color: var(--mu-color);
 }
 
 .guestbook-entry .entry-header {
@@ -57,22 +57,22 @@
     align-items: center;
     margin-bottom: 0.75rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--evo-border);
+    border-bottom: 1px solid var(--mu-border-color);
 }
 
 .guestbook-entry .entry-header strong {
     font-size: 1.05rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .guestbook-entry .entry-date {
     font-size: 0.85rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .guestbook-entry .entry-message {
     line-height: 1.65;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .guestbook-entry .entry-message p {
@@ -82,7 +82,7 @@
 .guestbook-entry .entry-footer {
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--evo-border);
+    border-top: 1px solid var(--mu-border-color);
 }
 
 .like-button {
@@ -90,11 +90,11 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.45rem 0.95rem;
-    background: var(--evo-surface-alt);
-    border: 1px solid var(--evo-border);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 999px;
     text-decoration: none;
-    color: var(--evo-text);
+    color: var(--mu-color);
     transition: all 0.2s ease;
     cursor: pointer;
     font-weight: 600;
@@ -102,17 +102,17 @@
 }
 
 .like-button:hover {
-    background: var(--evo-accent);
-    color: var(--evo-accent-text);
-    border-color: var(--evo-accent);
+    background: var(--mu-primary);
+    color: var(--mu-primary-inverse);
+    border-color: var(--mu-primary);
     transform: translateY(-1px);
-    box-shadow: var(--evo-shadow-sm);
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 .like-button.liked {
-    background: var(--evo-accent);
-    border-color: var(--evo-accent);
-    color: var(--evo-accent-text);
+    background: var(--mu-primary);
+    border-color: var(--mu-primary);
+    color: var(--mu-primary-inverse);
 }
 
 .like-button i {
@@ -122,10 +122,10 @@
 .admin-reply {
     margin-top: 1.5rem;
     padding: 1.1rem;
-    background: var(--evo-surface-alt);
-    border-left: 4px solid var(--evo-accent);
-    border-radius: var(--evo-radius-sm);
-    color: var(--evo-text);
+    background: var(--mu-background-color);
+    border-left: 4px solid var(--mu-primary);
+    border-radius: var(--mu-border-radius);
+    color: var(--mu-color);
 }
 
 .admin-reply-header {
@@ -134,40 +134,40 @@
     align-items: center;
     margin-bottom: 0.75rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--evo-border);
+    border-bottom: 1px solid var(--mu-border-color);
 }
 
 .admin-reply-header strong {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     font-size: 0.95rem;
 }
 
 .admin-reply-date {
     font-size: 0.85rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .admin-reply-message {
-    color: var(--evo-text);
+    color: var(--mu-color);
     line-height: 1.6;
 }
 
 .messages-tab-intro {
     margin-bottom: 2rem;
     padding: 1rem;
-    background: var(--evo-surface);
-    border-left: 4px solid var(--evo-accent);
-    border-radius: var(--evo-radius-sm);
-    color: var(--evo-text);
+    background: var(--mu-background-color);
+    border-left: 4px solid var(--mu-primary);
+    border-radius: var(--mu-border-radius);
+    color: var(--mu-color);
 }
 
 .rgpd-checkbox {
     margin: 1.5rem 0;
     padding: 1rem;
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-sm);
-    color: var(--evo-text);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    color: var(--mu-color);
 }
 
 .rgpd-checkbox label {
@@ -189,7 +189,7 @@
     margin-left: 1.75rem;
     font-size: 0.85rem;
     line-height: 1.5;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .form-submit-row {

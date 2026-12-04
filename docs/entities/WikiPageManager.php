@@ -143,10 +143,11 @@ class WikiPageManager
             }
         $xml .= '</channel>';
         $xml .= '</rss>';
-        header('Cache-Control: must-revalidate, pre-check=0, post-check=0, max-age=0');
-        header('Content-Type: application/rss+xml; charset=utf-8');
-        echo $xml;
-        die();
+        if (!headers_sent()) {
+            header('Cache-Control: must-revalidate, pre-check=0, post-check=0, max-age=0');
+            header('Content-Type: application/rss+xml; charset=utf-8');
+        }
+        return $xml;
     }
 
     public function savePagesOrder(array $order) {

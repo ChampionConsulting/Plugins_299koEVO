@@ -64,6 +64,7 @@ class BlogReadController extends PublicController
         // Traitements divers : métas, fil d'ariane...
         $response = new PublicResponse();
         $response->setTitle($item->getName());
+        $response->hidePageTitle(true);
         
         // Injecter la description courte de l'article dans le hero (siteDesc)
         $this->core->setConfigVal('siteDesc', $item->getSEODesc());
@@ -397,8 +398,7 @@ class BlogReadController extends PublicController
                             $comment->setAuthorEmail($_POST['authorEmail']);
                         } else {
                             Show::msg(Lang::get("blog.comments.bad-mail"), 'error');
-                            header('location:' . $_POST['back']);
-                            die();
+                            return new \Core\Responses\RedirectResponse($_POST['back']);
                         }
                         $comment->setAuthorWebsite(filter_input(INPUT_POST, 'authorWebsite', FILTER_VALIDATE_URL) ?? null);
                     }
@@ -426,8 +426,7 @@ class BlogReadController extends PublicController
                             ]
                         ]);
                         
-                        header('location:' . $_POST['back'] . '#comment' . $comment->getId());
-                        die();
+                        return new \Core\Responses\RedirectResponse($_POST['back'] . '#comment' . $comment->getId());
                     }
                 }
 
@@ -435,8 +434,7 @@ class BlogReadController extends PublicController
                 Show::msg(Lang::get("antispam.invalid-captcha"), 'error');
             }
         }
-        header('location:' . $_POST['back']);
-        die();
+        return new \Core\Responses\RedirectResponse($_POST['back']);
     }
 
     public function rss()

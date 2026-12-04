@@ -1,13 +1,19 @@
-<section class="contact-page-container">
-    <header class="contact-header">
-        <div class="contact-header-badge">
-            <i class="fa-solid fa-envelope"></i>
+<header class="contact-header evo-plugin-hero">
+    <div class="evo-plugin-hero__inner">
+        <div class="evo-plugin-hero__topline">
+            <span class="evo-plugin-hero__badge">
+                <i class="fa-solid fa-envelope"></i> Contact &amp; Échanges
+            </span>
         </div>
-        <h1 class="contact-title">{{ runPlugin.getConfigVal("label") ?: "Contactez l'équipe" }}</h1>
-        {% if runPlugin.getConfigVal("subtitle") != "" %}
-            <p class="contact-subtitle">{{ runPlugin.getConfigVal("subtitle") }}</p>
-        {% endif %}
-    </header>
+        <h1 class="evo-plugin-hero__title">{% IF runPlugin.getConfigVal("label") %}{{ runPlugin.getConfigVal("label") }}{% ELSE %}Contactez l'équipe{% ENDIF %}</h1>
+        {% IF runPlugin.getConfigVal("subtitle") != "" %}
+            <p class="evo-plugin-hero__subtitle">{{ runPlugin.getConfigVal("subtitle") }}</p>
+        {% ENDIF %}
+    </div>
+</header>
+
+<section class="contact-page-container">
+    <article class="card contact-form-card">
 
     {{ runPlugin.getConfigVal("content1") }}
 
@@ -65,4 +71,5 @@
             </div>
         </form>
         {{ runPlugin.getConfigVal("content2") }}
+    </article>
 </section>

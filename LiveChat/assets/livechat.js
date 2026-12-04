@@ -104,6 +104,14 @@
         }
     };
 
+    document.addEventListener('click', function(e) {
+        const trigger = e.target && e.target.closest ? e.target.closest('[data-open-livechat]') : null;
+        if (trigger) {
+            e.preventDefault();
+            window.openLiveChat();
+        }
+    });
+
     window.closeLiveChat = function() {
         const win = document.getElementById('vbChatWindow');
         const launcher = document.getElementById('vbChatLauncher');

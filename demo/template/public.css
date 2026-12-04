@@ -3,10 +3,10 @@
 /* Cible le lien dans la navigation avec une spécificité plus forte */
 #navigation li a.demo-nav-link,
 a.demo-nav-link {
-    color: var(--evo-warning, #f59e0b);
+    color: var(--mu-warning, #f59e0b);
     font-weight: 800;
-    background: var(--evo-warning-bg, rgba(245, 158, 11, 0.15));
-    border-radius: var(--evo-radius-sm, 4px);
+    background: rgba(245, 158, 11, 0.15);
+    border-radius: var(--mu-border-radius, 4px);
     padding: 5px 10px;
     transition: all 0.3s ease;
 }
@@ -14,13 +14,13 @@ a.demo-nav-link {
 /* Au survol */
 #navigation li a.demo-nav-link:hover,
 a.demo-nav-link:hover {
-    background: var(--evo-warning-bg, rgba(245, 158, 11, 0.25));
+    background: rgba(245, 158, 11, 0.25);
     transform: translateY(-1px);
 }
 
 /* Icone spécifique */
 #navigation li a.demo-nav-link i,
 a.demo-nav-link i {
-    color: var(--evo-warning, #f59e0b);
+    color: var(--mu-warning, #f59e0b);
     margin-right: 5px;
 }

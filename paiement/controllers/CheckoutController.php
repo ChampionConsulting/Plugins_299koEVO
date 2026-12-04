@@ -54,7 +54,8 @@ class CheckoutController extends PublicController
         } elseif ($type === 'abonnement') {
             $plugin = \Core\Plugin\PluginsManager::getInstance()->getPlugin('abonnement');
             $amount = $plugin ? (float)$plugin->getConfigVal('tarif_annuel') : 89.00;
-            $description = 'Abonnement annuel NetBerry';
+            $siteName = trim((string) (Core::getInstance()->getConfigVal('siteName') ?? ''));
+            $description = $siteName !== '' ? ('Abonnement annuel ' . $siteName) : 'Abonnement annuel';
         }
 
         if ($amount <= 0) {
@@ -121,7 +122,8 @@ class CheckoutController extends PublicController
         } elseif ($type === 'abonnement') {
             $abPlugin = \Core\Plugin\PluginsManager::getInstance()->getPlugin('abonnement');
             $amount = $abPlugin ? (float)$abPlugin->getConfigVal('tarif_annuel') : 89.00;
-            $description = 'Abonnement annuel NetBerry';
+            $siteName = trim((string) (Core::getInstance()->getConfigVal('siteName') ?? ''));
+            $description = $siteName !== '' ? ('Abonnement annuel ' . $siteName) : 'Abonnement annuel';
         }
 
         $core = Core::getInstance();

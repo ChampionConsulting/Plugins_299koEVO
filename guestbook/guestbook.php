@@ -73,5 +73,12 @@ function guestbookEndFrontHead($param = ''): string
 
 // Hooks are now registered in hooks.json
 
+if (class_exists('\\Core\\Core')) {
+    \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+        require_once __DIR__ . '/entities/GuestbookReviewsBlock.php';
+        $registry->register(new \Guestbook\Entities\GuestbookReviewsBlock());
+    });
+}
+
 
 

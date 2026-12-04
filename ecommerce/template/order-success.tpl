@@ -71,7 +71,7 @@
                 <tfoot>
                     <tr>
                         <td colspan="3" style="text-align: right; font-weight: 700;">Total TTC :</td>
-                        <td style="text-align: right; font-weight: 700; font-size: 1.15rem; color: var(--evo-primary, #0284c7);">
+                        <td style="text-align: right; font-weight: 700; font-size: 1.15rem; color: var(--mu-primary, #0284c7);">
                             {{ order.total }} {{ currency }}
                         </td>
                     </tr>
@@ -92,25 +92,25 @@
 
 <style>
 .ecommerce-order-success { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-.order-receipt-card { background: var(--evo-surface, #ffffff); border: 1px solid var(--evo-border, #e2e8f0); border-radius: 12px; padding: 2.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-.receipt-header { text-align: center; margin-bottom: 2rem; border-bottom: 1px solid var(--evo-border, #e2e8f0); padding-bottom: 1.5rem; }
+.order-receipt-card { background: var(--mu-card-background-color, #ffffff); border: 1px solid var(--mu-border-color, #e2e8f0); border-radius: 12px; padding: 2.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.receipt-header { text-align: center; margin-bottom: 2rem; border-bottom: 1px solid var(--mu-border-color, #e2e8f0); padding-bottom: 1.5rem; }
 .receipt-status-icon { font-size: 3.5rem; color: #16a34a; margin-bottom: 0.75rem; }
 .receipt-header h1 { margin: 0 0 0.5rem; font-size: 1.85rem; }
-.receipt-subtitle { font-size: 1.1rem; margin: 0 0 0.25rem; color: var(--evo-text, inherit); }
-.receipt-notice { font-size: 0.95rem; color: var(--evo-text-muted, #64748b); margin: 0; }
+.receipt-subtitle { font-size: 1.1rem; margin: 0 0 0.25rem; color: var(--mu-color, inherit); }
+.receipt-notice { font-size: 0.95rem; color: var(--mu-muted-color, #64748b); margin: 0; }
 .receipt-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
 @media (max-width: 600px) { .receipt-details-grid { grid-template-columns: 1fr; } }
-.receipt-box { background: var(--evo-surface-alt, #f8fafc); border: 1px solid var(--evo-border, #e2e8f0); border-radius: 8px; padding: 1.25rem; }
-.receipt-box h3 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--evo-primary, #0284c7); }
+.receipt-box { background: var(--mu-background-color, #f8fafc); border: 1px solid var(--mu-border-color, #e2e8f0); border-radius: 8px; padding: 1.25rem; }
+.receipt-box h3 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--mu-primary, #0284c7); }
 .receipt-box p { margin: 0 0 0.35rem; font-size: 0.9rem; }
-.receipt-payment-instructions { background: rgba(2, 132, 199, 0.08); border-left: 4px solid var(--evo-primary, #0284c7); border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.receipt-payment-instructions { background: rgba(2, 132, 199, 0.08); border-left: 4px solid var(--mu-primary, #0284c7); border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
 .receipt-payment-instructions h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
 .bank-details-box { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; margin-top: 0.5rem; }
 .bank-details-box code { background: rgba(0,0,0,0.06); padding: 2px 6px; border-radius: 4px; font-weight: 700; }
 .receipt-table-wrapper { margin-bottom: 2rem; }
 .receipt-table-wrapper h3 { font-size: 1.05rem; margin-bottom: 0.75rem; }
 .receipt-table { width: 100%; border-collapse: collapse; }
-.receipt-table th, .receipt-table td { padding: 10px 12px; border-bottom: 1px solid var(--evo-border, #e2e8f0); font-size: 0.9rem; }
+.receipt-table th, .receipt-table td { padding: 10px 12px; border-bottom: 1px solid var(--mu-border-color, #e2e8f0); font-size: 0.9rem; }
 .receipt-actions { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; }
 @media print {
     .no-print, #header, #navigation, #footer, .site-header { display: none; }

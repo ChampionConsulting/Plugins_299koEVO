@@ -18,10 +18,13 @@ class WeatherService
 
     public function __construct(array $options = [])
     {
-        $this->defaultCity = trim($options['defaultCity'] ?? 'Bourges');
+        $territory = Core::getInstance()->getTerritory();
+        $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+        $optCity = trim((string) ($options['defaultCity'] ?? ''));
+        $this->defaultCity = $optCity !== '' ? $optCity : $fallbackCity;
         $this->defaultCountry = trim($options['defaultCountry'] ?? 'FR');
-        $this->latitude = $this->toFloatOrNull($options['latitude'] ?? null);
-        $this->longitude = $this->toFloatOrNull($options['longitude'] ?? null);
+        $this->latitude = $this->toFloatOrNull($options['latitude'] ?? null) ?? ($territory['lat'] !== null ? (float) $territory['lat'] : null);
+        $this->longitude = $this->toFloatOrNull($options['longitude'] ?? null) ?? ($territory['lon'] !== null ? (float) $territory['lon'] : null);
         $this->units = $options['units'] ?? 'metric';
         $this->language = $options['language'] ?? 'fr';
 
@@ -61,7 +64,7 @@ class WeatherService
                 'is_day' => ($hour >= 6 && $hour < 20),
                 'wind_speed' => 12,
                 'wind_direction' => 180,
-                'city' => $location['name'] ?: 'Bourges',
+                'city' => $location['name'] ?: $this->defaultCity,
                 'country' => $location['country_code'] ?: 'FR',
                 'latitude' => $location['latitude'],
                 'longitude' => $location['longitude'],

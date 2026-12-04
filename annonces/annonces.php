@@ -86,3 +86,10 @@ function annoncesSearchResultsHook(array $data): array
     return $data;
 }
 
+if (class_exists('\\Core\\Core')) {
+    \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+        require_once __DIR__ . '/entities/LatestListingsBlock.php';
+        $registry->register(new \Annonces\Entities\LatestListingsBlock());
+    });
+}
+

@@ -6,7 +6,7 @@ defined('ROOT') or exit('Access denied!');
 
 /**
  * Bibliothèque de sections prêtes à l'emploi (No-Code Section Presets).
- * Chaque modèle s'appuie nativement sur les Design Tokens (--evo-*) du thème actif.
+ * Chaque modèle s'appuie nativement sur les Design Tokens (--mu-*) du thème actif.
  */
 class SectionLibrary
 {

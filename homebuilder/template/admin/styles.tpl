@@ -26,7 +26,10 @@ html body #container #body #content_mask:has(.hb-studio-header) {
             <a href="{{ back_link }}" class="button secondary">
                 <i class="fa-solid fa-arrow-left"></i> Retour au HomeBuilder
             </a>
-            <button type="submit" form="styles-form" class="button">
+            <a href="{{ edit_block_link }}" class="button secondary">
+                <i class="fa-solid fa-pen"></i> Modifier le contenu
+            </a>
+            <button type="submit" form="styles-form" class="button primary">
                 <i class="fa-solid fa-floppy-disk"></i> Enregistrer les styles
             </button>
         </div>
@@ -35,8 +38,29 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     <div class="hb-studio-layout">
         <!-- Colonne GAUCHE : Contrôles de style -->
         <div class="hb-studio-controls">
-            <form id="styles-form" method="POST" action="{{ edit_link }}">
+            <form id="styles-form" method="POST" action="{{ edit_link }}" data-block-id="{{ block_id }}" data-preview-url="{{ previewBlockUrl }}">
     {{SHOW.tokenField}}
+    <input type="hidden" name="target" value="{{ currentTarget }}">
+    <input type="hidden" name="buttons_json" id="hbStylesButtonsJson" value="{{ buttons_json|escape }}">
+
+                <!-- PANNEAU 0 : PLACEMENT DES BOUTONS SUR GRILLE 3x3 -->
+                <div class="hb-control-panel">
+                    <div class="hb-panel-title">
+                        <i class="fa-solid fa-table-cells"></i> Placement des boutons (Grille 3 × 3)
+                    </div>
+                    <div class="hb-panel-body">
+                        <p class="hb-grid-help">Glissez chaque bouton indépendamment dans l'une des 9 cases (Haut / Milieu / Bas × Gauche / Centre / Droite). L'alignement reste 100% responsive sur mobile.</p>
+                        <div id="hbBtnGrid3x3"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+                            <button type="button" id="hbResetBtnGrid" class="button secondary small">
+                                <i class="fa-solid fa-rotate-left"></i> Réinitialiser
+                            </button>
+                            <a href="{{ edit_block_link }}#tab-buttons" class="button secondary small">
+                                <i class="fa-solid fa-plus"></i> Gérer les boutons
+                            </a>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- PANNEAU 1 : ARRIÈRE-PLAN -->
                 <div class="hb-control-panel">
@@ -45,24 +69,33 @@ html body #container #body #content_mask:has(.hb-studio-header) {
                     </div>
                     <div class="hb-panel-body">
                         <div class="hb-form-group">
-                            <label for="container_backgroundType">Type d'arrière-plan</label>
+                            <label for="container_backgroundType">Ambiance & Arrière-plan</label>
                             <select id="container_backgroundType" name="container_backgroundType" class="hb-select">
-                                <option value="solid" {% IF isSolid %}selected{% ENDIF %}>Couleur unie</option>
-                                <option value="gradient" {% IF isGradient %}selected{% ENDIF %}>Dégradé moderne</option>
+                                <option value="theme-default" {% IF isThemeDefault %}selected{% ENDIF %}>✨ Hérité du Thème (100% harmonieux & dark mode natif)</option>
+                                <option value="card" {% IF isCard %}selected{% ENDIF %}>🗂️ Carte surélevée (.card avec bordure & ombre)</option>
+                                <option value="bg-alt" {% IF isBgAlt %}selected{% ENDIF %}>🌗 Section contrastée (.bg-alt alternée)</option>
+                                <option value="primary" {% IF isPrimary %}selected{% ENDIF %}>🎯 Accent de Marque (--mu-primary)</option>
+                                <option value="solid" {% IF isSolid %}selected{% ENDIF %}>🎨 Couleur unie personnalisée</option>
+                                <option value="gradient" {% IF isGradient %}selected{% ENDIF %}>🌈 Dégradé moderne</option>
                             </select>
                         </div>
 
                         <!-- Fond uni -->
-                        <div id="solid-controls" class="hb-form-group" {% IF isGradient %}style="display:none;"{% ENDIF %}>
-                            <label for="container_backgroundColor">Couleur de fond</label>
+                        <div id="solid-controls" class="hb-form-group" style="{% IF not isSolid %}display:none;{% ENDIF %}">
+                            <label for="container_backgroundColor">Couleur de fond (Mode clair)</label>
                             <div class="hb-color-picker-wrap">
                                 <input type="color" id="container_backgroundColor" name="container_backgroundColor" value="{{ styles.container.backgroundColor }}" class="hb-color-input">
                                 <input type="text" id="container_backgroundColor_hex" value="{{ styles.container.backgroundColor }}" class="hb-hex-input" placeholder="#ffffff">
                             </div>
+                            <label for="container_backgroundColorDark" style="margin-top: 10px; display: block; font-size: 0.85rem; opacity: 0.9;">Alternative Mode Sombre (Optionnel)</label>
+                            <div class="hb-color-picker-wrap">
+                                <input type="color" id="container_backgroundColorDark" name="container_backgroundColorDark" value="{{ styles.container.backgroundColorDark }}" class="hb-color-input">
+                                <input type="text" id="container_backgroundColorDark_hex" value="{{ styles.container.backgroundColorDark }}" class="hb-hex-input" placeholder="#1e293b">
+                            </div>
                         </div>
 
                         <!-- Fond dégradé -->
-                        <div id="gradient-controls" class="hb-gradient-grid" {% IF isSolid %}style="display:none;"{% ENDIF %}>
+                        <div id="gradient-controls" class="hb-gradient-grid" style="{% IF not isGradient %}display:none;{% ENDIF %}">
                             <div class="hb-form-group">
                                 <label for="container_gradientStart">Couleur départ</label>
                                 <div class="hb-color-picker-wrap">
@@ -142,7 +175,7 @@ html body #container #body #content_mask:has(.hb-studio-header) {
                                 <div class="hb-preset-chips">
                                     <button type="button" class="hb-chip" data-set-input="container_border" data-val="none">Aucune</button>
                                     <button type="button" class="hb-chip" data-set-input="container_border" data-val="1px solid rgba(0,0,0,0.08)">Fine</button>
-                                    <button type="button" class="hb-chip" data-set-input="container_border" data-val="2px solid var(--evo-primary,#0ea5e9)">Accent</button>
+                                    <button type="button" class="hb-chip" data-set-input="container_border" data-val="2px solid var(--mu-primary, #0ea5e9)">Accent</button>
                                 </div>
                             </div>
                             <input type="text" id="container_border" name="container_border" value="{{ styles.container.border }}" placeholder="1px solid rgba(0,0,0,0.08)" class="hb-text-input">
@@ -362,12 +395,13 @@ html body #container #body #content_mask:has(.hb-studio-header) {
             </form>
         </div>
 
-        <!-- Colonne DROITE : Prévisualisation en direct (Sticky) -->
-        <div class="hb-studio-preview-col">
-            <div class="hb-preview-card">
+        <!-- Colonne DROITE : Double Prévisualisation Simultanée (Bloc isolé + Page en cours de construction) -->
+        <div class="hb-studio-preview-col hb-double-preview-stack" id="hbDoublePreviewCol">
+            <!-- A. Aperçu isolé de la section -->
+            <div class="hb-preview-card" id="hbIsoPreviewCard">
                 <div class="hb-preview-toolbar">
                     <div class="hb-preview-title">
-                        <span class="hb-live-dot"></span> Aperçu en direct
+                        <span class="hb-live-dot"></span> 1. Aperçu isolé de la section
                     </div>
                     <div class="hb-device-switcher">
                         <button type="button" class="hb-device-btn active" data-width="100%" title="Ordinateur">
@@ -379,19 +413,46 @@ html body #container #body #content_mask:has(.hb-studio-header) {
                         <button type="button" class="hb-device-btn" data-width="375px" title="Mobile">
                             <i class="fa-solid fa-mobile-screen"></i>
                         </button>
+                        <button type="button" class="hb-device-btn" id="hbIsoMaxBtn" title="Agrandir / réduire cet aperçu">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                        </button>
                     </div>
                 </div>
 
-                <div class="hb-preview-viewport">
+                <div class="hb-preview-viewport hb-preview-viewport-compact">
                     <div id="hb-device-canvas" style="width: 100%; transition: width 0.3s ease; margin: 0 auto;">
                         <div id="hb-rendered-block-container">
                             {{ block_html | raw }}
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="hb-preview-footer">
-                    <small><i class="fa-solid fa-circle-info"></i> L'aperçu reflète fidèlement le rendu sur votre page d'accueil.</small>
+            <!-- Séparateur redimensionnable à la souris -->
+            <div class="hb-split-resizer" id="hbDoubleResizer" title="Glisser vers le haut ou le bas pour ajuster la hauteur des deux aperçus">
+                <span class="hb-split-grip"></span>
+            </div>
+
+            <!-- B. Aperçu temps réel de la page complète en cours de construction -->
+            <div class="hb-preview-card hb-page-context-card" id="hbPageContextCard">
+                <div class="hb-preview-toolbar">
+                    <div class="hb-preview-title">
+                        <i class="fa-solid fa-globe" style="color: var(--mu-primary);"></i> 2. Rendu dans la page en cours de construction
+                    </div>
+                    <div class="hb-device-switcher">
+                        <button type="button" id="hbStylesReloadPage" class="hb-device-btn" title="Recharger la page">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                        <button type="button" id="hbPageMaxBtn" class="hb-device-btn" title="Agrandir / réduire la page complète">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                        </button>
+                        <a href="{{ siteHomeUrl }}" target="_blank" rel="noopener" class="hb-device-btn" title="Ouvrir dans un nouvel onglet">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="hb-styles-page-wrap" id="hbStylesPageWrap">
+                    <iframe id="hbStylesPageFrame" class="hb-styles-page-frame" src="{{ previewUrl }}" title="Aperçu de la page complète"></iframe>
                 </div>
             </div>
         </div>
@@ -417,7 +478,7 @@ html body #container #body #content_mask:has(.hb-studio-header) {
 }
 .hb-header-title i {
     font-size: 1.8rem;
-    color: var(--evo-primary, #0ea5e9);
+    color: var(--mu-primary, #0ea5e9);
 }
 .hb-header-title h2 {
     margin: 0;
@@ -429,8 +490,8 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 999px;
-    background: var(--evo-surface-alt, #f1f5f9);
-    color: var(--evo-text-muted, #64748b);
+    background: var(--mu-background-color, #f1f5f9);
+    color: var(--mu-muted-color, #64748b);
     margin-top: 4px;
 }
 .hb-header-actions {
@@ -454,8 +515,8 @@ html body #container #body #content_mask:has(.hb-studio-header) {
 
 /* Panneaux de contrôle */
 .hb-control-panel {
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-card-background-color, #ffffff);
+    border: 1px solid var(--mu-border-color, #e2e8f0);
     border-radius: 12px;
     margin-bottom: 16px;
     overflow: hidden;
@@ -463,17 +524,17 @@ html body #container #body #content_mask:has(.hb-studio-header) {
 }
 .hb-panel-title {
     padding: 12px 18px;
-    background: var(--evo-surface-alt, #f8fafc);
-    border-bottom: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-background-color, #f8fafc);
+    border-bottom: 1px solid var(--mu-border-color, #e2e8f0);
     font-weight: 600;
     font-size: 0.95rem;
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color, #1e293b);
 }
 .hb-panel-title i {
-    color: var(--evo-primary, #0ea5e9);
+    color: var(--mu-primary, #0ea5e9);
 }
 .hb-panel-body {
     padding: 18px;
@@ -483,10 +544,10 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color, #64748b);
     margin-bottom: 12px;
     padding-bottom: 4px;
-    border-bottom: 1px dashed var(--evo-border, #e2e8f0);
+    border-bottom: 1px dashed var(--mu-border-color, #e2e8f0);
 }
 .hb-form-group {
     margin-bottom: 14px;
@@ -499,7 +560,7 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     font-size: 0.85rem;
     font-weight: 500;
     margin-bottom: 6px;
-    color: var(--evo-text, #334155);
+    color: var(--mu-color, #334155);
 }
 .hb-field-pair {
     display: grid;
@@ -517,15 +578,15 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     width: 100%;
     padding: 8px 12px;
     border-radius: 8px;
-    border: 1px solid var(--evo-border, #cbd5e1);
-    background: var(--evo-card-bg, #ffffff);
-    color: var(--evo-text, #1e293b);
+    border: 1px solid var(--mu-border-color, #cbd5e1);
+    background: var(--mu-card-background-color, #ffffff);
+    color: var(--mu-color, #1e293b);
     font-size: 0.9rem;
     box-sizing: border-box;
 }
 .hb-select:focus, .hb-text-input:focus {
     outline: none;
-    border-color: var(--evo-primary, #0ea5e9);
+    border-color: var(--mu-primary, #0ea5e9);
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }
 
@@ -539,7 +600,7 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 1px solid var(--evo-border, #cbd5e1);
+    border: 1px solid var(--mu-border-color, #cbd5e1);
     border-radius: 8px;
     cursor: pointer;
     background: transparent;
@@ -548,11 +609,11 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     flex: 1;
     padding: 8px 12px;
     border-radius: 8px;
-    border: 1px solid var(--evo-border, #cbd5e1);
+    border: 1px solid var(--mu-border-color, #cbd5e1);
     font-family: monospace;
     font-size: 0.9rem;
-    color: var(--evo-text, #1e293b);
-    background: var(--evo-card-bg, #ffffff);
+    color: var(--mu-color, #1e293b);
+    background: var(--mu-card-background-color, #ffffff);
 }
 
 /* Presets Chips */
@@ -570,19 +631,19 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     gap: 4px;
 }
 .hb-chip {
-    background: var(--evo-surface-alt, #f1f5f9);
-    border: 1px solid var(--evo-border, #cbd5e1);
+    background: var(--mu-background-color, #f1f5f9);
+    border: 1px solid var(--mu-border-color, #cbd5e1);
     border-radius: 4px;
     padding: 2px 6px;
     font-size: 0.72rem;
     cursor: pointer;
-    color: var(--evo-text-muted, #475569);
+    color: var(--mu-muted-color, #475569);
     transition: all 0.15s;
 }
 .hb-chip:hover {
-    background: var(--evo-primary-soft, #e0f2fe);
-    color: var(--evo-primary, #0284c7);
-    border-color: var(--evo-primary, #0ea5e9);
+    background: rgba(14, 165, 233, 0.1);
+    color: var(--mu-primary, #0284c7);
+    border-color: var(--mu-primary, #0ea5e9);
 }
 
 /* Presets 1 clic */
@@ -596,15 +657,15 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     align-items: center;
     gap: 10px;
     padding: 10px;
-    background: var(--evo-surface-alt, #f8fafc);
-    border: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-background-color, #f8fafc);
+    border: 1px solid var(--mu-border-color, #e2e8f0);
     border-radius: 8px;
     text-align: left;
     cursor: pointer;
     transition: all 0.2s;
 }
 .hb-preset-card:hover {
-    border-color: var(--evo-primary, #0ea5e9);
+    border-color: var(--mu-primary, #0ea5e9);
     transform: translateY(-1px);
     box-shadow: 0 3px 8px rgba(0,0,0,0.05);
 }
@@ -617,12 +678,12 @@ html body #container #body #content_mask:has(.hb-studio-header) {
 .hb-preset-card strong {
     display: block;
     font-size: 0.85rem;
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color, #1e293b);
 }
 .hb-preset-card small {
     display: block;
     font-size: 0.72rem;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color, #64748b);
     line-height: 1.2;
 }
 
@@ -640,8 +701,8 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     top: 20px;
 }
 .hb-preview-card {
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-card-background-color, #ffffff);
+    border: 1px solid var(--mu-border-color, #e2e8f0);
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 4px 20px rgba(0,0,0,0.06);
@@ -651,8 +712,8 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     justify-content: space-between;
     align-items: center;
     padding: 12px 18px;
-    background: var(--evo-surface-alt, #f8fafc);
-    border-bottom: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-background-color, #f8fafc);
+    border-bottom: 1px solid var(--mu-border-color, #e2e8f0);
 }
 .hb-preview-title {
     font-weight: 600;
@@ -677,10 +738,10 @@ html body #container #body #content_mask:has(.hb-studio-header) {
 .hb-device-switcher {
     display: flex;
     gap: 4px;
-    background: var(--evo-card-bg, #ffffff);
+    background: var(--mu-card-background-color, #ffffff);
     padding: 2px;
     border-radius: 6px;
-    border: 1px solid var(--evo-border, #cbd5e1);
+    border: 1px solid var(--mu-border-color, #cbd5e1);
 }
 .hb-device-btn {
     border: none;
@@ -688,16 +749,16 @@ html body #container #body #content_mask:has(.hb-studio-header) {
     padding: 6px 10px;
     border-radius: 4px;
     cursor: pointer;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color, #64748b);
     transition: all 0.15s;
 }
 .hb-device-btn.active, .hb-device-btn:hover {
-    background: var(--evo-primary-soft, #e0f2fe);
-    color: var(--evo-primary, #0284c7);
+    background: rgba(14, 165, 233, 0.1);
+    color: var(--mu-primary, #0284c7);
 }
 .hb-preview-viewport {
     padding: 24px;
-    background: repeating-conic-gradient(rgba(0,0,0,0.02) 0% 25%, transparent 0% 50%) 50% / 20px 20px, var(--evo-surface-alt, #f8fafc);
+    background: repeating-conic-gradient(rgba(0,0,0,0.02) 0% 25%, transparent 0% 50%) 50% / 20px 20px, var(--mu-background-color, #f8fafc);
     min-height: 380px;
     max-height: calc(100vh - 240px);
     overflow-y: auto;
@@ -706,9 +767,9 @@ html body #container #body #content_mask:has(.hb-studio-header) {
 }
 .hb-preview-footer {
     padding: 8px 16px;
-    background: var(--evo-surface-alt, #f8fafc);
-    border-top: 1px solid var(--evo-border, #e2e8f0);
-    color: var(--evo-text-muted, #64748b);
+    background: var(--mu-background-color, #f8fafc);
+    border-top: 1px solid var(--mu-border-color, #e2e8f0);
+    color: var(--mu-muted-color, #64748b);
     font-size: 0.8rem;
 }
 </style>
@@ -754,8 +815,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (this.value === 'gradient') {
             solidControls.style.display = 'none';
             gradientControls.style.display = 'grid';
-        } else {
+        } else if (this.value === 'solid') {
             solidControls.style.display = 'block';
+            gradientControls.style.display = 'none';
+        } else {
+            solidControls.style.display = 'none';
             gradientControls.style.display = 'none';
         }
         updateLivePreview();
@@ -785,86 +849,113 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Moteur de rendu en direct (CSS Live Generator)
+    // Moteur de rendu en direct (CSS Live Generator fidèle à Block::generateCustomCSS)
     function updateLivePreview() {
         var bgType = bgTypeSelect.value;
         var css = '';
 
-        // Container
         var containerRules = [];
-        if (bgType === 'gradient') {
+        if (bgType === 'theme-default') {
+            // Hérite 100% du thème actif
+        } else if (bgType === 'card') {
+            containerRules.push('background-color: var(--mu-card-background-color, #ffffff)');
+            containerRules.push('border: 1px solid var(--mu-card-border-color, var(--mu-border-color, #e2e8f0))');
+            containerRules.push('box-shadow: var(--mu-card-box-shadow, 0 4px 16px rgba(0,0,0,0.06))');
+            containerRules.push('border-radius: var(--mu-border-radius, 16px)');
+        } else if (bgType === 'bg-alt') {
+            containerRules.push('background-color: var(--section-bg, var(--mu-background-color, #f8fafc))');
+            containerRules.push('border: 1px solid var(--mu-border-color, #e2e8f0)');
+            containerRules.push('border-radius: var(--mu-border-radius, 16px)');
+        } else if (bgType === 'primary') {
+            containerRules.push('background-color: var(--mu-primary, #0ea5e9)');
+            containerRules.push('color: var(--mu-primary-inverse, #ffffff)');
+            containerRules.push('border-radius: var(--mu-border-radius, 16px)');
+            css += selector + ' h1, ' + selector + ' h2, ' + selector + ' h3, ' + selector + ' p, ' + selector + ' .hero-title, ' + selector + ' .section-title { color: var(--mu-primary-inverse, #ffffff); }\n';
+        } else if (bgType === 'gradient') {
             var start = document.getElementById('container_gradientStart').value;
             var end = document.getElementById('container_gradientEnd').value;
             var dir = document.getElementById('container_gradientDirection').value;
-            containerRules.push('background: linear-gradient(' + dir + ', ' + start + ', ' + end + ') !important');
-        } else {
-            var bgCol = document.getElementById('container_backgroundColor').value;
-            if (bgCol) containerRules.push('background: ' + bgCol + ' !important');
+            containerRules.push('background: linear-gradient(' + dir + ', ' + start + ', ' + end + ')');
+        } else if (bgType === 'solid') {
+            var bgCol = document.getElementById('container_backgroundColor_hex').value.trim() || document.getElementById('container_backgroundColor').value;
+            if (bgCol) containerRules.push('background: ' + bgCol);
+            var bgDark = document.getElementById('container_backgroundColorDark_hex') ? document.getElementById('container_backgroundColorDark_hex').value.trim() : '';
+            if (bgDark) {
+                css += ':root[data-theme="dark"] ' + selector + ', html[data-theme="dark"] ' + selector + ' { background-color: ' + bgDark + '; }\n';
+            }
         }
 
-        var padding = document.getElementById('container_padding').value;
-        if (padding) containerRules.push('padding: ' + padding + ' !important');
+        var padding = document.getElementById('container_padding').value.trim();
+        if (padding) containerRules.push('padding: ' + padding);
 
-        var margin = document.getElementById('container_margin').value;
-        if (margin) containerRules.push('margin: ' + margin + ' !important');
+        var margin = document.getElementById('container_margin').value.trim();
+        if (margin) containerRules.push('margin: ' + margin);
 
-        var radius = document.getElementById('container_borderRadius').value;
-        if (radius) containerRules.push('border-radius: ' + radius + ' !important');
+        var radius = document.getElementById('container_borderRadius').value.trim();
+        if (radius) containerRules.push('border-radius: ' + radius);
 
-        var border = document.getElementById('container_border').value;
-        if (border) containerRules.push('border: ' + border + ' !important');
+        var border = document.getElementById('container_border').value.trim();
+        if (border) containerRules.push('border: ' + border);
 
-        var shadow = document.getElementById('container_boxShadow').value;
-        if (shadow) containerRules.push('box-shadow: ' + shadow + ' !important');
+        var shadow = document.getElementById('container_boxShadow').value.trim();
+        if (shadow) containerRules.push('box-shadow: ' + shadow);
 
-        var maxWidth = document.getElementById('container_maxWidth').value;
-        if (maxWidth) containerRules.push('max-width: ' + maxWidth + ' !important');
+        var maxWidth = document.getElementById('container_maxWidth').value.trim();
+        if (maxWidth) containerRules.push('max-width: ' + maxWidth);
 
-        css += selector + ' { ' + containerRules.join('; ') + ' }\n';
+        if (containerRules.length) {
+            css += selector + ' { ' + containerRules.join('; ') + ' }\n';
+        }
 
-        // Titres
+        // Titres (couleurs appliquées uniquement si non-héritées ou si modifiées)
         var titleRules = [];
-        var titleCol = document.getElementById('title_color').value;
-        if (titleCol) titleRules.push('color: ' + titleCol + ' !important');
-        var titleSize = document.getElementById('title_fontSize').value;
-        if (titleSize) titleRules.push('font-size: ' + titleSize + ' !important');
+        var titleColHex = document.getElementById('title_color_hex').value.trim();
+        if (bgType !== 'theme-default' && bgType !== 'primary' && titleColHex) titleRules.push('color: ' + titleColHex);
+        var titleSize = document.getElementById('title_fontSize').value.trim();
+        if (titleSize) titleRules.push('font-size: ' + titleSize);
         var titleWeight = document.getElementById('title_fontWeight').value;
-        if (titleWeight) titleRules.push('font-weight: ' + titleWeight + ' !important');
+        if (titleWeight) titleRules.push('font-weight: ' + titleWeight);
         var titleAlign = document.getElementById('title_textAlign').value;
-        if (titleAlign) titleRules.push('text-align: ' + titleAlign + ' !important');
-        var titleMb = document.getElementById('title_marginBottom').value;
-        if (titleMb) titleRules.push('margin-bottom: ' + titleMb + ' !important');
+        if (titleAlign) titleRules.push('text-align: ' + titleAlign);
+        var titleMb = document.getElementById('title_marginBottom').value.trim();
+        if (titleMb) titleRules.push('margin-bottom: ' + titleMb);
 
-        css += selector + ' h1, ' + selector + ' h2, ' + selector + ' h3, ' + selector + ' .hero-title, ' + selector + ' .section-title { ' + titleRules.join('; ') + ' }\n';
+        if (titleRules.length) {
+            css += selector + ' h1, ' + selector + ' h2, ' + selector + ' h3, ' + selector + ' .hero-title, ' + selector + ' .section-title { ' + titleRules.join('; ') + ' }\n';
+        }
 
         // Contenu
         var contentRules = [];
-        var contentCol = document.getElementById('content_color').value;
-        if (contentCol) contentRules.push('color: ' + contentCol + ' !important');
-        var contentSize = document.getElementById('content_fontSize').value;
-        if (contentSize) contentRules.push('font-size: ' + contentSize + ' !important');
-        var contentLh = document.getElementById('content_lineHeight').value;
-        if (contentLh) contentRules.push('line-height: ' + contentLh + ' !important');
+        var contentColHex = document.getElementById('content_color_hex').value.trim();
+        if (bgType !== 'theme-default' && bgType !== 'primary' && contentColHex) contentRules.push('color: ' + contentColHex);
+        var contentSize = document.getElementById('content_fontSize').value.trim();
+        if (contentSize) contentRules.push('font-size: ' + contentSize);
+        var contentLh = document.getElementById('content_lineHeight').value.trim();
+        if (contentLh) contentRules.push('line-height: ' + contentLh);
 
-        css += selector + ' .content, ' + selector + ' .hero-subtitle, ' + selector + ' .section-desc, ' + selector + ' p, ' + selector + ' li { ' + contentRules.join('; ') + ' }\n';
+        if (contentRules.length) {
+            css += selector + ' .content, ' + selector + ' .hero-subtitle, ' + selector + ' .section-desc, ' + selector + ' p, ' + selector + ' li { ' + contentRules.join('; ') + ' }\n';
+        }
 
-        // Boutons
+        // Boutons (cible .button µCSS également)
         var btnRules = [];
-        var btnBg = document.getElementById('button_backgroundColor').value;
-        if (btnBg) btnRules.push('background: ' + btnBg + ' !important');
-        var btnCol = document.getElementById('button_color').value;
-        if (btnCol) btnRules.push('color: ' + btnCol + ' !important');
-        var btnRadius = document.getElementById('button_borderRadius').value;
-        if (btnRadius) btnRules.push('border-radius: ' + btnRadius + ' !important');
-        var btnPad = document.getElementById('button_padding').value;
-        if (btnPad) btnRules.push('padding: ' + btnPad + ' !important');
+        var btnBgHex = document.getElementById('button_backgroundColor_hex').value.trim();
+        var btnColHex = document.getElementById('button_color_hex').value.trim();
+        if (bgType !== 'theme-default' && btnBgHex) btnRules.push('background: ' + btnBgHex);
+        if (bgType !== 'theme-default' && btnColHex) btnRules.push('color: ' + btnColHex);
+        var btnRadius = document.getElementById('button_borderRadius').value.trim();
+        if (btnRadius) btnRules.push('border-radius: ' + btnRadius);
+        var btnPad = document.getElementById('button_padding').value.trim();
+        if (btnPad) btnRules.push('padding: ' + btnPad);
 
-        css += selector + ' .btn, ' + selector + ' button, ' + selector + ' .hero-btn { ' + btnRules.join('; ') + ' }\n';
+        if (btnRules.length) {
+            css += selector + ' .button, ' + selector + ' .btn, ' + selector + ' button, ' + selector + ' .hero-btn, ' + selector + ' .cta-btn { ' + btnRules.join('; ') + ' }\n';
+        }
 
-        // Liens
-        var linkCol = document.getElementById('links_color').value;
-        if (linkCol) {
-            css += selector + ' a { color: ' + linkCol + ' !important; }\n';
+        // Liens (sans toucher aux .button)
+        var linkColHex = document.getElementById('links_color_hex').value.trim();
+        if (bgType !== 'theme-default' && linkColHex) {
+            css += selector + ' a:not(.button) { color: ' + linkColHex + '; }\n';
         }
 
         styleTag.textContent = css;
@@ -999,3 +1090,79 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+<style>
+.hb-double-preview-stack { display: flex; flex-direction: column; gap: 16px; }
+.hb-preview-viewport-compact { min-height: 210px; max-height: 360px; overflow: auto; }
+.hb-styles-page-wrap { position: relative; height: 420px; overflow: hidden; background: var(--mu-background-color); display: flex; justify-content: center; align-items: flex-start; }
+.hb-styles-page-frame { border: 0; transform-origin: top left; display: block; background: var(--mu-background-color); }
+.hb-acc-panel .hb-panel-title { cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
+.hb-acc-chev { margin-left: auto; font-size: 0.78rem; opacity: 0.65; transition: transform .2s; }
+.hb-acc-panel.is-collapsed .hb-acc-chev { transform: rotate(-90deg); }
+.hb-acc-panel.is-collapsed .hb-panel-body { display: none; }
+.hb-grid-help { margin: 0 0 10px; font-size: 0.8rem; color: var(--mu-muted-color); line-height: 1.4; }
+.hb-grid-empty { padding: 12px; border-radius: 8px; border: 1px dashed var(--mu-border-color); font-size: 0.82rem; color: var(--mu-muted-color); text-align: center; }
+.hb-grid-3x3-matrix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hb-grid-cell { min-height: 66px; padding: 6px; border-radius: 8px; border: 1.5px dashed #cbd5e1; background: #f8fafc; display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: border-color .15s, background .15s; }
+.hb-grid-cell:hover { border-color: #2563eb; background: #eff6ff; }
+.hb-grid-3x3-matrix.is-dragging-any .hb-grid-cell { border-color: #60a5fa; }
+.hb-grid-cell.is-over { border-style: solid; border-color: #2563eb; background: #dbeafe; }
+.hb-grid-cell-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #64748b; pointer-events: none; }
+.hb-grid-btn-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: grab; user-select: none; background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-grid-btn-pill.is-secondary { background: #475569; color: #ffffff; }
+.hb-grid-btn-pill.is-outline { background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; }
+.hb-grid-btn-pill.is-selected { outline: 2px solid #f59e0b; outline-offset: 2px; }
+.hb-grid-btn-pill.is-dragging { opacity: 0.45; }
+/* === STUDIO PLEIN ÉCRAN À BARRE HORIZONTALE SUPÉRIEURE === */
+body.evo-studio-fullscreen-active #header.adm-topbar,
+body.evo-studio-fullscreen-active .adm-page-header,
+body.evo-studio-fullscreen-active #alert-msg,
+body.evo-studio-fullscreen-active #container > :not(#body),
+body:has(section.hb-styles-fullscreen) #header.adm-topbar,
+body:has(section.hb-styles-fullscreen) .adm-page-header { display: none; }
+section.hb-styles-fullscreen {
+    --mu-background-color: #f1f5f9;
+    --mu-card-background-color: #ffffff;
+    --mu-section-bg: #f8fafc;
+    --mu-border-color: #e2e8f0;
+    --mu-color: #0f172a;
+    --mu-muted-color: #64748b;
+    --mu-primary: var(--primary-color, #2563eb);
+    --mu-primary-inverse: #ffffff;
+    position: fixed; inset: 0; z-index: 1070; margin: 0; padding: 0; background: #f1f5f9; color: #0f172a; display: flex; flex-direction: column; overflow: hidden; border: 0; border-radius: 0;
+}
+section.hb-styles-fullscreen .hb-studio-header { height: 56px; flex: 0 0 56px; margin: 0; padding: 0 14px; background: #ffffff; border-bottom: 1px solid #e2e8f0; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; z-index: 30; }
+section.hb-styles-fullscreen .hb-header-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+section.hb-styles-fullscreen .hb-header-actions .button { white-space: nowrap; padding: 6px 11px; font-size: 0.8rem; }
+section.hb-styles-fullscreen .hb-header-title h2 { font-size: 0.92rem; white-space: nowrap; color: #0f172a; }
+section.hb-styles-fullscreen .hb-badge-type { display: none; }
+section.hb-styles-fullscreen .hb-header-title i { font-size: 1.1rem; color: #2563eb; }
+.hb-styles-top-menu { display: inline-flex; align-items: center; gap: 3px; padding: 4px; border-radius: 9px; background: #f1f5f9; border: 1px solid #e2e8f0; overflow-x: auto; scrollbar-width: none; }
+.hb-styles-top-menu::-webkit-scrollbar { display: none; }
+.hb-top-menu-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 7px; border: 0; background: transparent; color: #475569; font-size: 0.77rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hb-top-menu-pill.is-active { background: #2563eb; color: #ffffff; }
+.hb-view-mode-pills { display: inline-flex; gap: 3px; padding: 3px; border-radius: 8px; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.hb-view-pill { padding: 5px 9px; border-radius: 6px; border: 0; background: transparent; color: #475569; font-size: 0.74rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hb-view-pill.is-active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+section.hb-styles-fullscreen .hb-studio-layout { position: relative; flex: 1 1 auto; display: block; height: calc(100vh - 56px); overflow: hidden; }
+section.hb-styles-fullscreen .hb-studio-preview-col { position: absolute; inset: 0; padding: 12px; box-sizing: border-box; height: 100%; overflow: hidden; display: grid; grid-template-rows: var(--hb-top-pane-h, 34%) 10px minmax(160px, 1fr); gap: 0; z-index: 1; }
+section.hb-styles-fullscreen .hb-studio-preview-col > .hb-preview-card:first-child { display: flex; flex-direction: column; min-height: 110px; overflow: hidden; }
+section.hb-styles-fullscreen .hb-preview-viewport-compact { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
+.hb-split-resizer { height: 10px; display: flex; align-items: center; justify-content: center; cursor: row-resize; user-select: none; }
+.hb-split-grip { width: 52px; height: 4px; border-radius: 999px; background: #cbd5e1; transition: background .15s, width .15s; }
+.hb-split-resizer:hover .hb-split-grip, .hb-split-resizer.is-dragging .hb-split-grip { background: #2563eb; width: 76px; }
+section.hb-styles-fullscreen[data-view-mode="page"] .hb-studio-preview-col { grid-template-rows: 1fr; }
+section.hb-styles-fullscreen[data-view-mode="page"] .hb-studio-preview-col > .hb-preview-card:first-child,
+section.hb-styles-fullscreen[data-view-mode="page"] .hb-split-resizer { display: none; }
+section.hb-styles-fullscreen[data-view-mode="block"] .hb-studio-preview-col { grid-template-rows: 1fr; }
+section.hb-styles-fullscreen[data-view-mode="block"] .hb-page-context-card,
+section.hb-styles-fullscreen[data-view-mode="block"] .hb-split-resizer { display: none; }
+section.hb-styles-fullscreen .hb-page-context-card { display: flex; flex-direction: column; min-height: 0; }
+section.hb-styles-fullscreen .hb-styles-page-wrap { flex: 1 1 auto; height: auto; min-height: 260px; }
+section.hb-styles-fullscreen .hb-studio-controls { position: absolute; top: 12px; left: 12px; max-height: calc(100% - 24px); width: min(390px, calc(100vw - 24px)); z-index: 15; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: 0 20px 48px rgba(15, 23, 42, 0.25); padding: 16px; overflow-y: auto; transition: transform .22s cubic-bezier(.16,1,.3,1), opacity .18s; }
+section.hb-styles-fullscreen.is-drawer-hidden .hb-studio-controls { transform: translateX(-110%); opacity: 0; pointer-events: none; }
+section.hb-styles-fullscreen .hb-control-panel { background: #ffffff; border: 0; box-shadow: none; padding: 0; margin: 0; }
+section.hb-styles-fullscreen .hb-control-panel > .hb-panel-title { display: none; }
+.hb-drawer-mini-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; background: #ffffff; color: #0f172a; font-weight: 700; font-size: 0.86rem; }
+.hb-drawer-close-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+</style>
+<script src="/plugin/homebuilder/template/admin/styles-studio.js?v=20261202c" defer></script>

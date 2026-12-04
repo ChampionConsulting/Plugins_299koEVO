@@ -9,7 +9,7 @@ class GalerieSelectorController extends AdminController {
         $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
         $ctx = new \Core\Navigation\ConditionContext($this->user);
         if (!$evaluator->canAccess(new \Core\Navigation\GenericResource('galerie:admin'), $ctx)) {
-            die('Access denied');
+            return new \Core\Responses\StringResponse('Access denied', 'text/plain', 403);
         }
         
         $galerie = new \galerie();

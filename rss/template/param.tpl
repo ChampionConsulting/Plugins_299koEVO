@@ -39,9 +39,9 @@
                         <input type="number" id="max_items" name="max_items" value="{{ maxItems }}" min="5" max="100">
                     </div>
 
-                    <fieldset style="border: 1px solid var(--evo-border, #cbd5e1); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.5rem 0;">
+                    <fieldset style="border: 1px solid var(--mu-border-color); border-radius: var(--mu-border-radius); padding: 1rem 1.25rem; margin: 1.5rem 0;">
                         <legend style="font-weight: 700; padding: 0 0.5rem;"><i class="fa-solid fa-wand-magic-sparkles"></i> Plugins &amp; Sources détectés automatiquement ({{ providersCount }})</legend>
-                        <p style="color: var(--evo-text-muted, #64748b); font-size: 0.88rem; margin: 0 0 1rem;">
+                        <p style="color: var(--mu-muted-color); font-size: 0.88rem; margin: 0 0 1rem;">
                             Le moteur scanne dynamiquement tous vos plugins installés et actifs. Cochez les sections à inclure dans votre flux universel :
                         </p>
 
@@ -51,7 +51,7 @@
                                     <input type="checkbox" name="enable_{{ slug }}" {% if prov.enabled %}checked{% endif %} style="margin-top: 3px;">
                                     <div>
                                         <span><i class="fa-solid {{ prov.icon }}"></i> <strong>{{ prov.name }}</strong></span>
-                                        <div style="font-size: 0.8rem; color: var(--evo-text-muted, #64748b);">{{ prov.description }}</div>
+                                        <div style="font-size: 0.8rem; color: var(--mu-muted-color);">{{ prov.description }}</div>
                                     </div>
                                 </label>
                             {% endfor %}

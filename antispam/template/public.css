@@ -20,7 +20,7 @@
 }
 
 .antispam-icon > input[type="radio"]:checked + label {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
 }
 .antispam-icon > input[type="radio"] {
     display: none;
@@ -35,11 +35,11 @@
 .antispam-flexybot-box {
     max-width: 380px;
     padding: 12px 14px;
-    border: 1px solid var(--evo-input-border);
-    border-radius: var(--evo-radius-sm);
-    background: var(--evo-surface);
+    border: 1px solid var(--mu-form-element-border-color, var(--mu-border-color));
+    border-radius: var(--mu-border-radius);
+    background: var(--mu-background-color);
     margin: 10px 0;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 .antispam-flexybot-box .fb-widget-row {
     display: flex;
@@ -58,14 +58,14 @@
     cursor: pointer;
     font-size: 0.94rem;
     font-weight: 600;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 .antispam-flexybot-box .fb-check-square {
     width: 24px;
     height: 24px;
-    border: 2px solid var(--evo-border-strong);
+    border: 2px solid var(--mu-border-color);
     border-radius: 5px;
-    background: var(--evo-input-bg);
+    background: var(--mu-form-element-background-color, var(--mu-card-background-color));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -73,20 +73,20 @@
     transition: all 0.2s ease;
 }
 .antispam-flexybot-box.is-verified .fb-check-square {
-    border-color: var(--evo-success);
-    background: var(--evo-success);
-    color: var(--evo-accent-text);
+    border-color: var(--mu-success);
+    background: var(--mu-success);
+    color: var(--mu-primary-inverse);
 }
 .antispam-flexybot-box .fb-shield-tag {
     font-size: 0.72rem;
     font-weight: 600;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 .antispam-flexybot-box .fb-challenge-panel {
     display: none;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--evo-border);
+    border-top: 1px solid var(--mu-border-color);
 }
 .antispam-flexybot-box .fb-challenge-panel.is-open {
     display: block;
@@ -104,7 +104,7 @@
 .antispam-flexybot-box .fb-noscript-hint {
     margin: 0 0 8px 0;
     font-size: 0.82rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 .antispam-flexybot-box .fb-check-btn.is-busy {
     opacity: 0.7;
@@ -125,9 +125,9 @@
     margin: 0;
 }
 .antispam-preview-card {
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border-strong);
-    border-radius: var(--evo-radius-sm);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     padding: 14px;
     margin-top: 10px;
 }
@@ -135,7 +135,7 @@
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     margin-bottom: 8px;
 }
 .antispam-preview-label {
@@ -150,7 +150,7 @@
 }
 .antispam-preview-input {
     max-width: 110px;
-    background: var(--evo-input-bg);
+    background: var(--mu-form-element-background-color, var(--mu-card-background-color));
     margin: 0;
 }
 .antispam-preview-icons {
@@ -161,28 +161,28 @@
 .antispam-preview-ico {
     width: 42px;
     height: 42px;
-    border: 2px solid var(--evo-border-strong);
-    border-radius: var(--evo-radius-sm);
-    background: var(--evo-card-bg);
+    border: 2px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    background: var(--mu-card-background-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 .antispam-preview-ico.is-active {
-    border-color: var(--evo-accent);
-    background: var(--evo-accent);
-    color: var(--evo-accent-text);
+    border-color: var(--mu-primary);
+    background: var(--mu-primary);
+    color: var(--mu-primary-inverse);
 }
 .antispam-preview-widget {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: var(--evo-card-bg);
-    border: 1px solid var(--evo-border-strong);
-    border-radius: var(--evo-radius-sm);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     padding: 10px 12px;
 }
 .antispam-preview-widget-left {
@@ -191,14 +191,14 @@
     gap: 8px;
     font-size: 0.88rem;
     font-weight: 600;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 .antispam-preview-check {
     width: 22px;
     height: 22px;
     border-radius: 4px;
-    background: var(--evo-success);
-    color: var(--evo-accent-text);
+    background: var(--mu-success);
+    color: var(--mu-primary-inverse);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -206,19 +206,19 @@
 .antispam-preview-check-outline {
     width: 22px;
     height: 22px;
-    border: 2px solid var(--evo-success);
+    border: 2px solid var(--mu-success);
     border-radius: 3px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--evo-success);
+    color: var(--mu-success);
 }
 .antispam-preview-local {
     font-size: 0.72rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 .antispam-preview-rc-icon {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     margin-left: 8px;
 }
 
@@ -230,28 +230,28 @@
 }
 .antispam-kpi {
     padding: 14px 16px;
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-md);
-    background: var(--evo-card-bg);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    background: var(--mu-card-background-color);
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 .antispam-kpi span {
     font-size: 0.8rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     font-weight: 600;
 }
 .antispam-kpi strong {
     font-size: 1.45rem;
     font-weight: 800;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 .antispam-kpi.is-danger strong {
-    color: var(--evo-danger);
+    color: var(--mu-error);
 }
 .antispam-kpi.is-success strong {
-    color: var(--evo-success);
+    color: var(--mu-success);
 }
 .antispam-reasons-bar {
     display: flex;
@@ -289,21 +289,21 @@
     justify-content: center;
     width: 60px;
     height: 60px;
-    border: 2px solid var(--evo-border-strong);
+    border: 2px solid var(--mu-border-color);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.3s ease;
-    background: var(--evo-surface);
+    background: var(--mu-background-color);
     font-size: 24px;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 .antispam-icon label:hover {
-    background: var(--evo-accent-soft);
-    border-color: var(--evo-accent);
+    background: rgba(14, 165, 233, 0.1);
+    border-color: var(--mu-primary);
 }
 .antispam-icon input[type="radio"]:checked + label {
-    background: var(--evo-accent);
-    border-color: var(--evo-accent);
-    color: var(--evo-accent-text);
+    background: var(--mu-primary);
+    border-color: var(--mu-primary);
+    color: var(--mu-primary-inverse);
 }
 }
