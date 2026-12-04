@@ -346,10 +346,10 @@ class AnnoncesAdminController extends AdminController
             $annonce = Annonce::findPK((string) ($res->attributes['annonce_id'] ?? ''));
             if ($annonce !== null) {
                 if ($newStatus === 'confirmed') {
-                    $annonce->status = 'reserved';
+                    $annonce->status = 'sold';
                     $annonce->updated_at = date('Y-m-d H:i:s');
                     $annonce->save();
-                } elseif ($newStatus === 'cancelled' && $annonce->isReserved()) {
+                } elseif ($newStatus === 'cancelled' && ($annonce->isReserved() || $annonce->isSold())) {
                     $annonce->status = 'available';
                     $annonce->updated_at = date('Y-m-d H:i:s');
                     $annonce->save();

@@ -192,8 +192,8 @@
                                             <input type="hidden" name="token" value="{{token}}" />
                                             <input type="hidden" name="_csrf" value="{{_csrfToken}}" />
                                             {% if not res.is_confirmed %}
-                                                <button type="submit" name="status" value="confirmed" class="button small success" title="Confirmer et marquer l'annonce comme réservée">
-                                                    <i class="fa-solid fa-check"></i> Confirmer
+                                                <button type="submit" name="status" value="confirmed" class="button small success" title="Confirmer la vente et marquer l'annonce comme vendue">
+                                                    <i class="fa-solid fa-check"></i> Confirmer (vendue)
                                                 </button>
                                             {% endif %}
                                             {% if res.is_pending or res.is_confirmed %}
