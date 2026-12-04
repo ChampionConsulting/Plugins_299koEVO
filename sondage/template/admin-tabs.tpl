@@ -176,21 +176,21 @@
 
 <style>
 .sondage-stats {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--mu-card-background-color, #f8fafc);
+    border: 1px solid var(--mu-border-color, #e2e8f0);
     border-radius: 12px;
     padding: 1.5rem;
 }
 .sondage-stats h3 {
     margin: 0 0 1rem 0;
-    color: #0f172a;
+    color: var(--mu-color, #0f172a);
 }
 .stats-summary {
     display: flex;
     gap: 2rem;
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--mu-border-color, #e2e8f0);
 }
 .stat-item {
     display: flex;
@@ -198,13 +198,13 @@
 }
 .stat-label {
     font-size: 0.85rem;
-    color: #64748b;
+    color: var(--mu-muted-color, #64748b);
     margin-bottom: 0.25rem;
 }
 .stat-value {
     font-size: 1.45rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--mu-color, #0f172a);
 }
 .options-stats {
     display: flex;
@@ -223,22 +223,22 @@
 }
 .option-stat-text {
     font-weight: 600;
-    color: #334155;
+    color: var(--mu-color, #334155);
 }
 .option-stat-count {
     font-size: 0.9rem;
-    color: #64748b;
+    color: var(--mu-muted-color, #64748b);
 }
 .option-stat-bar {
     height: 20px;
-    background: #e2e8f0;
+    background: var(--mu-border-color, #e2e8f0);
     border-radius: 10px;
     overflow: hidden;
     position: relative;
 }
 .option-stat-progress {
     height: 100%;
-    background: var(--primary-color, #1f62a9);
+    background: var(--mu-primary, #1f62a9);
     border-radius: 10px;
     transition: width 0.6s ease;
 }
@@ -249,7 +249,7 @@
     display: block;
     margin-bottom: 0.4rem;
     font-weight: 600;
-    color: #0f172a;
+    color: var(--mu-color, #0f172a);
 }
 .options-container {
     margin-bottom: 1rem;

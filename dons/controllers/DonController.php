@@ -102,9 +102,7 @@ class DonController extends PublicController
         $anonymous = isset($_POST['anonymous']) ? '1' : '0';
 
         if ($amount < 1) {
-            header('Content-Type: application/json');
-            echo json_encode(['error' => Lang::get('dons.invalid-amount')]);
-            die();
+            return new \Core\Responses\ApiResponse([error => Lang::get('dons.invalid-amount')], 400);
         }
 
         // Check if target reached and continue forbidden
@@ -114,9 +112,7 @@ class DonController extends PublicController
         $continueAfterTarget = $this->runPlugin->getConfigVal('continueAfterTarget');
 
         if ($targetAmount > 0 && $totalAmount >= $targetAmount && !$continueAfterTarget) {
-            header('Content-Type: application/json');
-            echo json_encode(['error' => Lang::get('dons.goal-reached')]);
-            die();
+            return new \Core\Responses\ApiResponse([error => Lang::get('dons.goal-reached')], 400);
         }
 
         $paypalMode = $this->runPlugin->getConfigVal('paypalMode');
@@ -135,9 +131,7 @@ class DonController extends PublicController
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         
         if ($httpCode !== 200) {
-            header('Content-Type: application/json');
-            echo json_encode(['error' => Lang::get('dons.paypal-error')]);
-            die();
+            return new \Core\Responses\ApiResponse([error => Lang::get('dons.paypal-error')], 400);
         }
         
         $tokenData = json_decode($response, true);
@@ -177,9 +171,7 @@ class DonController extends PublicController
         curl_close($ch);
 
         if ($httpCode !== 201) {
-            header('Content-Type: application/json');
-            echo json_encode(['error' => Lang::get('dons.paypal-error')]);
-            die();
+            return new \Core\Responses\ApiResponse([error => Lang::get('dons.paypal-error')], 400);
         }
 
         $payment = json_decode($response, true);
@@ -200,11 +192,10 @@ class DonController extends PublicController
         $donManager->saveDon($don);
 
         header('Content-Type: application/json');
-        echo json_encode([
+        return new \Core\Responses\ApiResponse([
             'success' => true,
             'approvalUrl' => $payment['links'][1]['href'] ?? ''
         ]);
-        die();
     }
 
     public function capturePayPalPayment()
@@ -289,9 +280,7 @@ class DonController extends PublicController
         $anonymous = isset($_POST['anonymous']) ? '1' : '0';
 
         if ($amount < 100) {
-            header('Content-Type: application/json');
-            echo json_encode(['error' => Lang::get('dons.invalid-amount')]);
-            die();
+            return new \Core\Responses\ApiResponse([error => Lang::get('dons.invalid-amount')], 400);
         }
 
         // Check if target reached and continue forbidden
@@ -301,9 +290,7 @@ class DonController extends PublicController
         $continueAfterTarget = $this->runPlugin->getConfigVal('continueAfterTarget');
 
         if ($targetAmount > 0 && $totalAmount >= $targetAmount && !$continueAfterTarget) {
-            header('Content-Type: application/json');
-            echo json_encode(['error' => Lang::get('dons.goal-reached')]);
-            die();
+            return new \Core\Responses\ApiResponse([error => Lang::get('dons.goal-reached')], 400);
         }
 
         $stripeSecretKey = $this->runPlugin->getConfigVal('stripeSecretKey');
@@ -336,9 +323,7 @@ class DonController extends PublicController
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         
         if ($httpCode !== 200) {
-            header('Content-Type: application/json');
-            echo json_encode(['error' => Lang::get('dons.stripe-error')]);
-            die();
+            return new \Core\Responses\ApiResponse([error => Lang::get('dons.stripe-error')], 400);
         }
 
         $session = json_decode($response, true);
@@ -358,12 +343,10 @@ class DonController extends PublicController
         $don->setAnonymous($anonymous);
         $donManager->saveDon($don);
 
-        header('Content-Type: application/json');
-        echo json_encode([
+        return new \Core\Responses\ApiResponse([
             'success' => true,
             'sessionId' => $sessionId
         ]);
-        die();
     }
 
     public function stripeSuccess()

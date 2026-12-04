@@ -108,9 +108,14 @@ class BlogListController extends PublicController
 
         $displayCategoriesBar = $this->applyCategoriesDisplay($allCategories, null);
 
-        // Traitements divers : métas, fil d'ariane...
+        // Traitements divers : métas, canonical, fil d'ariane...
+        $siteUrl = rtrim((string) $this->core->getConfigVal('siteUrl'), '/');
+        $canonicalUrl = ($currentPage > 1) ? ($siteUrl . '/blog/' . (int)$currentPage) : ($siteUrl . '/blog');
+        $this->core->addMeta('<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . '">');
+
         $response = new PublicResponse();
         $response->setTitle('<i class="fa-solid fa-newspaper"></i> ' . ($this->pluginsManager->getPlugin('blog')->getConfigVal('label') ?: 'Actualités'));
+        $response->hidePageTitle(true);
         
         $tpl = $response->createPluginTemplate('blog', 'list');
 
@@ -231,9 +236,17 @@ class BlogListController extends PublicController
         ];
         $displayCategoriesBar = $this->applyCategoriesDisplay($allCategories, $currentCategory);
 
-        // Traitements divers : métas, fil d'ariane...
+        // Traitements divers : métas, canonical, fil d'ariane...
+        $siteUrl = rtrim((string) $this->core->getConfigVal('siteUrl'), '/');
+        $cleanCatSlug = Util::strToUrl($cleanCatTitle);
+        $canonicalUrl = ($currentPage > 1)
+            ? ($siteUrl . '/blog/cat-' . $cleanCatSlug . '-' . $category->id . '/' . (int)$currentPage)
+            : ($siteUrl . '/blog/cat-' . $cleanCatSlug . '-' . $category->id . '.html');
+        $this->core->addMeta('<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . '">');
+
         $response = new PublicResponse();
         $response->setTitle('<i class="fa-solid fa-folder-open"></i> ' . $cleanCatTitle);
+        $response->hidePageTitle(true);
         
         $tpl = $response->createPluginTemplate('blog', 'list');
 
@@ -251,13 +264,20 @@ class BlogListController extends PublicController
 
     public function page(int $page)
     {
-        $page = $page > 1 ? $page : 1;
+        if ($page <= 1) {
+            header('Location: ' . $this->runPlugin->getPublicUrl(), true, 301);
+            exit();
+        }
         return $this->home($page);
     }
 
     public function categoryPage(int $id, string $name, int $page)
     {
-        $page = $page > 1 ? $page : 1;
+        if ($page <= 1) {
+            $catUrl = $this->router->generate('blog-category', ['name' => $name, 'id' => $id]);
+            header('Location: ' . $catUrl, true, 301);
+            exit();
+        }
         return $this->category($name, $id, $page);
     }
 

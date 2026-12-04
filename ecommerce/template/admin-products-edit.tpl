@@ -45,7 +45,7 @@
             </div>
             {% IF product && product.getImage() %}
             <div style="margin-top: 8px;">
-                <img src="{{ product.getImage() }}" alt="" style="max-height: 80px; border-radius: 4px; border: 1px solid var(--evo-border, #ddd);" />
+                <img src="{{ product.getImage() }}" alt="" style="max-height: 80px; border-radius: 4px; border: 1px solid var(--mu-border-color, #ddd);" />
             </div>
             {% ENDIF %}
         </p>

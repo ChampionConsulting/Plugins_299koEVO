@@ -9,9 +9,9 @@
     bottom: 24px;
     right: 24px;
     z-index: 9998;
-    background: var(--evo-accent, var(--primary-color, #1f62a9));
-    background: linear-gradient(135deg, var(--evo-accent, var(--primary-color, #1f62a9)) 0%, var(--evo-accent-hover, var(--primary-hover-color, #164980)) 100%);
-    color: var(--evo-accent-text, #ffffff);
+    background: var(--lc-bubble-color, var(--mu-primary, #1f62a9));
+    background: linear-gradient(135deg, var(--lc-bubble-color, var(--mu-primary, #1f62a9)) 0%, var(--mu-primary-hover, #164980) 100%);
+    color: var(--mu-primary-inverse, #ffffff);
     border: none;
     border-radius: 50px;
     width: 52px;
@@ -86,15 +86,15 @@
     max-width: calc(100vw - 32px);
     height: 520px;
     max-height: calc(100vh - 80px);
-    background: var(--evo-card-bg);
-    color: var(--evo-text);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
     border-radius: 20px;
-    box-shadow: var(--evo-shadow-md);
+    box-shadow: var(--mu-card-box-shadow);
     z-index: 9999;
     display: none;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--evo-border);
+    border: 1px solid var(--mu-border-color);
     font-family: inherit;
     transform: translateY(20px);
     opacity: 0;
@@ -107,8 +107,8 @@
 }
 
 .vb-chat-header {
-    background: linear-gradient(135deg, var(--evo-accent) 0%, var(--evo-accent-hover) 100%);
-    color: var(--evo-accent-text);
+    background: linear-gradient(135deg, var(--lc-bubble-color, var(--mu-primary)) 0%, var(--mu-primary-hover) 100%);
+    color: var(--mu-primary-inverse);
     padding: 14px 18px;
     display: flex;
     align-items: center;
@@ -133,7 +133,7 @@
     margin: 0;
     font-size: 0.98rem;
     font-weight: 800;
-    color: var(--evo-accent-text);
+    color: var(--mu-primary-inverse);
 }
 .vb-chat-status {
     font-size: 0.76rem;
@@ -145,14 +145,14 @@
 .vb-chat-status-dot {
     width: 9px;
     height: 9px;
-    background: var(--evo-success);
-    border: 1.5px solid var(--evo-accent-text);
+    background: var(--mu-success);
+    border: 1.5px solid var(--mu-primary-inverse);
     border-radius: 50%;
 }
 .vb-chat-close-btn {
     background: rgba(255, 255, 255, 0.15);
     border: none;
-    color: var(--evo-accent-text);
+    color: var(--mu-primary-inverse);
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -174,7 +174,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    background: var(--evo-bg);
+    background: var(--mu-background-color);
 }
 .vb-chat-msg-row {
     display: flex;
@@ -192,14 +192,14 @@
     word-break: break-word;
 }
 .msg-admin .vb-chat-bubble {
-    background: var(--evo-card-bg);
-    color: var(--evo-text);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
     border-bottom-left-radius: 3px;
-    border: 1px solid var(--evo-border);
+    border: 1px solid var(--mu-border-color);
 }
 .msg-visitor .vb-chat-bubble {
-    background: linear-gradient(135deg, var(--evo-accent) 0%, var(--evo-accent-hover) 100%);
-    color: var(--evo-accent-text);
+    background: linear-gradient(135deg, var(--lc-bubble-color, var(--mu-primary)) 0%, var(--mu-primary-hover) 100%);
+    color: var(--mu-primary-inverse);
     border-bottom-right-radius: 3px;
 }
 .vb-bubble-time {
@@ -209,12 +209,12 @@
     text-align: right;
 }
 .msg-admin .vb-bubble-time {
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .vb-chat-user-banner {
-    background: var(--evo-surface);
-    border-bottom: 1px solid var(--evo-border);
+    background: var(--mu-background-color);
+    border-bottom: 1px solid var(--mu-border-color);
     padding: 8px 14px;
     display: flex;
     gap: 8px;
@@ -223,19 +223,19 @@
 }
 .vb-chat-user-input {
     flex: 1;
-    border: 1px solid var(--evo-input-border);
+    border: 1px solid var(--mu-form-element-border-color, var(--mu-border-color));
     border-radius: 6px;
     padding: 4px 8px;
     font-size: 0.82rem;
-    background: var(--evo-input-bg);
-    color: var(--evo-text);
+    background: var(--mu-form-element-background-color, var(--mu-card-background-color));
+    color: var(--mu-color);
     outline: none;
 }
 
 .vb-chat-footer {
     padding: 12px 14px;
-    border-top: 1px solid var(--evo-border);
-    background: var(--evo-card-bg);
+    border-top: 1px solid var(--mu-border-color);
+    background: var(--mu-card-background-color);
 }
 .vb-chat-form {
     display: flex;
@@ -244,25 +244,25 @@
 }
 .vb-chat-input {
     flex: 1;
-    border: 1.5px solid var(--evo-input-border);
+    border: 1.5px solid var(--mu-form-element-border-color, var(--mu-border-color));
     border-radius: 12px;
     padding: 9px 12px;
     font-size: 0.92rem;
-    background: var(--evo-input-bg);
-    color: var(--evo-text);
+    background: var(--mu-form-element-background-color, var(--mu-card-background-color));
+    color: var(--mu-color);
     outline: none;
     font-family: inherit;
     transition: border-color 0.15s;
 }
 .vb-chat-input:focus {
-    border-color: var(--evo-accent);
+    border-color: var(--lc-bubble-color, var(--mu-primary));
 }
 .vb-chat-send-btn {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--evo-accent) 0%, var(--evo-accent-hover) 100%);
-    color: var(--evo-accent-text);
+    background: linear-gradient(135deg, var(--lc-bubble-color, var(--mu-primary)) 0%, var(--mu-primary-hover) 100%);
+    color: var(--mu-primary-inverse);
     border: none;
     display: flex;
     align-items: center;

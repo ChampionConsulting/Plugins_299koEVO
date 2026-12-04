@@ -6,6 +6,6 @@
     "author": "299Ko Team",
     "authorEmail": "maximeblanc@flexcb.fr",
     "authorWebsite": "https://299ko.flexcb.fr",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "homeAdminMethod": "AntispamAdminController#home"
 }

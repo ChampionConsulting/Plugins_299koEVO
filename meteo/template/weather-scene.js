@@ -30,9 +30,10 @@ document.addEventListener("DOMContentLoaded", function () {
         b.style.display = "none";
     });
 
-    var defaultCity = scene.getAttribute("data-city") || "Bourges";
-    var lat = parseFloat(scene.getAttribute("data-lat")) || 47.0810;
-    var lon = parseFloat(scene.getAttribute("data-lon")) || 2.3988;
+    var t = window.EVO_TERRITORY || {};
+    var defaultCity = scene.getAttribute("data-city") || t.city || "Paris";
+    var lat = parseFloat(scene.getAttribute("data-lat")) || (t.lat ? parseFloat(t.lat) : 48.8566);
+    var lon = parseFloat(scene.getAttribute("data-lon")) || (t.lon ? parseFloat(t.lon) : 2.3522);
     var autoGeo = scene.getAttribute("data-auto-geo") === "1";
 
     // Vérifier si le visiteur a des coordonnées déjà mémorisées

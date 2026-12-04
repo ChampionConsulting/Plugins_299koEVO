@@ -119,12 +119,9 @@ namespace {
         $output = '<link rel="stylesheet" href="' . $cssUrl . '?v=' . VERSION . '">' . PHP_EOL;
         
         // Add attendance and map JS on event detail pages
-        if (strpos($uri, '/agenda/event/') !== false && is_numeric(basename($uri))) {
+        if (strpos($uri, '/agenda/event/') !== false && strpos($uri, '/agenda/event/add') === false && strpos($uri, '/agenda/event/propose') === false) {
             $jsUrl = $siteUrl . '/plugin/agenda/template/attendance.js';
             $output .= '<script src="' . $jsUrl . '?v=' . VERSION . '"></script>' . PHP_EOL;
-            
-            $mapJsUrl = $siteUrl . '/plugin/agenda/template/event-map.js';
-            $output .= '<script src="' . $mapJsUrl . '?v=' . VERSION . '"></script>' . PHP_EOL;
         }
 
         // Add map picker on proposal/add/edit pages
@@ -359,7 +356,7 @@ namespace {
                 'title' => 'Aucun événement prévu',
                 'url' => $url,
                 'start_date' => 'À venir',
-                'location' => '',
+                'location' => 'Bourges',
                 'fallback' => true
             ];
         }

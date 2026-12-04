@@ -11,12 +11,12 @@
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
-        <div style="background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; text-align: center;">
+        <div style="background: var(--mu-card-background-color, #fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; text-align: center;">
             <strong style="font-size: 2rem; color: var(--adm-text-strong);">{{ stats.total_orders }}</strong><br>
             <span style="color: var(--adm-text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600;">{{ Lang.ecommerce.orders }}</span><br>
             <small style="color: var(--adm-text-muted);">{{ stats.pending_orders }} en attente</small>
         </div>
-        <div style="background: var(--evo-card-bg,#fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; text-align: center;">
+        <div style="background: var(--mu-card-background-color, #fff); border: 1px solid var(--adm-border); border-radius: 10px; padding: 20px; text-align: center;">
             <strong style="font-size: 2rem; color: var(--adm-text-strong);">{{ stats.total_products }}</strong><br>
             <span style="color: var(--adm-text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600;">{{ Lang.ecommerce.products }}</span><br>
             <small style="color: var(--adm-text-muted);">{{ stats.active_products }} actifs</small>

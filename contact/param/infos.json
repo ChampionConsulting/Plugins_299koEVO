@@ -5,7 +5,7 @@
     "description": "Formulaire de contact",
     "authorEmail": "mx.koder@gmail.com",
     "authorWebsite": "https://299ko.flexcb.fr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "homePublicMethod": "ContactController#home",
     "homeAdminMethod": "ContactAdminController#home"
 }

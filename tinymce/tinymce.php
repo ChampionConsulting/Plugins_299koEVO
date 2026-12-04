@@ -35,7 +35,7 @@ function tinymceGetEditorHeadHtml(bool $isAdmin = false): string {
         $imageUploadConfig = "images_upload_url: '" . $uploadUrl . "',\n        automatic_uploads: true,";
     }
 
-    // Mascotte What (Banque d'images réservée au panel d'administration)
+    // Banque d'illustrations / mascottes (détection dynamique de toutes les images du dossier dédié)
     $mascotToolbar = '';
     $mascotImageListConfig = '';
     $mascotSetupJs = '';
@@ -43,44 +43,32 @@ function tinymceGetEditorHeadHtml(bool $isAdmin = false): string {
     if ($isAdmin) {
         $mascotDir = ROOT . 'images' . DIRECTORY_SEPARATOR . 'mascot' . DIRECTORY_SEPARATOR;
         $mascotWebBase = '/images/mascot/';
-        $titlesMap = [
-            'what_ensoleille.webp' => '☀️ What Ensoleillé',
-            'what_pluvieux.webp' => '🌧️ What Pluvieux',
-            'what_froid_neige.webp' => '❄️ What Froid & Neige',
-            'what_hystory.webp' => '📜 What Histoire & Patrimoine',
-            'what_skate.webp' => '🛹 What Skateur & Glisse',
-            'what_halloween.webp' => '🎃 What Halloween',
-            'what_empty.webp' => '📭 What Contenu Vide',
-            'what_404.webp' => '❓ What Page Non Trouvée (404)',
-            'what_404_2.webp' => '❓ What Page Non Trouvée (404 - v2)',
-            'what_500.webp' => '⚠️ What Erreur Serveur (500)',
-            'what_500_2.webp' => '⚠️ What Erreur Serveur (500 - v2)',
-            'what_403.webp' => '🔒 What Accès Interdit (403)'
-        ];
 
         $mascotList = [];
         if (is_dir($mascotDir)) {
-            $files = glob($mascotDir . '*.webp');
-            if ($files) {
-                // Tri pour mettre météo et usage général en premier
-                $priority = ['what_ensoleille.webp', 'what_pluvieux.webp', 'what_froid_neige.webp', 'what_hystory.webp', 'what_halloween.webp', 'what_empty.webp'];
-                usort($files, function ($a, $b) use ($priority) {
-                    $ba = basename($a);
-                    $bb = basename($b);
-                    $ia = array_search($ba, $priority);
-                    $ib = array_search($bb, $priority);
-                    if ($ia !== false && $ib !== false) return $ia - $ib;
-                    if ($ia !== false) return -1;
-                    if ($ib !== false) return 1;
-                    return strcmp($ba, $bb);
-                });
-
+            $entries = @scandir($mascotDir) ?: [];
+            $files = [];
+            foreach ($entries as $entry) {
+                if ($entry === '.' || $entry === '..') {
+                    continue;
+                }
+                if (preg_match('/\.(webp|png|jpg|jpeg|gif|svg)$/i', $entry) && is_file($mascotDir . $entry)) {
+                    $files[] = $mascotDir . $entry;
+                }
+            }
+            if (!empty($files)) {
+                natcasesort($files);
                 foreach ($files as $f) {
+                    if (!is_file($f)) {
+                        continue;
+                    }
                     $base = basename($f);
-                    $title = $titlesMap[$base] ?? ('🦸 What ' . ucfirst(str_replace(['what_', '.webp', '_'], ['', '', ' '], $base)));
+                    $rawName = pathinfo($base, PATHINFO_FILENAME);
+                    $cleanName = trim((string) preg_replace('/[\s_-]+/', ' ', $rawName));
+                    $title = $cleanName !== '' ? mb_convert_case($cleanName, MB_CASE_TITLE, 'UTF-8') : $base;
                     $mascotList[] = [
                         'title' => $title,
-                        'value' => $mascotWebBase . $base
+                        'value' => $mascotWebBase . rawurlencode($base),
                     ];
                 }
             }
@@ -88,18 +76,19 @@ function tinymceGetEditorHeadHtml(bool $isAdmin = false): string {
 
         if (!empty($mascotList)) {
             $mascotListJson = json_encode($mascotList, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            $mascotToolbar = ' mascot-what';
+            $mascotToolbar = ' mascot-library';
             $mascotImageListConfig = "image_list: " . $mascotListJson . ",\n        ";
             $mascotSetupJs = "const mascotItems = " . $mascotListJson . ";\n" .
-                "            editor.ui.registry.addMenuButton('mascot-what', {\n" .
-                "              text: '🦸 Mascotte What',\n" .
-                "              tooltip: 'Insérer la mascotte What',\n" .
+                "            editor.ui.registry.addMenuButton('mascot-library', {\n" .
+                "              text: '🖼️ Illustrations',\n" .
+                "              tooltip: 'Insérer une illustration du dossier images/mascot',\n" .
                 "              fetch: (callback) => {\n" .
                 "                const menuItems = mascotItems.map(m => ({\n" .
                 "                  type: 'menuitem',\n" .
                 "                  text: m.title,\n" .
                 "                  onAction: () => {\n" .
-                "                    editor.insertContent('<img src=\"' + m.value + '\" alt=\"' + m.title + '\" style=\"max-width: 240px; height: auto; display: inline-block;\" class=\"mascot-what-img\" />');\n" .
+                "                    const safeAlt = String(m.title || '').replace(/\"/g, '&quot;');\n" .
+                "                    editor.insertContent('<img src=\"' + m.value + '\" alt=\"' + safeAlt + '\" style=\"max-width: 240px; height: auto; display: inline-block;\" class=\"tinymce-mascot-img\" />');\n" .
                 "                  }\n" .
                 "                }));\n" .
                 "                callback(menuItems);\n" .
@@ -352,6 +341,7 @@ JS;
 
     $locale = \Core\Lang::getLocale();
     $siteUrl = \Core\Core::getInstance()->getConfigVal('siteUrl') . '/';
+    $mucssUrl = \Utils\Util::urlBuild('common/css/mucss.min.css');
     $editorCss = \Utils\Util::urlBuild(PLUGINS . 'tinymce/template/editor.css');
     $fontIcon = FONTICON;
 
@@ -360,6 +350,16 @@ JS;
 <script>
 window.tinymce = window.tinymce || {};
 window.tinymce.baseURL = "{$baseUrl}";
+
+function isTinyDarkTheme() {
+    try {
+        var m = document.cookie.match(/(?:^|; )theme=([^;]*)/);
+        var t = (m ? m[1] : null) || localStorage.getItem("theme_preference") || localStorage.getItem("user-theme");
+        return "dark" === t || document.documentElement.getAttribute("data-theme") === "dark" || document.body.classList.contains("theme-dark") || (!t && !document.documentElement.getAttribute("data-theme") && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch(e) {
+        return false;
+    }
+}
 
 const dialogIcon = {
     title: "{$titleChooseIcon}",
@@ -403,6 +403,8 @@ function initTinyMceSafe() {
         return;
     }
 
+    const isDark = isTinyDarkTheme();
+
     const mceOptions = {
         selector: 'textarea.editor',
         license_key: 'gpl',
@@ -411,6 +413,8 @@ function initTinyMceSafe() {
         language: '{$locale}',
         toolbar_mode: 'wrap',
         contextmenu: false,
+        skin: isDark ? 'oxide-dark' : 'oxide',
+        body_class: isDark ? 'theme-dark' : 'theme-light',
         {$imageUploadConfig}
         {$mascotImageListConfig}convert_urls: false,
         document_base_url: '{$siteUrl}',
@@ -423,10 +427,23 @@ function initTinyMceSafe() {
         max_height: 600,
         image_caption: true,
         content_css: [
+            isDark ? 'dark' : 'default',
+            '{$mucssUrl}',
             '{$editorCss}',
             '{$fontIcon}'
         ],
         setup: (editor) => {
+            editor.on('init', () => {
+                const doc = editor.getDoc();
+                if (doc && doc.documentElement) {
+                    const darkNow = isTinyDarkTheme();
+                    doc.documentElement.setAttribute('data-theme', darkNow ? 'dark' : 'light');
+                    if (doc.body) {
+                        doc.body.classList.toggle('theme-dark', darkNow);
+                        doc.body.classList.toggle('theme-light', !darkNow);
+                    }
+                }
+            });
             editor.ui.registry.addButton('dialog-add-icon', {
               icon: 'user',
               tooltip: '{$titleChooseIcon}',
@@ -458,6 +475,26 @@ function initTinyMceSafe() {
     };
 
     tinymce.init(mceOptions);
+
+    if (window.MutationObserver && !window._tinymceThemeObserverBound) {
+        window._tinymceThemeObserverBound = true;
+        const themeObserver = new MutationObserver(() => {
+            const darkNow = isTinyDarkTheme();
+            if (window.tinymce && window.tinymce.editors) {
+                window.tinymce.editors.forEach(ed => {
+                    const doc = ed.getDoc();
+                    if (doc && doc.documentElement) {
+                        doc.documentElement.setAttribute('data-theme', darkNow ? 'dark' : 'light');
+                        if (doc.body) {
+                            doc.body.classList.toggle('theme-dark', darkNow);
+                            doc.body.classList.toggle('theme-light', !darkNow);
+                        }
+                    }
+                });
+            }
+        });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    }
 }
 
 if (document.readyState === 'loading') {

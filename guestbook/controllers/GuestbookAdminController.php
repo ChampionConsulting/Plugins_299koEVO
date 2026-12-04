@@ -110,8 +110,7 @@ class GuestbookAdminController extends AdminController
             Show::msg(Lang::get('core-item-not-found'), 'error');
         }
 
-        header('location:' . $this->router->generate('guestbook-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('guestbook-admin-list'));
     }
 
     public function delete($id, $token)
@@ -138,8 +137,7 @@ class GuestbookAdminController extends AdminController
             Show::msg(Lang::get('core-item-not-deleted'), 'error');
         }
 
-        header('location:' . $this->router->generate('guestbook-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('guestbook-admin-list'));
     }
 
     public function reply($id, $token)
@@ -195,8 +193,7 @@ class GuestbookAdminController extends AdminController
             $guestbookManager->saveEntry($entry);
         }
 
-        header('location:' . $this->router->generate('guestbook-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('guestbook-admin-list'));
     }
 
     public function params()
@@ -257,12 +254,11 @@ class GuestbookAdminController extends AdminController
         $pluginsManager = PluginsManager::getInstance();
         if ($pluginsManager->savePluginConfig($this->runPlugin)) {
             Show::msg(Lang::get('core-changes-saved'), 'success');
-            header('location:' . $this->router->generate('guestbook-admin-list'));
+            return new \Core\Responses\RedirectResponse($this->router->generate('guestbook-admin-list'));
         } else {
             Show::msg(Lang::get('core-changes-not-saved'), 'error');
-            header('location:' . $this->router->generate('guestbook-admin-params'));
+            return new \Core\Responses\RedirectResponse($this->router->generate('guestbook-admin-params'));
         }
-        die();
     }
 
     public function deleteReply($id, $token)
@@ -299,7 +295,6 @@ class GuestbookAdminController extends AdminController
             Show::msg(Lang::get('guestbook.delete-reply-error'), 'error');
         }
 
-        header('location:' . $this->router->generate('guestbook-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('guestbook-admin-list'));
     }
 }

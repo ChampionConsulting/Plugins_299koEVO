@@ -162,8 +162,7 @@ class BugTrackerAdminController extends AdminController
         if (!\Core\Security\Csrf::validate($_POST['_csrf'] ?? null)) {
             $this->core->getLogger()->error('BugTrackerAdminController::updateStatus - CSRF token invalid');
             \Utils\Show::msg('Token de sécurité invalide.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
         }
 
         $service = $this->getService();
@@ -175,8 +174,7 @@ class BugTrackerAdminController extends AdminController
         if (empty($id) || empty($status)) {
             $this->core->getLogger()->error("BugTrackerAdminController::updateStatus - Invalid parameters: id={$id}, status={$status}");
             \Utils\Show::msg('Paramètres invalides.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
         }
 
         $adminId = $this->user->attributes['id'] ?? null;
@@ -205,8 +203,7 @@ class BugTrackerAdminController extends AdminController
         
         $redirectUrl = $this->router->generate('admin-BugTracker-view', ['id' => $id]);
         $this->core->getLogger()->debug("BugTrackerAdminController::updateStatus - Redirecting to: {$redirectUrl}");
-        header('location:' . $redirectUrl);
-        die();
+        return new \Core\Responses\RedirectResponse($redirectUrl);
     }
 
     public function addComment()
@@ -217,8 +214,7 @@ class BugTrackerAdminController extends AdminController
         if (!\Core\Security\Csrf::validate($_POST['_csrf'] ?? null)) {
             $this->core->getLogger()->error('BugTrackerAdminController::addComment - CSRF token invalid');
             \Utils\Show::msg('Token de sécurité invalide.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
         }
 
         $service = $this->getService();
@@ -230,8 +226,7 @@ class BugTrackerAdminController extends AdminController
         if (empty($id) || empty($comment)) {
             $this->core->getLogger()->error("BugTrackerAdminController::addComment - Invalid parameters: id={$id}, comment empty=" . (empty($comment) ? 'true' : 'false'));
             \Utils\Show::msg('Le commentaire ne peut pas être vide.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker-view', ['id' => $id]));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker-view', ['id' => $id]));
         }
 
         $adminId = $this->user->attributes['id'] ?? null;
@@ -249,8 +244,7 @@ class BugTrackerAdminController extends AdminController
         
         $redirectUrl = $this->router->generate('admin-BugTracker-view', ['id' => $id]);
         $this->core->getLogger()->debug("BugTrackerAdminController::addComment - Redirecting to: {$redirectUrl}");
-        header('location:' . $redirectUrl);
-        die();
+        return new \Core\Responses\RedirectResponse($redirectUrl);
     }
 
     public function updatePriority()
@@ -261,8 +255,7 @@ class BugTrackerAdminController extends AdminController
         if (!\Core\Security\Csrf::validate($_POST['_csrf'] ?? null)) {
             $this->core->getLogger()->error('BugTrackerAdminController::updatePriority - CSRF token invalid');
             \Utils\Show::msg('Token de sécurité invalide.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
         }
 
         $service = $this->getService();
@@ -274,8 +267,7 @@ class BugTrackerAdminController extends AdminController
         if (empty($id) || empty($priority)) {
             $this->core->getLogger()->error("BugTrackerAdminController::updatePriority - Invalid parameters: id={$id}, priority={$priority}");
             \Utils\Show::msg('Paramètres invalides.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
         }
 
         $adminId = $this->user->attributes['id'] ?? null;
@@ -304,16 +296,14 @@ class BugTrackerAdminController extends AdminController
         
         $redirectUrl = $this->router->generate('admin-BugTracker-view', ['id' => $id]);
         $this->core->getLogger()->debug("BugTrackerAdminController::updatePriority - Redirecting to: {$redirectUrl}");
-        header('location:' . $redirectUrl);
-        die();
+        return new \Core\Responses\RedirectResponse($redirectUrl);
     }
 
     public function delete()
     {
         if (!\Core\Security\Csrf::validate($_POST['_csrf'] ?? null)) {
             \Utils\Show::msg('Token de sécurité invalide.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
         }
 
         $service = $this->getService();
@@ -321,8 +311,7 @@ class BugTrackerAdminController extends AdminController
         
         if (empty($id)) {
             \Utils\Show::msg('Bug introuvable.', 'error');
-            header('location:' . $this->router->generate('admin-BugTracker'));
-            die();
+            return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
         }
 
         if ($service->deleteBug($id)) {
@@ -331,8 +320,7 @@ class BugTrackerAdminController extends AdminController
             \Utils\Show::msg('Erreur lors de la suppression.', 'error');
         }
         
-        header('location:' . $this->router->generate('admin-BugTracker'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('admin-BugTracker'));
     }
 
     /**

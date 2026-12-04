@@ -348,7 +348,7 @@ class BlockManager
      */
     public function getAvailableBlockTypes()
     {
-        return [
+        $types = [
             'hero' => 'Bannière Hero',
             'split_about' => 'Section À propos (2 colonnes)',
             'columns' => 'Grille de services / avantages',
@@ -370,8 +370,12 @@ class BlockManager
             'form' => 'Formulaire de contact',
             'table' => 'Tableau de données',
             'html' => 'Code HTML personnalisé',
-            'container' => 'Conteneur'
+            'container' => 'Grille / Conteneur Libre (Colonnes imbriquées)'
         ];
+        foreach (BlockRegistry::getInstance()->getAll() as $t => $provider) {
+            $types[$t] = $provider->getLabel();
+        }
+        return $types;
     }
 
     /**
@@ -379,7 +383,7 @@ class BlockManager
      */
     public function getBlockTypeMeta(): array
     {
-        return [
+        $meta = [
             'hero' => [
                 'label' => 'Bannière Hero',
                 'icon' => 'fa-solid fa-wand-magic-sparkles',
@@ -505,6 +509,18 @@ class BlockManager
                 'desc' => 'Section regroupant plusieurs sous-blocs dans un même cadre.'
             ]
         ];
+
+        foreach (BlockRegistry::getInstance()->getAll() as $type => $provider) {
+            $meta[$type] = [
+                'label' => $provider->getLabel(),
+                'icon' => $provider->getIcon(),
+                'color' => $provider->getColor(),
+                'category' => $provider->getCategory(),
+                'desc' => $provider->getDescription()
+            ];
+        }
+
+        return $meta;
     }
 
     /**

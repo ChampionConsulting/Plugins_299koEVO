@@ -50,7 +50,7 @@
 
 /* --- En-tête Général --- */
 .ls-header {
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     border: 1px solid var(--ls-slate-200);
     border-radius: var(--ls-radius);
     padding: 1.25rem 1.5rem;
@@ -142,7 +142,7 @@
 
 /* --- Barre de Filtre des Dates --- */
 .ls-filter-bar {
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     border: 1px solid var(--ls-slate-200);
     border-radius: var(--ls-radius);
     padding: 1rem 1.25rem;
@@ -238,7 +238,7 @@
 .ls-tabs-nav {
     display: flex;
     gap: 0.4rem;
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     padding: 0.4rem;
     border: 1px solid var(--ls-slate-200);
     border-radius: var(--ls-radius);
@@ -298,7 +298,7 @@
 }
 
 .ls-trio-card {
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     border: 1px solid var(--ls-slate-200);
     border-radius: var(--ls-radius);
     padding: 1.25rem 1.5rem;
@@ -390,7 +390,7 @@
 }
 
 .ls-kpi-card {
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     border: 1px solid var(--ls-slate-200);
     border-radius: var(--ls-radius);
     padding: 1.25rem;
@@ -488,7 +488,7 @@
 
 /* --- Cartes Conteneurs & Graphiques --- */
 .ls-card {
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     border: 1px solid var(--ls-slate-200);
     border-radius: var(--ls-radius);
     padding: 1.5rem;
@@ -656,7 +656,7 @@
     padding: 0 0.5rem;
     border-radius: 6px;
     border: 1px solid var(--ls-slate-200);
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     color: var(--ls-slate-700);
     font-size: 0.8rem;
     font-weight: 600;
@@ -714,7 +714,7 @@
 .ls-empty-card {
     text-align: center;
     padding: 3.5rem 1.5rem;
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     border: 1px dashed var(--ls-slate-300);
     border-radius: var(--ls-radius);
     color: var(--ls-slate-500);
@@ -818,7 +818,7 @@
     display: inline-flex;
     flex: 0 0 auto;
     width: auto;
-    background: #ffffff;
+    background: var(--mu-card-background-color, #ffffff);
     color: var(--ls-slate-600);
     border: 1px solid var(--ls-slate-200);
     border-radius: 10px;

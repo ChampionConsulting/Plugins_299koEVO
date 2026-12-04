@@ -221,8 +221,7 @@ class SondageAdminController extends AdminController
             Show::msg(Lang::get('core-item-not-edited'), 'error');
         }
 
-        header('location:' . $this->router->generate('sondage-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('sondage-admin-list'));
     }
 
     public function delete($id, $token)
@@ -249,7 +248,6 @@ class SondageAdminController extends AdminController
             Show::msg(Lang::get('core-item-not-deleted'), 'error');
         }
 
-        header('location:' . $this->router->generate('sondage-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('sondage-admin-list'));
     }
 }

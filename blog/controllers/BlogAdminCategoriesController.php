@@ -73,15 +73,13 @@ class BlogAdminCategoriesController extends AdminController
         $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
         $ctx = new \Core\Navigation\ConditionContext($this->user);
         if (!$evaluator->canAccess(new \Core\Navigation\GenericResource('blog:admin'), $ctx)) {
-            echo 'forbidden';
-            die();
+            return new \Core\Responses\StringResponse('forbidden', 'text/plain', 403);
         }
         $response = new StringResponse();
         $tpl = $response->createPluginTemplate('blog', 'admin-edit-category');
         $id = (int) $_POST['id'] ?? 0;
         if (!$this->categoriesManager->isCategoryExist($id)) {
-            echo 'dont exist';
-            die();
+            return new \Core\Responses\StringResponse('dont exist', 'text/plain', 404);
         }
         $category = $this->categoriesManager->getCategory($id);
 

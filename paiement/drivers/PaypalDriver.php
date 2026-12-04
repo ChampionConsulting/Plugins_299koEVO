@@ -80,7 +80,7 @@ class PaypalDriver implements PaymentDriverInterface
             'application_context' => [
                 'return_url' => $successUrl,
                 'cancel_url' => $cancelUrl,
-                'brand_name' => 'NetBerry',
+                'brand_name' => trim((string) (\Core\Core::getInstance()->getConfigVal('siteName') ?? '')) ?: 'Boutique',
                 'locale'     => 'fr-FR',
                 'user_action' => 'PAY_NOW',
             ],

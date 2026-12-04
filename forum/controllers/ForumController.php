@@ -1725,7 +1725,7 @@ class ForumController extends PublicController
      */
     private function generateAvatarColor(string $username): string
     {
-        return 'var(--evo-accent)';
+        return 'var(--mu-primary)';
     }
 
     /**

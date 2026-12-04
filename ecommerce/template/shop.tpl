@@ -20,7 +20,7 @@
 </div>
 
 {% IF not products %}
-<p style="text-align: center; padding: 40px 0; color: var(--evo-text-muted, #64748b);">
+<p style="text-align: center; padding: 40px 0; color: var(--mu-muted-color, #64748b);">
     <i class="fa-solid fa-box-open fa-3x" style="opacity: 0.3; display: block; margin-bottom: 12px;"></i>
     Aucun produit disponible dans la boutique pour le moment.
 </p>

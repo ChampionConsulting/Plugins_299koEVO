@@ -56,9 +56,9 @@ span.blog-category:after {
 
 #news-image-preview {
     min-height: 140px;
-    border: 1px dashed var(--evo-border-strong);
-    border-radius: var(--evo-radius-sm);
-    background: var(--evo-surface);
+    border: 1px dashed var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    background: var(--mu-background-color);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -68,12 +68,12 @@ span.blog-category:after {
 #news-image-preview img {
     max-width: 100%;
     max-height: 260px;
-    border-radius: var(--evo-radius-sm);
+    border-radius: var(--mu-border-radius);
     object-fit: contain;
 }
 
 .blog-no-img {
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     font-size: 0.9rem;
     font-style: italic;
 }

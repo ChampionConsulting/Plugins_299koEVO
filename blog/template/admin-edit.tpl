@@ -3,6 +3,17 @@
     <input type="hidden" name="id" value="{{news.getId()}}" />
     <input type="hidden" name="imgId" value="{{news.getImg()}}" />
 
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <a class="button secondary outline" href="{ ROUTER.generate("admin-blog-list") }">
+            <i class="fa-solid fa-arrow-left"></i> {{Lang.blog-posts-list}}
+        </a>
+        {% IF news.getId() %}
+        <a class="button primary outline" target="_blank" rel="noopener" href="{{news.getUrl()}}">
+            <i class="fa-solid fa-eye"></i> {{Lang.blog-see}}
+        </a>
+        {% ENDIF %}
+    </div>
+
     <div class='tabs-container'>
         <ul class="tabs-header">
             <li class="default-tab"><i class="fa-solid fa-file-pen"></i> {{Lang.blog-content}}</li>
@@ -89,7 +100,7 @@
                     {{categoriesManager.outputAsSelectOne(0, "category-add-parentId")}}
                 </div>
 
-                <div class="blog-access-restrictions-section mt-medium" style="border-top: 1px solid var(--evo-border, #e2e8f0); padding-top: 1rem; margin-top: 1.5rem;">
+                <div class="blog-access-restrictions-section mt-medium" style="border-top: 1px solid var(--mu-border-color, #e2e8f0); padding-top: 1rem; margin-top: 1.5rem;">
                     <h4><i class="fa-solid fa-user-lock"></i> Restrictions d'accès (Groupes VIP)</h4>
                     <p class="font-small color-muted" style="margin-bottom: 0.75rem;">
                         Laissez décoché pour que l'article soit <strong>public et accessible à tous</strong>. Si vous cochez un ou plusieurs groupes, seuls les membres de ces groupes (et les administrateurs) pourront lire l'article complet.

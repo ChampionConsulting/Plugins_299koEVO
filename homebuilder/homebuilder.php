@@ -10,6 +10,9 @@ use Utils\Util;
 
 defined('ROOT') or exit('Access denied!');
 
+require_once PLUGINS . 'homebuilder/entities/BlockProviderInterface.php';
+require_once PLUGINS . 'homebuilder/entities/AbstractBlockProvider.php';
+require_once PLUGINS . 'homebuilder/entities/BlockRegistry.php';
 require_once PLUGINS . 'homebuilder/entities/Block.php';
 require_once PLUGINS . 'homebuilder/entities/BlockManager.php';
 require_once PLUGINS . 'homebuilder/entities/SectionLibrary.php';
@@ -89,12 +92,12 @@ function homebuilderRenderPageSections($pageItem = null): string
     if (!is_object($pageItem) || !method_exists($pageItem, 'getId')) {
         return '';
     }
-    $pageId = (int) $pageItem->getId();
-    if ($pageId <= 0) {
+    $rawId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $pageItem->getId());
+    if ($rawId === '') {
         return '';
     }
 
-    $target = 'page_' . $pageId;
+    $target = 'page_' . $rawId;
     $targetFile = DATA_PLUGIN . 'homebuilder/pages/' . $target . '.json';
     $preview = homebuilderIsPreview();
     if (!is_file($targetFile) && !$preview) {
@@ -105,12 +108,12 @@ function homebuilderRenderPageSections($pageItem = null): string
     $blocks = $preview ? $manager->getAllBlocks() : $manager->getActiveBlocks();
     if (empty($blocks)) {
         if ($preview) {
-            return '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '"></div>';
+            return '<div class="homebuilder-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '"></div>';
         }
         return '';
     }
 
-    $html = '<div class="evo-pb-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">';
+    $html = '<div class="homebuilder-sections-stack" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">';
     foreach ($blocks as $block) {
         $html .= $block->render();
     }
@@ -174,11 +177,11 @@ function homebuilderEnrichPublicContent($content): string
 
     $result = '';
     if ($beforeHtml !== '') {
-        $result .= '<div class="evo-pb-sections-stack evo-pb-stack-before" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">' . $beforeHtml . '</div>';
+        $result .= '<div class="homebuilder-sections-stack homebuilder-stack-before" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">' . $beforeHtml . '</div>';
     }
     $result .= $content;
     if ($afterHtml !== '') {
-        $result .= '<div class="evo-pb-sections-stack evo-pb-stack-after" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">' . $afterHtml . '</div>';
+        $result .= '<div class="homebuilder-sections-stack homebuilder-stack-after" data-pb-target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '">' . $afterHtml . '</div>';
     }
 
     return $result;

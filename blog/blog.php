@@ -37,3 +37,17 @@ function blogInstall()
     }
 }
 
+if (class_exists('\\Core\\Core')) {
+    \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+        if (!is_object($registry) || !method_exists($registry, 'register')) {
+            return;
+        }
+        if (class_exists('\\Blog\\Blocks\\LatestArticlesBlock')) {
+            $registry->register(new \Blog\Blocks\LatestArticlesBlock());
+        } else {
+            require_once __DIR__ . '/src/Blocks/BlogLatestBlock.php';
+            $registry->register(new \Blog\Blocks\BlogLatestBlock());
+        }
+    });
+}
+

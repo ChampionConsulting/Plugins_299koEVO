@@ -83,8 +83,7 @@ class NewsletterAdminController extends AdminController
             Show::msg(Lang::get('newsletter-admin.delete-error'), 'error');
         }
 
-        header('location:' . $this->router->generate('newsletter-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('newsletter-admin-list'));
     }
 
     public function send()
@@ -134,8 +133,7 @@ class NewsletterAdminController extends AdminController
             Show::msg(Lang::get('newsletter-admin.send-error'), 'error');
         }
 
-        header('location:' . $this->router->generate('newsletter-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('newsletter-admin-list'));
     }
 
     public function params()
@@ -186,12 +184,11 @@ class NewsletterAdminController extends AdminController
         $pluginsManager = PluginsManager::getInstance();
         if ($pluginsManager->savePluginConfig($this->runPlugin)) {
             Show::msg(Lang::get('core-changes-saved'), 'success');
-            header('location:' . $this->router->generate('newsletter-admin-list'));
+            return new \Core\Responses\RedirectResponse($this->router->generate('newsletter-admin-list'));
         } else {
             Show::msg(Lang::get('core-changes-not-saved'), 'error');
-            header('location:' . $this->router->generate('newsletter-admin-params'));
+            return new \Core\Responses\RedirectResponse($this->router->generate('newsletter-admin-params'));
         }
-        die();
     }
 }
 

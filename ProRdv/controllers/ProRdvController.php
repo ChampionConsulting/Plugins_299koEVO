@@ -217,15 +217,13 @@ class ProRdvController extends Controller
 
         // Validate CSRF token (required for all mutations)
         if (class_exists('\\Core\\Security\\Csrf') && !\Core\Security\Csrf::validate($_POST['_csrf'] ?? null, false)) {
-            http_response_code(403);
-            exit("Jeton de sécurité invalide ou expiré.");
+            return new \Core\Responses\StringResponse("Jeton de sécurité invalide ou expiré.", 'text/plain', 403);
         }
 
         $user = CurrentUser::get();
         $isLogged = ($user && $user->isLogged()) || $this->isAdminUser($user);
         if (!$isLogged) {
-            header('Location: /login');
-            exit;
+            return new \Core\Responses\RedirectResponse('/login');
         }
 
         $userId = ($user && method_exists($user, 'id')) ? (int)$user->id() : (isset($user->id) ? (int)$user->id : 0);
@@ -238,14 +236,12 @@ class ProRdvController extends Controller
             $userEmail = $user->email ?? '';
             $commerce = $this->service->createStandaloneCommerce($userId, $standaloneNom, $presetKey, $userEmail);
             if ($commerce) {
-                header("Location: /pro/rdv/config?new=1&commerce_id=" . (int)$commerce['id']);
-                exit;
+                return new \Core\Responses\RedirectResponse("/pro/rdv/config?new=1&commerce_id=" . (int)$commerce['id']);
             }
         }
 
         if ($poiId <= 0) {
-            header('Location: /pro/rdv');
-            exit;
+            return new \Core\Responses\RedirectResponse('/pro/rdv');
         }
 
         // Vérification de légitimité : admin ou propriétaire vérifié
@@ -261,18 +257,15 @@ class ProRdvController extends Controller
         }
 
         if (!$canActivate) {
-            http_response_code(403);
-            exit("Accès refusé : vous devez être propriétaire de cet établissement pour activer le module.");
+            return new \Core\Responses\StringResponse("Accès refusé : vous devez être propriétaire de cet établissement pour activer le module.", 'text/plain', 403);
         }
 
         $commerce = $this->service->createOrGetForPoi($poiId, $userId);
         if ($commerce) {
-            header("Location: /pro/rdv/config?new=1&commerce_id=" . (int)$commerce['id']);
-            exit;
+            return new \Core\Responses\RedirectResponse("/pro/rdv/config?new=1&commerce_id=" . (int)$commerce['id']);
         }
 
-        header('Location: /pro/rdv');
-        exit;
+        return new \Core\Responses\RedirectResponse('/pro/rdv');
     }
 
     /**
@@ -282,7 +275,7 @@ class ProRdvController extends Controller
     {
         $commerce = $this->resolveCommerce();
         if (!$commerce) {
-            exit('Accès refusé');
+            return new \Core\Responses\StringResponse('Accès refusé', 'text/plain', 403);
         }
 
         $rdvId = (int)($_POST['id'] ?? 0);

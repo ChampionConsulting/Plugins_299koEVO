@@ -117,8 +117,8 @@ class NotificationService
     private function isUserNotifiable($userId, string $type, ?array $typeConfig): bool
     {
         // Support pour les utilisateurs fictifs (Mode Démo)
-        if ($userId >= 900000) {
-            return true; // On considère qu'ils acceptent les notifications par défaut
+        if (is_numeric($userId) && (int) $userId >= 900000) {
+            return true;
         }
 
         $user = \Core\Auth\User::findPK($userId);

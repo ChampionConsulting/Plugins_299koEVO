@@ -11,7 +11,7 @@
 .blog-avatar img {
     max-width: 80px;
     border-radius: 50%;
-    border: 2px solid var(--evo-border, #cbd5e1);
+    border: 2px solid var(--mu-border-color, #cbd5e1);
     box-shadow: 0 0 5px rgba(0,0,0,0.15);
 }
 
@@ -98,13 +98,13 @@
 .wiki-toc-empty {
     text-align: center;
     padding: 30px 20px;
-    color: var(--evo-text-muted, var(--text-muted, #666));
+    color: var(--mu-muted-color, #666);
 }
 
 .wiki-toc-empty h3 {
     margin: 0 0 15px 0;
     font-size: 1.2em;
-    color: var(--evo-text, var(--text-color, #333));
+    color: var(--mu-color, #333);
 }
 
 .wiki-toc-empty p {

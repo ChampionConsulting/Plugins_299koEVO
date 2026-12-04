@@ -32,7 +32,7 @@
             </li>
             <li data-tab="logs">
                 <i class="fa-solid fa-chart-line"></i> Journal &amp; Blocages
-                {% if blockedTotal > 0 %}<span class="evo-badge evo-badge-danger">{{blockedTotal}}</span>{% endif %}
+                {% if blockedTotal > 0 %}<span class="badge badge-error">{{blockedTotal}}</span>{% endif %}
             </li>
             <li data-tab="help">
                 <i class="fa-solid fa-circle-question"></i> {{Lang.core-help}}
@@ -97,7 +97,7 @@
                 {% if reasons %}
                 <div class="antispam-reasons-bar">
                     {% for r in reasons %}
-                        <span class="evo-badge evo-badge-neutral">{{r.label}} : <strong>{{r.count}}</strong></span>
+                        <span class="badge badge-secondary">{{r.label}} : <strong>{{r.count}}</strong></span>
                     {% endfor %}
                 </div>
                 {% endif %}
@@ -131,9 +131,9 @@
                                 <td>{{log.date}}</td>
                                 <td>
                                     {% if log.is_blocked %}
-                                        <span class="evo-badge evo-badge-danger"><i class="fa-solid fa-ban"></i> Bloqué</span>
+                                        <span class="badge badge-error"><i class="fa-solid fa-ban"></i> Bloqué</span>
                                     {% else %}
-                                        <span class="evo-badge evo-badge-success"><i class="fa-solid fa-check"></i> Accepté</span>
+                                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> Accepté</span>
                                     {% endif %}
                                 </td>
                                 <td>{{log.method_label}}</td>

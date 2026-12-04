@@ -8,8 +8,8 @@
 }
 
 .faq-categories .button.active {
-    background: var(--evo-accent);
-    color: var(--evo-accent-text);
+    background: var(--mu-primary);
+    color: var(--mu-primary-inverse);
 }
 
 .faq-questions {
@@ -17,19 +17,19 @@
 }
 
 .faq-item {
-    background: var(--evo-card-bg);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-lg);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     padding: 1.5rem;
     margin-bottom: 1.5rem;
-    box-shadow: var(--evo-shadow-sm);
+    box-shadow: var(--mu-card-box-shadow);
     transition: all 0.25s ease;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .faq-item:hover {
-    box-shadow: var(--evo-shadow-md);
-    border-color: var(--evo-accent);
+    box-shadow: var(--mu-card-box-shadow);
+    border-color: var(--mu-primary);
     transform: translateY(-2px);
 }
 
@@ -44,7 +44,7 @@
 .faq-question-header h3 {
     margin: 0;
     flex: 1;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     font-size: 1.15rem;
 }
 
@@ -58,11 +58,11 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.45rem 0.95rem;
-    background: var(--evo-surface-alt);
-    border: 1px solid var(--evo-border);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 999px;
     text-decoration: none;
-    color: var(--evo-text);
+    color: var(--mu-color);
     transition: all 0.2s ease;
     cursor: pointer;
     font-weight: 600;
@@ -70,41 +70,41 @@
 }
 
 .faq-vote-btn:hover:not(:disabled) {
-    background: var(--evo-accent);
-    border-color: var(--evo-accent);
-    color: var(--evo-accent-text);
+    background: var(--mu-primary);
+    border-color: var(--mu-primary);
+    color: var(--mu-primary-inverse);
     transform: translateY(-1px);
-    box-shadow: var(--evo-shadow-sm);
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 .faq-vote-btn.voted,
 .faq-vote-btn:disabled {
-    background: var(--evo-accent);
-    border-color: var(--evo-accent);
-    color: var(--evo-accent-text);
+    background: var(--mu-primary);
+    border-color: var(--mu-primary);
+    color: var(--mu-primary-inverse);
     cursor: not-allowed;
     opacity: 0.85;
 }
 
 .faq-answer {
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     line-height: 1.65;
     padding-top: 1rem;
-    border-top: 1px solid var(--evo-border);
+    border-top: 1px solid var(--mu-border-color);
 }
 
 .faq-ask {
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-lg);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     padding: 2rem;
     margin-top: 2rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .faq-ask h3 {
     margin-top: 0;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
 }
 
 .faq-submit-container {

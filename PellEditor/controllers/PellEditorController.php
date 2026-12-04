@@ -15,14 +15,12 @@ class PellEditorController
     public function export()
     {
         if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            header('HTTP/1.1 405 Method Not Allowed');
-            exit('Method Not Allowed');
+            return new \Core\Responses\StringResponse('Method Not Allowed', 'text/plain', 405);
         }
 
         $user = CurrentUser::get();
         if (!$user || !$user->isLogged()) {
-            header('HTTP/1.1 403 Forbidden');
-            exit('Unauthorized');
+            return new \Core\Responses\StringResponse('Unauthorized', 'text/plain', 403);
         }
 
         $csrfToken = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
@@ -36,8 +34,7 @@ class PellEditorController
             $originHost = $originOrReferer !== '' ? strtolower((string)(parse_url($originOrReferer, PHP_URL_HOST) ?? '')) : '';
             $expectedHost = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
             if ($secFetchSite === 'cross-site' || $originHost === '' || $expectedHost === '' || !hash_equals($expectedHost, $originHost)) {
-                header('HTTP/1.1 403 Forbidden');
-                exit('Invalid CSRF token');
+                return new \Core\Responses\StringResponse('Invalid CSRF token', 'text/plain', 403);
             }
         }
 

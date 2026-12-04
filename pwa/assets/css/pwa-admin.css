@@ -2,10 +2,10 @@
 .pwa-pre {
     word-break: break-all;
     padding: 1rem;
-    background: var(--evo-surface-alt, var(--section-head-bg-color, #f8fafc));
-    color: var(--evo-text, inherit);
-    border-radius: 8px;
-    border: 1px solid var(--evo-border, var(--form-border-color, #cbd5e0));
+    background: var(--section-bg, var(--mu-background-color));
+    color: var(--mu-color);
+    border-radius: var(--mu-border-radius);
+    border: 1px solid var(--mu-border-color);
     font-family: monospace;
     white-space: pre-wrap;
 }

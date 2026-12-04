@@ -51,7 +51,7 @@
     // 2. IntersectionObserver pour le Scroll Reveal et les compteurs
     function initScrollAnimations() {
         var blocks = document.querySelectorAll('.homepage-block[data-hb-anim]');
-        var statBlocks = document.querySelectorAll('.homepage-block-stats, .evo-pb-stat');
+        var statBlocks = document.querySelectorAll('.homepage-block-stats, .homebuilder-stat');
 
         if (!('IntersectionObserver' in window)) {
             // Fallback si navigateur ancien
@@ -66,7 +66,7 @@
                     el.classList.add('hb-in-view');
 
                     // Déclenche le comptage si bloc de statistiques
-                    var numbers = el.querySelectorAll('.evo-pb-stat-value, .stat-value');
+                    var numbers = el.querySelectorAll('.homebuilder-stat-value, .stat-value');
                     numbers.forEach(function(numEl) {
                         animateCounter(numEl);
                     });
@@ -75,8 +75,8 @@
                 }
             });
         }, {
-            threshold: 0.12,
-            rootMargin: '0px 0px -40px 0px'
+            threshold: 0.04,
+            rootMargin: '0px 0px -20px 0px'
         });
 
         blocks.forEach(function(el) {

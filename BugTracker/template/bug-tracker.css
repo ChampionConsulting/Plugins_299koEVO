@@ -6,15 +6,15 @@
 .BugTracker-view {
     max-width: 900px;
     margin: 0 auto;
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color);
 }
 
 .BugTracker-intro {
     margin-bottom: 2rem;
     padding: 1rem;
-    background: var(--evo-surface-2, #f8fafc);
-    border: 1px solid var(--evo-border, #e2e8f0);
-    border-radius: var(--evo-radius-md, 8px);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
 }
 
 .BugTracker-actions {
@@ -26,9 +26,9 @@
 .BugTracker-stats {
     margin-top: 2rem;
     padding: 1.5rem;
-    background: var(--evo-surface-2, #f8fafc);
-    border: 1px solid var(--evo-border, #e2e8f0);
-    border-radius: var(--evo-radius-md, 8px);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
 }
 
 .BugTracker-stats h3 {
@@ -45,36 +45,36 @@
 .stat-item {
     text-align: center;
     padding: 1rem;
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #e2e8f0);
-    border-radius: var(--evo-radius-md, 8px);
-    box-shadow: var(--evo-shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.08));
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 .stat-value {
     display: block;
     font-size: 2rem;
     font-weight: bold;
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color);
 }
 
 .stat-label {
     display: block;
     font-size: 0.9rem;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color);
     margin-top: 0.5rem;
 }
 
 .stat-pending .stat-value {
-    color: var(--evo-warning, #f59e0b);
+    color: var(--mu-warning);
 }
 
 .stat-progress .stat-value {
-    color: var(--evo-accent, var(--evo-primary, #3b82f6));
+    color: var(--mu-primary);
 }
 
 .stat-fixed .stat-value {
-    color: var(--evo-success, #10b981);
+    color: var(--mu-success);
 }
 
 /* Formulaire */
@@ -86,11 +86,11 @@
     display: block;
     margin-bottom: 0.5rem;
     font-weight: 600;
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color);
 }
 
 .BugTracker-form .required {
-    color: var(--evo-danger, #ef4444);
+    color: var(--mu-error);
 }
 
 .BugTracker-form input[type="text"],
@@ -99,10 +99,10 @@
 .BugTracker-form select {
     width: 100%;
     padding: 0.75rem;
-    border: 1px solid var(--evo-border, #cbd5e1);
-    border-radius: var(--evo-radius-md, 8px);
-    background: var(--evo-input-bg, var(--evo-card-bg, #ffffff));
-    color: var(--evo-text, #1e293b);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    background: var(--mu-form-element-background-color, var(--mu-card-background-color));
+    color: var(--mu-color);
     font-size: 1rem;
 }
 
@@ -131,10 +131,10 @@
 .image-upload-item input[type="file"] {
     width: 100%;
     padding: 0.5rem;
-    border: 1px solid var(--evo-border, #cbd5e1);
-    border-radius: var(--evo-radius-md, 8px);
-    background: var(--evo-card-bg, #ffffff);
-    color: var(--evo-text, #1e293b);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
 }
 
 .form-actions {
@@ -148,7 +148,7 @@
     display: flex;
     gap: 0.5rem;
     margin-bottom: 1.5rem;
-    border-bottom: 2px solid var(--evo-border, #e5e7eb);
+    border-bottom: 2px solid var(--mu-border-color);
 }
 
 .tab-link {
@@ -158,19 +158,19 @@
     border-bottom: 3px solid transparent;
     cursor: pointer;
     font-weight: 600;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color);
     text-decoration: none;
     transition: all 0.3s;
 }
 
 .tab-link:hover {
-    color: var(--evo-text, #1e293b);
-    background: var(--evo-surface-2, #f8fafc);
+    color: var(--mu-color);
+    background: var(--mu-background-color);
 }
 
 .tab-link.active {
-    color: var(--evo-accent, var(--evo-primary, #3b82f6));
-    border-bottom-color: var(--evo-accent, var(--evo-primary, #3b82f6));
+    color: var(--mu-primary);
+    border-bottom-color: var(--mu-primary);
 }
 
 .tab-content {
@@ -184,14 +184,14 @@
 .bug-item {
     padding: 1.5rem;
     margin-bottom: 1rem;
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #e5e7eb);
-    border-radius: var(--evo-radius-md, 8px);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     transition: box-shadow 0.3s;
 }
 
 .bug-item:hover {
-    box-shadow: var(--evo-shadow, 0 4px 8px rgba(0, 0, 0, 0.1));
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 .bug-header {
@@ -207,19 +207,19 @@
 }
 
 .bug-header h3 a {
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color);
     text-decoration: none;
 }
 
 .bug-header h3 a:hover {
-    color: var(--evo-accent, var(--evo-primary, #3b82f6));
+    color: var(--mu-primary);
 }
 
 .bug-meta {
     display: flex;
     gap: 1.5rem;
     font-size: 0.9rem;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color);
     margin-bottom: 0.75rem;
 }
 
@@ -230,14 +230,14 @@
 }
 
 .bug-description {
-    color: var(--evo-text, #334155);
+    color: var(--mu-color);
     line-height: 1.6;
 }
 
 .no-bugs {
     text-align: center;
     padding: 3rem;
-    color: var(--evo-text-muted, #94a3b8);
+    color: var(--mu-muted-color);
     font-style: italic;
 }
 
@@ -265,27 +265,27 @@
 }
 
 .badge-warning {
-    background: var(--evo-warning, #f59e0b);
+    background: var(--mu-warning);
     color: #fff;
 }
 
 .badge-info {
-    background: var(--evo-accent, var(--evo-primary, #3b82f6));
+    background: var(--mu-primary);
     color: #fff;
 }
 
 .badge-success {
-    background: var(--evo-success, #10b981);
+    background: var(--mu-success);
     color: #fff;
 }
 
 .badge-alert {
-    background: var(--evo-danger, #ef4444);
+    background: var(--mu-error);
     color: #fff;
 }
 
 .badge-secondary {
-    background: var(--evo-text-muted, #64748b);
+    background: var(--mu-muted-color);
     color: #fff;
 }
 
@@ -295,13 +295,13 @@
 
 .bug-section h3 {
     margin-bottom: 0.75rem;
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color);
     font-size: 1.2rem;
 }
 
 .bug-section p {
     line-height: 1.8;
-    color: var(--evo-text, #334155);
+    color: var(--mu-color);
 }
 
 .bug-comparison {
@@ -317,8 +317,8 @@
 }
 
 .bug-image {
-    border: 1px solid var(--evo-border, #e2e8f0);
-    border-radius: var(--evo-radius-md, 8px);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     overflow: hidden;
 }
 
@@ -335,14 +335,14 @@
 .bug-comment {
     padding: 1rem;
     margin-bottom: 1rem;
-    background: var(--evo-surface-2, #f8fafc);
-    border-radius: var(--evo-radius-md, 8px);
-    border-left: 3px solid var(--evo-border, #cbd5e1);
+    background: var(--mu-background-color);
+    border-radius: var(--mu-border-radius);
+    border-left: 3px solid var(--mu-border-color);
 }
 
 .bug-comment-admin {
-    background: var(--evo-accent-soft, var(--evo-primary-soft, rgba(59, 130, 246, 0.1)));
-    border-left-color: var(--evo-accent, var(--evo-primary, #3b82f6));
+    background: rgba(14, 165, 233, 0.1);
+    border-left-color: var(--mu-primary);
 }
 
 .comment-header {
@@ -355,11 +355,11 @@
 
 .comment-date {
     margin-left: auto;
-    color: var(--evo-text-muted, #94a3b8);
+    color: var(--mu-muted-color);
 }
 
 .comment-body {
-    color: var(--evo-text, #334155);
+    color: var(--mu-color);
     line-height: 1.6;
 }
 
@@ -368,7 +368,7 @@
     gap: 1rem;
     margin-top: 2rem;
     padding-top: 2rem;
-    border-top: 1px solid var(--evo-border, #e5e7eb);
+    border-top: 1px solid var(--mu-border-color);
 }
 
 /* Admin */
@@ -381,10 +381,10 @@
 
 .stat-card {
     padding: 1.5rem;
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #e2e8f0);
-    border-radius: var(--evo-radius-md, 8px);
-    box-shadow: var(--evo-shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.08));
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    box-shadow: var(--mu-card-box-shadow);
     text-align: center;
 }
 
@@ -395,31 +395,31 @@
 }
 
 .stat-card.stat-total .stat-value {
-    color: var(--evo-text, #1e293b);
+    color: var(--mu-color);
 }
 
 .stat-card.stat-pending .stat-value {
-    color: var(--evo-warning, #f59e0b);
+    color: var(--mu-warning);
 }
 
 .stat-card.stat-progress .stat-value {
-    color: var(--evo-accent, var(--evo-primary, #3b82f6));
+    color: var(--mu-primary);
 }
 
 .stat-card.stat-fixed .stat-value {
-    color: var(--evo-success, #10b981);
+    color: var(--mu-success);
 }
 
 .stat-card.stat-rejected .stat-value {
-    color: var(--evo-danger, #ef4444);
+    color: var(--mu-error);
 }
 
 .bug-actions-admin {
     margin-top: 2rem;
     padding: 1.5rem;
-    background: var(--evo-surface-2, #f8fafc);
-    border: 1px solid var(--evo-border, #e2e8f0);
-    border-radius: var(--evo-radius-md, 8px);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
 }
 
 .bug-actions-admin h3 {
@@ -442,14 +442,15 @@
 .inline-form select {
     flex: 1;
     padding: 0.5rem;
-    border: 1px solid var(--evo-border, #cbd5e1);
-    border-radius: var(--evo-radius-sm, 6px);
-    background: var(--evo-card-bg, #ffffff);
-    color: var(--evo-text, #1e293b);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
+
     .form-row,
     .image-uploads,
     .bug-comparison {

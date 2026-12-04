@@ -42,8 +42,11 @@ class MeteoController extends PublicController
             return null;
         }
 
+        $territory = \Core\Core::getInstance()->getTerritory();
+        $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+        $cfgCity = trim((string) ($plugin->getConfigVal('defaultCity') ?? ''));
         return new \Meteo\Entities\WeatherService([
-            'defaultCity' => $plugin->getConfigVal('defaultCity') ?? 'Bourges',
+            'defaultCity' => $cfgCity !== '' ? $cfgCity : $fallbackCity,
             'defaultCountry' => $plugin->getConfigVal('defaultCountry') ?? 'FR',
             'latitude' => $plugin->getConfigVal('latitude'),
             'longitude' => $plugin->getConfigVal('longitude'),
@@ -68,7 +71,10 @@ class MeteoController extends PublicController
         $tpl->set('apiForecastUrl', $router->generate('meteo-api-forecast'));
         $tpl->set('showForecast', true);
         $tpl->set('showForecastFlag', '1');
-        $tpl->set('defaultCity', $plugin->getConfigVal('defaultCity') ?? 'Bourges');
+        $territory = \Core\Core::getInstance()->getTerritory();
+        $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+        $cfgCity = trim((string) ($plugin->getConfigVal('defaultCity') ?? ''));
+        $tpl->set('defaultCity', $cfgCity !== '' ? $cfgCity : $fallbackCity);
         $tpl->set('defaultCountry', $plugin->getConfigVal('defaultCountry') ?? 'FR');
         $tpl->set('units', $plugin->getConfigVal('units') ?? 'metric');
         $tpl->set('language', $plugin->getConfigVal('language') ?? 'fr');
@@ -77,6 +83,7 @@ class MeteoController extends PublicController
         $tpl->set('extraClass', '');
 
         $response->setTitle('Prévisions météo');
+        $response->hidePageTitle(true);
         $response->addTemplate($tpl);
         return $response;
     }
@@ -102,7 +109,10 @@ class MeteoController extends PublicController
         
         if (empty($city)) {
             $plugin = PluginsManager::getInstance()->getPlugin('meteo');
-            $city = $plugin->getConfigVal('defaultCity') ?? 'Bourges';
+            $territory = \Core\Core::getInstance()->getTerritory();
+            $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+            $cfgCity = trim((string) ($plugin->getConfigVal('defaultCity') ?? ''));
+            $city = $cfgCity !== '' ? $cfgCity : $fallbackCity;
             $country = $plugin->getConfigVal('defaultCountry') ?? 'FR';
             if ($latitude === null) {
                 $latitude = $this->toFloatOrNull($plugin->getConfigVal('latitude'));
@@ -190,7 +200,10 @@ class MeteoController extends PublicController
         
         if (empty($city)) {
             $plugin = PluginsManager::getInstance()->getPlugin('meteo');
-            $city = $plugin->getConfigVal('defaultCity') ?? 'Bourges';
+            $territory = \Core\Core::getInstance()->getTerritory();
+            $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+            $cfgCity = trim((string) ($plugin->getConfigVal('defaultCity') ?? ''));
+            $city = $cfgCity !== '' ? $cfgCity : $fallbackCity;
             $country = $plugin->getConfigVal('defaultCountry') ?? 'FR';
             if ($latitude === null) {
                 $latitude = $this->toFloatOrNull($plugin->getConfigVal('latitude'));

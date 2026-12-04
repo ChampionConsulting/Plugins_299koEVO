@@ -1,6 +1,9 @@
 {
     "endFrontHead": "seoEndFrontHead",
+    "endMainNavigation": "seoMainNavigation",
     "footer": "seoFooter",
+    "afterFooter": "seoEndFooter",
+    "endFrontBody": "seoEndFrontBody",
     "beforeExecution": "seoHandleRedirections",
     "beforeRunPlugin": "seoBeforeRunPlugin",
     "blog:after-save": "seoBlogAfterSave",

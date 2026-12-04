@@ -379,7 +379,7 @@ class ForumAdminCategoriesController extends AdminController
                     'description' => 'Catégorie de récupération automatique des éléments orphelins.',
                     'order_index' => 999,
                     'icon' => 'fa-solid fa-recycle',
-                    'color' => 'var(--evo-text-muted)'
+                    'color' => 'var(--mu-muted-color)'
                 ]);
             }
             

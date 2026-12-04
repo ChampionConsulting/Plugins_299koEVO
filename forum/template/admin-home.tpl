@@ -136,7 +136,7 @@
                                                 <i class="{{forum.icon}} forum-adm-cat-icon"></i>
                                                 {% ENDIF %}
                                                 <strong>{{forum.name}}</strong>
-                                                <span class="evo-badge evo-badge-info">Niv. 3</span>
+                                                <span class="badge badge-info">Niv. 3</span>
                                             </div>
                                         </td>
                                         <td><code>{{forum.slug}}</code></td>
@@ -303,7 +303,7 @@
                     <p><small>Les éléments orphelins seront regroupés dans une catégorie « Corbeille / Récupération ».</small></p>
                 </div>
                 {% ELSE %}
-                <div class="evo-notice evo-notice-success">
+                <div class="alert alert-success">
                     <i class="fa-solid fa-check-circle"></i> Intégrité vérifiée : aucun élément orphelin détecté dans la base du forum.
                 </div>
                 {% ENDIF %}

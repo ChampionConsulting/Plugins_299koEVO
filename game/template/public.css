@@ -53,8 +53,8 @@
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 12px;
     padding: 8px 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.03);
@@ -68,9 +68,9 @@
     gap: 8px;
     padding: 8px 16px;
     border-radius: 8px;
-    background: var(--evo-surface, #f8fafc);
-    border: 1px solid var(--evo-border, #cbd5e1);
-    color: var(--evo-text, #334155);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
+    color: var(--mu-color);
     font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
@@ -78,14 +78,14 @@
 }
 
 .evo-arcade-tab:hover {
-    background: var(--evo-accent-soft, #eff6ff);
-    border-color: var(--evo-accent, #3b82f6);
-    color: var(--evo-accent, #1d4ed8);
+    background: rgba(14, 165, 233, 0.1);
+    border-color: var(--mu-primary);
+    color: var(--mu-primary-hover);
 }
 
 .evo-arcade-tab.is-active {
-    background: var(--evo-accent, #2563eb);
-    border-color: var(--evo-accent, #2563eb);
+    background: var(--mu-primary);
+    border-color: var(--mu-primary);
     color: #ffffff;
     box-shadow: 0 2px 6px rgba(37,99,235,0.25);
 }
@@ -122,10 +122,10 @@
     align-items: center;
     gap: 5px;
     padding: 6px 12px;
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #cbd5e1);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 6px;
-    color: var(--evo-text-muted, #475569);
+    color: var(--mu-muted-color);
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
@@ -134,13 +134,13 @@
 
 .evo-gb-tool-btn:hover {
     border-color: #94a3b8;
-    color: var(--evo-text, #0f172a);
+    color: var(--mu-color);
 }
 
 .evo-gb-tool-btn.is-active {
-    background: var(--evo-accent, #2563eb);
+    background: var(--mu-primary);
     color: #ffffff;
-    border-color: var(--evo-accent, #2563eb);
+    border-color: var(--mu-primary);
 }
 
 /* The Screen Cabinet Frame */
@@ -475,8 +475,8 @@
 }
 
 .evo-player-card, .evo-lead-card, .evo-guide-card {
-    background: var(--evo-card-bg, #ffffff);
-    border: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 12px;
     padding: 16px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.03);
@@ -492,7 +492,7 @@
 .evo-player-name {
     font-weight: 800;
     font-size: 1.05rem;
-    color: var(--evo-text, #0f172a);
+    color: var(--mu-color);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -502,7 +502,7 @@
     all: unset;
     box-sizing: border-box;
     font-size: 0.78rem;
-    color: var(--evo-accent, #2563eb);
+    color: var(--mu-primary);
     cursor: pointer;
     font-weight: 600;
 }
@@ -514,8 +514,8 @@
 }
 
 .evo-player-stat-box {
-    background: var(--evo-surface, #f8fafc);
-    border: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 8px;
     padding: 8px;
     text-align: center;
@@ -524,12 +524,12 @@
 .evo-player-stat-val {
     font-size: 1.15rem;
     font-weight: 800;
-    color: var(--evo-accent, #2563eb);
+    color: var(--mu-primary);
 }
 
 .evo-player-stat-lbl {
     font-size: 0.7rem;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color);
     text-transform: uppercase;
     font-weight: 600;
 }
@@ -540,7 +540,7 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     margin-bottom: 12px;
-    background: var(--evo-surface, #f1f5f9);
+    background: var(--mu-background-color);
     padding: 3px;
     border-radius: 8px;
 }
@@ -552,15 +552,15 @@
     padding: 6px 4px;
     font-size: 0.74rem;
     font-weight: 700;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color);
     border-radius: 6px;
     cursor: pointer;
     white-space: nowrap;
 }
 
 .evo-gb-tab-btn.is-active {
-    background: var(--evo-card-bg, #ffffff);
-    color: var(--evo-text, #0f172a);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 
@@ -582,8 +582,8 @@
     justify-content: space-between;
     align-items: center;
     padding: 7px 10px;
-    background: var(--evo-surface, #f8fafc);
-    border: 1px solid var(--evo-border, #e2e8f0);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 8px;
     font-size: 0.82rem;
 }
@@ -606,7 +606,7 @@
 .evo-gb-score-val {
     font-family: monospace;
     font-weight: 800;
-    color: var(--evo-accent, #2563eb);
+    color: var(--mu-primary);
 }
 
 .evo-gb-score-row.is-first {
@@ -621,8 +621,8 @@
 .evo-guide-kbd {
     display: inline-block;
     padding: 2px 6px;
-    background: var(--evo-surface, #f1f5f9);
-    border: 1px solid var(--evo-border, #cbd5e1);
+    background: var(--mu-background-color);
+    border: 1px solid var(--mu-border-color);
     border-radius: 4px;
     font-size: 0.78rem;
     font-weight: 700;
@@ -632,7 +632,7 @@
 .evo-lead-empty {
     text-align: center;
     padding: 20px;
-    color: var(--evo-text-muted, #64748b);
+    color: var(--mu-muted-color);
     font-size: 0.82rem;
 }
 

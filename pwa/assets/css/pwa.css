@@ -4,18 +4,18 @@
     bottom: 2rem;
     left: 2rem;
     right: 2rem;
-    background: var(--evo-card-bg);
-    color: var(--evo-text);
+    background: var(--mu-card-background-color);
+    color: var(--mu-color);
     padding: 1rem 1.5rem;
-    border-radius: 16px;
-    box-shadow: var(--evo-shadow-md);
+    border-radius: var(--mu-border-radius);
+    box-shadow: var(--mu-card-box-shadow);
     z-index: 10000;
     display: none;
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    border: 1px solid var(--evo-border);
-    border-left: 4px solid var(--evo-accent);
+    border: 1px solid var(--mu-border-color);
+    border-left: 4px solid var(--mu-primary);
     animation: slideUp 0.5s ease-out;
 }
 
@@ -28,7 +28,7 @@
 
 .pwa-banner-content i {
     font-size: 2rem;
-    color: var(--evo-accent);
+    color: var(--mu-primary);
 }
 
 .pwa-banner-text {
@@ -38,12 +38,12 @@
 
 .pwa-banner-text strong {
     font-size: 1.1rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .pwa-banner-text span {
     font-size: 0.9rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .pwa-banner-actions {

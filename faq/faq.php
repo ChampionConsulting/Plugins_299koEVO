@@ -116,7 +116,7 @@ if (class_exists('\Content\ContentParser')) {
         }
 
         if ($title !== '') {
-            return '<section class="evo-section faq-section" style="background-color: var(--evo-surface-alt, #f8f6f4);">' . "\n"
+            return '<section class="section-alt faq-section">' . "\n"
                 . '    <div class="evo-container">' . "\n"
                 . '        <h2 class="evo-section-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h2>' . "\n"
                 . '        ' . $accordion . "\n"
@@ -125,5 +125,12 @@ if (class_exists('\Content\ContentParser')) {
         }
 
         return $accordion;
+    });
+}
+
+if (class_exists('\\Core\\Core')) {
+    \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+        require_once __DIR__ . '/entities/FaqAccordionBlock.php';
+        $registry->register(new \Faq\Entities\FaqAccordionBlock());
     });
 }

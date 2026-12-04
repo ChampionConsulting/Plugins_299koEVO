@@ -23,16 +23,16 @@
     width: 110px;
     cursor: pointer;
     text-align: center;
-    background: var(--evo-card-bg);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-sm);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     padding: 6px;
     transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 .selector-item:hover {
     transform: translateY(-2px);
-    background: var(--evo-accent-soft);
-    border-color: var(--evo-accent);
+    background: rgba(14, 165, 233, 0.1);
+    border-color: var(--mu-primary);
 }
 .selector-item img {
     width: 100%;
@@ -43,7 +43,7 @@
 .selector-item p {
     font-size: 11px;
     margin: 5px 0 0;
-    color: var(--evo-text);
+    color: var(--mu-color);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -4,32 +4,9 @@
             "id": "hero",
             "type": "html",
             "title": "",
-            "content": "<section class=\"homebuilder-hero\"><p class=\"kicker\">299Ko CMS</p><h1>Construisez une page d'accueil moderne en quelques minutes</h1><p class=\"subtitle\">Ajoutez des textes, des boutons, des articles du blog ou des blocs dynamiques sans écrire de code.</p><div class=\"cta-group\"><a class=\"btn primary\" href=\"#latest\">Explorer les nouveautés</a><a class=\"btn ghost\" href=\"/admin/homebuilder\">Configurer les blocs</a></div></section>",
+            "content": "<section class=\"homebuilder-hero\"><p class=\"kicker\">299Ko CMS</p><h1>Construisez une page d'accueil moderne en quelques minutes</h1><p class=\"subtitle\">Ajoutez des textes, des boutons, des articles du blog ou des blocs dynamiques sans écrire de code.</p><div class=\"cta-group\" style=\"display:flex; gap:12px; margin-top:20px;\"><a class=\"button primary\" href=\"#latest\">Explorer les nouveautés</a><a class=\"button secondary\" href=\"/admin/homebuilder\">Configurer les blocs</a></div></section>",
             "order": 1,
-            "active": true,
-            "styles": {
-                "container": {
-                    "backgroundColor": "#0b1f3a",
-                    "color": "#ffffff",
-                    "padding": "60px",
-                    "borderRadius": "16px",
-                    "margin": "10px 0",
-                    "textAlign": "left"
-                },
-                "title": {
-                    "color": "#ffffff",
-                    "fontSize": "32px",
-                    "fontWeight": "bold",
-                    "marginBottom": "20px",
-                    "textAlign": "left"
-                },
-                "content": {
-                    "color": "#d7e0f0",
-                    "fontSize": "18px",
-                    "lineHeight": "1.8",
-                    "marginBottom": "15px"
-                }
-            }
+            "active": true
         },
         {
             "id": "features",

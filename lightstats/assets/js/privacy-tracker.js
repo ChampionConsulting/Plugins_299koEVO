@@ -277,19 +277,19 @@
                 margin-bottom: 8px;
                 font-size: 15px;
                 font-weight: 700;
-                color: var(--evo-accent, #2563eb);
+                color: var(--mu-primary, #2563eb);
             }
             body.theme-dark .vb-privacy-header {
-                color: var(--evo-accent, #60a5fa);
+                color: var(--mu-primary, #60a5fa);
             }
             .vb-privacy-text {
                 font-size: 13px;
                 line-height: 1.5;
-                color: var(--evo-text-muted, #64748b);
+                color: var(--mu-muted-color, #64748b);
                 margin: 0 0 16px 0;
             }
             body.theme-dark .vb-privacy-text {
-                color: var(--evo-text-muted, #a1a1aa);
+                color: var(--mu-muted-color, #a1a1aa);
             }
             .vb-privacy-actions {
                 display: flex;
@@ -306,26 +306,26 @@
                 border: none;
             }
             .vb-btn-refuse {
-                background: var(--evo-surface-alt, #f1f5f9);
-                color: var(--evo-text, #334155);
-                border: 1px solid var(--evo-border, #cbd5e1);
+                background: var(--mu-background-color, #f1f5f9);
+                color: var(--mu-color, #334155);
+                border: 1px solid var(--mu-border-color, #cbd5e1);
             }
             .vb-btn-refuse:hover {
-                border-color: var(--evo-accent, #2563eb);
-                color: var(--evo-text, #334155);
+                border-color: var(--mu-primary, #2563eb);
+                color: var(--mu-color, #334155);
             }
             body.theme-dark .vb-btn-refuse {
-                background: var(--evo-surface-alt, #27272a);
-                color: var(--evo-text, #f4f4f5);
-                border: 1px solid var(--evo-border, #3f3f46);
+                background: var(--mu-card-background-color, #27272a);
+                color: var(--mu-color, #f4f4f5);
+                border: 1px solid var(--mu-border-color, #3f3f46);
             }
             .vb-btn-accept {
-                background: var(--evo-accent, #2563eb);
-                color: var(--evo-accent-text, #ffffff);
+                background: var(--mu-primary, #2563eb);
+                color: var(--mu-primary-inverse, #ffffff);
                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
             }
             .vb-btn-accept:hover {
-                background: var(--evo-accent-hover, #1d4ed8);
+                background: var(--mu-primary-hover, #1d4ed8);
                 transform: translateY(-1px);
             }
             @media (max-width: 600px) {

@@ -191,8 +191,8 @@ namespace {
 
         require_once PLUGINS . 'notifications/entities/NotificationManager.php';
         $manager = new \Notifications\Entities\NotificationManager();
-        $userId = (int) ($user->id ?? ($user->attributes['id'] ?? 0));
-        if ($userId <= 0) {
+        $userId = trim((string) ($user->id ?? ($user->attributes['id'] ?? '')));
+        if ($userId === '' || $userId === '0') {
             return;
         }
 
@@ -234,25 +234,26 @@ namespace {
                 $unread = empty($notif['is_read']);
                 $title = (string) ($notif['title'] ?? 'Notification');
                 $src = (string) ($notif['source_plugin'] ?? 'core');
-                $url = (string) ($notif['link_url'] ?? '');
-                if ($url === '') {
-                    $url = $allUrl;
-                } elseif (strpos($url, 'http') !== 0) {
-                    $url = $siteUrl . '/' . ltrim($url, '/');
+                $rawLinkUrl = (string) ($notif['link_url'] ?? '');
+                $actionUrl = '';
+                if ($rawLinkUrl !== '') {
+                    $actionUrl = (strpos($rawLinkUrl, 'http') === 0) ? $rawLinkUrl : ($siteUrl . '/' . ltrim($rawLinkUrl, '/'));
                 }
                 $createdAt = !empty($notif['created_at']) ? date('d/m H:i', strtotime((string) $notif['created_at'])) : '';
 
-                $message = (string) ($notif['message'] ?? ($data['message'] ?? ''));
+                $notifData = is_array($notif['data'] ?? null) ? $notif['data'] : [];
+                $message = (string) ($notif['message'] ?? ($notifData['message'] ?? ''));
                 $hasMessage = $message !== '' ? '1' : '0';
                 $detailUrl = $siteUrl . '/notifications/view/' . rawurlencode($nid);
 
-                echo '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" class="adm-notif-item' . ($unread ? ' is-unread' : '') . '" data-notif-id="' . htmlspecialchars($nid, ENT_QUOTES, 'UTF-8') . '" data-token="' . htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') . '" data-has-message="' . $hasMessage . '" data-title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '" data-message="' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '" data-src="' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '" data-date="' . htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8') . '" data-url="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" data-detail-url="' . htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') . '">';
+                // Par défaut, cliquer ouvre toujours le détail/modale de la notification (jamais une redirection surprise vers /agenda ou /)
+                echo '<a href="' . htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') . '" class="adm-notif-item' . ($unread ? ' is-unread' : '') . '" data-notif-id="' . htmlspecialchars($nid, ENT_QUOTES, 'UTF-8') . '" data-token="' . htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') . '" data-has-message="' . $hasMessage . '" data-title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '" data-message="' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '" data-src="' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '" data-date="' . htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8') . '" data-url="' . htmlspecialchars($actionUrl, ENT_QUOTES, 'UTF-8') . '" data-detail-url="' . htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') . '">';
                 echo '<span class="adm-notif-dot" aria-hidden="true"></span>';
                 echo '<span class="adm-notif-body">';
                 echo '<span class="adm-notif-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</span>';
                 if ($message !== '') {
                     $preview = mb_strlen($message) > 90 ? mb_substr($message, 0, 87) . '...' : $message;
-                    echo '<span class="adm-notif-preview" style="display: block; font-size: 0.8rem; color: var(--adm-text-muted, #64748b); margin: 2px 0 4px; line-height: 1.3;">' . htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') . '</span>';
+                    echo '<span class="adm-notif-preview">' . htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') . '</span>';
                 }
                 echo '<span class="adm-notif-meta"><span>' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '</span>';
                 if ($createdAt !== '') {
@@ -269,25 +270,25 @@ namespace {
         echo '</div>';
         echo '</div></div>';
 
-        // Modal for notification details in admin
-        echo '<div id="admNotifModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(2px); z-index: 999999; align-items: center; justify-content: center; padding: 20px;">';
-        echo '<div style="background: var(--section-bg-color, #ffffff); color: var(--font-color, #334155); border-radius: 12px; width: 100%; max-width: 620px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; overflow: hidden; max-height: 85vh; border: 1px solid var(--adm-border, #e2e8f0);">';
-        echo '<div style="padding: 18px 24px; border-bottom: 1px solid var(--adm-border, #e2e8f0); display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">';
+        // Modale de lecture des notifications en administration (conforme µCSS + Dark Mode)
+        echo '<div id="admNotifModal" class="adm-notif-modal-backdrop" hidden>';
+        echo '<div class="adm-notif-modal-dialog">';
+        echo '<div class="adm-notif-modal-head">';
         echo '<div>';
-        echo '<div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">';
-        echo '<span id="admNotifModalSrc" style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px;"></span>';
-        echo '<span id="admNotifModalDate" style="font-size: 0.8rem; color: #94a3b8;"></span>';
+        echo '<div class="adm-notif-modal-badges">';
+        echo '<span id="admNotifModalSrc" class="adm-notif-modal-src"></span>';
+        echo '<span id="admNotifModalDate" class="adm-notif-modal-date"></span>';
         echo '</div>';
-        echo '<h3 id="admNotifModalTitle" style="margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--adm-text-strong, #0f172a);"></h3>';
+        echo '<h3 id="admNotifModalTitle" class="adm-notif-modal-title"></h3>';
         echo '</div>';
-        echo '<button type="button" id="admNotifModalClose" style="background: none; border: none; font-size: 1.6rem; cursor: pointer; color: #94a3b8; line-height: 1; padding: 0 4px;">&times;</button>';
+        echo '<button type="button" id="admNotifModalClose" class="adm-notif-modal-close" aria-label="Fermer">&times;</button>';
         echo '</div>';
-        echo '<div id="admNotifModalBody" style="padding: 20px 24px; overflow-y: auto; white-space: pre-wrap; line-height: 1.65; font-size: 0.95rem; color: var(--font-color, #334155); flex: 1;"></div>';
-        echo '<div style="padding: 14px 24px; border-top: 1px solid var(--adm-border, #e2e8f0); background: var(--section-head-bg-color, #f8fafc); display: flex; justify-content: space-between; align-items: center;">';
-        echo '<a id="admNotifModalDetailLink" href="#" style="font-size: 0.85rem; color: var(--primary-color, #1f62a9); text-decoration: underline;">Page de détail complète</a>';
-        echo '<div style="display: flex; gap: 10px;">';
-        echo '<a id="admNotifModalActionLink" href="#" style="display: none; padding: 7px 14px; background: var(--primary-color, #1f62a9); color: #fff; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir le lien</a>';
-        echo '<button type="button" id="admNotifModalDismiss" style="padding: 7px 14px; background: #e2e8f0; color: #334155; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Fermer</button>';
+        echo '<div id="admNotifModalBody" class="adm-notif-modal-body"></div>';
+        echo '<div class="adm-notif-modal-foot">';
+        echo '<a id="admNotifModalDetailLink" href="#" class="adm-notif-modal-detail-link">Page de détail complète</a>';
+        echo '<div class="adm-notif-modal-actions">';
+        echo '<a id="admNotifModalActionLink" href="#" class="button primary adm-notif-modal-action" hidden><i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir le lien associé</a>';
+        echo '<button type="button" id="admNotifModalDismiss" class="button secondary adm-notif-modal-dismiss">Fermer</button>';
         echo '</div>';
         echo '</div>';
         echo '</div></div>';
@@ -308,7 +309,7 @@ namespace {
     var modalDetail = document.getElementById("admNotifModalDetailLink");
 
     function closeModal() {
-        if (modal) modal.style.display = "none";
+        if (modal) modal.hidden = true;
     }
     if (modalClose) modalClose.addEventListener("click", closeModal);
     if (modalDismiss) modalDismiss.addEventListener("click", closeModal);
@@ -344,7 +345,6 @@ namespace {
     wrap.querySelectorAll(".adm-notif-item").forEach(function(link){
         link.addEventListener("click", function(e){
             var nid = link.dataset.notifId;
-            var hasMsg = link.dataset.hasMessage === "1";
             var msg = link.dataset.message || "";
             var title = link.dataset.title || "";
             var src = link.dataset.src || "";
@@ -352,7 +352,6 @@ namespace {
             var targetUrl = link.dataset.url || "";
             var detailUrl = link.dataset.detailUrl || "";
 
-            // Marquer comme lue
             if (link.classList.contains("is-unread")) {
                 link.classList.remove("is-unread");
                 var cnt = document.getElementById("admNotifCount");
@@ -376,25 +375,23 @@ namespace {
                 }
             }
 
-            // Si la notification contient un message détaillé, ouvrir la modale au lieu de naviguer bêtement
-            if (hasMsg && modal) {
+            if (modal) {
                 e.preventDefault();
                 e.stopPropagation();
                 modalTitle.textContent = title;
-                modalBody.textContent = msg;
+                modalBody.textContent = msg !== "" ? msg : "Aucun message complémentaire.";
                 modalSrc.textContent = src;
                 modalDate.textContent = date;
                 modalDetail.href = detailUrl;
 
-                var isCurrentOrAdmin = !targetUrl || targetUrl === "/admin" || targetUrl === "/admin/" || targetUrl === window.location.pathname;
-                if (!isCurrentOrAdmin && targetUrl !== detailUrl) {
+                if (targetUrl && targetUrl !== detailUrl && targetUrl !== "/admin" && targetUrl !== "/admin/") {
                     modalAction.href = targetUrl;
-                    modalAction.style.display = "inline-flex";
+                    modalAction.hidden = false;
                 } else {
-                    modalAction.style.display = "none";
+                    modalAction.hidden = true;
                 }
 
-                modal.style.display = "flex";
+                modal.hidden = false;
             }
         });
     });
@@ -446,12 +443,14 @@ namespace {
 
             $logger = \Core\Core::getInstance()->getLogger();
             $service = new \Notifications\Services\NotificationService($logger);
-            
-            $userId = (int) ($data['userId'] ?? 0);
-            if ($userId <= 0) return $data;
+
+            $userId = trim((string) ($data['userId'] ?? ''));
+            if ($userId === '' || $userId === '0') {
+                return $data;
+            }
 
             $unreadCount = $service->getUnreadCount($userId);
-            
+
             $data['totalUnread'] += $unreadCount;
             if ($unreadCount > 0) {
                 $data['breakdown']['notifications'] = $unreadCount;
@@ -470,29 +469,34 @@ namespace {
     {
         $items = $data['items'] ?? [];
         $user = \Core\Auth\UsersManager::getCurrentUser();
-        if (!$user) return $data;
+        if (!$user) {
+            return $data;
+        }
 
-        // Si l'utilisateur a désactivé les notifications, on ne montre rien
         if (!($user->attributes['allow_notifications'] ?? true)) {
             return $data;
         }
 
+        $uid = trim((string) ($user->id ?? ($user->attributes['id'] ?? '')));
         $logger = \Core\Core::getInstance()->getLogger();
         $service = new \Notifications\Services\NotificationService($logger);
-        $count = $service->getUnreadCount((int)$user->id);
+        $count = $service->getUnreadCount($uid);
 
         $router = \Core\Router\Router::getInstance();
         try {
             $url = $router->generate('notifications-list');
+            if ($url === '#' || $url === '') {
+                $url = '/notifications';
+            }
         } catch (\Exception $e) {
             $url = '/notifications';
         }
 
         $items[] = [
             'label' => 'Notifications',
-            'url' => $router->generate('profile') . '?tab=notifications',
+            'url' => $url,
             'icon' => 'fa-solid fa-bell',
-            'order' => 20,
+            'order' => 18,
             'badge' => $count > 0 ? $count : null
         ];
 
@@ -505,22 +509,21 @@ namespace {
      */
     function notificationsUserAvatarOverlay(): string
     {
-        $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
-        $ctx = new \Core\Navigation\ConditionContext(\Core\Auth\UsersManager::getCurrentUser());
-        if (!$evaluator->canAccess(new \Core\Navigation\GenericResource('notifications:access'), $ctx)) return '';
-        
         $user = \Core\Auth\UsersManager::getCurrentUser();
-        if (!($user->attributes['allow_notifications'] ?? true)) return '';
+        $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
+        $ctx = new \Core\Navigation\ConditionContext($user);
+        if (!$user || !$evaluator->canAccess(new \Core\Navigation\GenericResource('notifications:access'), $ctx)) {
+            return '';
+        }
 
+        if (!($user->attributes['allow_notifications'] ?? true)) {
+            return '';
+        }
+
+        $uid = trim((string) ($user->id ?? ($user->attributes['id'] ?? '')));
         $logger = \Core\Core::getInstance()->getLogger();
         $service = new \Notifications\Services\NotificationService($logger);
-        $count = $service->getUnreadCount((int)$user->id);
-
-        try {
-            $url = \Core\Router\Router::getInstance()->generate('notifications-list');
-        } catch (\Exception $e) {
-            $url = '/notifications';
-        }
+        $count = $service->getUnreadCount($uid);
 
         $html = '<div class="nav-avatar-overlay-bell">';
         $html .= '<i class="fa-solid fa-bell"></i>';
@@ -537,15 +540,18 @@ namespace {
      */
     function notificationsUserProfileTabs($user): string
     {
-        if (!is_object($user) || !($user->attributes['allow_notifications'] ?? true)) return '';
+        if (!is_object($user) || !($user->attributes['allow_notifications'] ?? true)) {
+            return '';
+        }
 
+        $uid = trim((string) ($user->id ?? ($user->attributes['id'] ?? '')));
         $logger = \Core\Core::getInstance()->getLogger();
         $service = new \Notifications\Services\NotificationService($logger);
-        $count = $service->getUnreadCount((int)$user->id);
+        $count = $service->getUnreadCount($uid);
 
         $badgeHtml = '';
         if ($count > 0) {
-            $badgeHtml = ' <span class="nav-badge" style="margin-left: 5px;">' . $count . '</span>';
+            $badgeHtml = ' <span class="nav-badge">' . $count . '</span>';
         }
 
         return '
@@ -559,18 +565,21 @@ namespace {
      */
     function notificationsUserProfileTabsContent($user): string
     {
-        if (!is_object($user) || !($user->attributes['allow_notifications'] ?? true)) return '';
+        if (!is_object($user) || !($user->attributes['allow_notifications'] ?? true)) {
+            return '';
+        }
 
+        $uid = trim((string) ($user->id ?? ($user->attributes['id'] ?? '')));
         require_once PLUGINS . 'notifications/entities/NotificationManager.php';
         $manager = new \Notifications\Entities\NotificationManager();
-        $notifications = $manager->getUserNotifications($user->id);
-        $unreadCount = $manager->getUnreadCount($user->id);
+        $notifications = $manager->getUserNotifications($uid);
+        $unreadCount = $manager->getUnreadCount($uid);
 
         $html = '<div class="profile-tab-content" id="tab-notifications" role="tabpanel" aria-labelledby="tab-button-notifications">';
         $html .= '<div class="profile-stats">';
         $html .= '<div class="notif-profile-head">';
         $html .= '<h2>Mes Notifications</h2>';
-        
+
         if ($unreadCount > 0) {
             $html .= '<form method="POST" action="/notifications/mark-all-read" class="notif-profile-markall-form">';
             $html .= '<input type="hidden" name="token" value="' . \Core\Security\Csrf::token() . '" />';
@@ -591,37 +600,36 @@ namespace {
                 $unreadClass = $isUnread ? 'unread' : '';
                 $data = $notif['data'] ?? [];
                 $title = (string) ($notif['title'] ?? \Notifications\Entities\NotificationManager::formatTitle((string) ($notif['type'] ?? ''), is_array($data) ? $data : []));
-                
-                $html .= '<div class="notification notif-profile-card ' . $unreadClass . '" id="profile-notif-' . htmlspecialchars((string) $notif['id']) . '">';
-                
-                // Badge source
+                $nidRaw = (string) ($notif['id'] ?? '');
+                $nidEnc = rawurlencode($nidRaw);
+
+                $html .= '<div class="notification notif-profile-card ' . $unreadClass . '" id="profile-notif-' . htmlspecialchars($nidRaw) . '">';
                 $html .= '<div class="notif-source notif-profile-source">' . htmlspecialchars((string) ($notif['source_plugin'] ?? 'core')) . '</div>';
-                
+
                 $html .= '<div class="notif-content">';
-                $html .= '<strong class="notif-profile-title"><a href="/notifications/view/' . htmlspecialchars((string) $notif['id']) . '" style="color: inherit; text-decoration: none;">' . htmlspecialchars($title) . '</a></strong>';
-                
+                $html .= '<strong class="notif-profile-title"><a href="/notifications/view/' . htmlspecialchars($nidEnc) . '">' . htmlspecialchars($title) . '</a></strong>';
+
                 $msg = (string) ($notif['message'] ?? ($data['message'] ?? ''));
                 if ($msg !== '') {
-                    $html .= '<div class="notif-profile-message" style="margin: 6px 0 10px 0; color: var(--font-color, #475569); font-size: 0.9em; line-height: 1.5; white-space: pre-wrap;">' . htmlspecialchars($msg) . '</div>';
+                    $html .= '<div class="notif-profile-message">' . htmlspecialchars($msg) . '</div>';
                 }
-                
-                $html .= '<div class="notif-profile-actions" style="display: flex; gap: 12px; align-items: center; margin-top: 6px;">';
-                $html .= '<a href="/notifications/view/' . htmlspecialchars((string) $notif['id']) . '" class="notif-link notif-profile-link" style="font-weight: 600;">Voir le détail</a>';
+
+                $html .= '<div class="notif-profile-actions">';
+                $html .= '<a href="/notifications/view/' . htmlspecialchars($nidEnc) . '" class="notif-link notif-profile-link">Lire la notification</a>';
                 if (!empty($data['url'])) {
                     $u = (string) $data['url'];
-                    $lbl = ($u === '/admin' || $u === '/admin/') ? 'Tableau de bord' : 'Ouvrir le lien';
-                    $html .= '<a href="' . htmlspecialchars($u) . '" class="notif-external-link" style="font-size: 0.85em; color: #64748b; text-decoration: underline;">' . $lbl . ' <i class="fa-solid fa-arrow-up-right-from-square"></i></a>';
+                    $lbl = ($u === '/admin' || $u === '/admin/') ? 'Tableau de bord' : 'Ouvrir le lien associé';
+                    $html .= '<a href="' . htmlspecialchars($u) . '" class="notif-external-link">' . $lbl . ' <i class="fa-solid fa-arrow-up-right-from-square"></i></a>';
                 }
                 $html .= '</div>';
                 $html .= '</div>';
-                
+
                 $html .= '<div class="notif-meta notif-profile-meta">';
                 $createdAt = $notif['created_at'] ?? null;
                 $html .= '<span class="notif-profile-date">' . ($createdAt ? date('d/m/Y H:i', strtotime($createdAt)) : '—') . '</span>';
 
-                
                 if ($isUnread) {
-                    $html .= '<button class="mark-read notif-profile-read-btn" data-id="' . htmlspecialchars((string) $notif['id']) . '" data-token="' . \Core\Security\Csrf::token() . '">Lue</button>';
+                    $html .= '<button class="mark-read notif-profile-read-btn" data-id="' . htmlspecialchars($nidRaw) . '" data-token="' . \Core\Security\Csrf::token() . '">Lue</button>';
                 }
                 $html .= '</div>';
                 $html .= '</div>';
@@ -631,7 +639,6 @@ namespace {
 
         $html .= '</div></div>';
 
-        // Add AJAX script for "Mark as read" buttons
         $html .= '<script>
         (function() {
             document.querySelectorAll("#tab-notifications .mark-read").forEach(btn => {
@@ -640,18 +647,17 @@ namespace {
                     const id = this.dataset.id;
                     const token = this.dataset.token;
                     const card = document.getElementById("profile-notif-" + id);
-                    
+
                     if (card) {
                         card.classList.remove("unread");
-                        card.style.opacity = "0.7";
                         this.remove();
                     }
-                    
+
                     const formData = new FormData();
                     formData.append("id", id);
                     formData.append("token", token);
-                    
-                    fetch("/notifications/mark-read/" + id, {
+
+                    fetch("/notifications/mark-read/" + encodeURIComponent(id), {
                         method: "POST",
                         headers: { "X-Requested-With": "XMLHttpRequest" },
                         body: formData
@@ -674,13 +680,13 @@ namespace {
      */
     function notificationsMarkAsReadExternal(array $data): void
     {
-        $userId = $data['user_id'] ?? 0;
-        $externalId = $data['external_id'] ?? '';
-        
-        if ($userId > 0 && !empty($externalId)) {
+        $userId = trim((string) ($data['user_id'] ?? ''));
+        $externalId = (string) ($data['external_id'] ?? '');
+
+        if ($userId !== '' && $userId !== '0' && $externalId !== '') {
             require_once PLUGINS . 'notifications/entities/NotificationManager.php';
             $manager = new \Notifications\Entities\NotificationManager();
-            $manager->markAsReadByExternalId((int)$userId, (string)$externalId);
+            $manager->markAsReadByExternalId($userId, $externalId);
         }
     }
 }

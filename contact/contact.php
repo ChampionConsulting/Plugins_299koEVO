@@ -260,3 +260,12 @@ function contactOnMessageReceived(array $data): void
 }
 
 // Hooks are now registered in hooks.json
+
+if (class_exists('\\Core\\Core')) {
+    \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+        if (is_object($registry) && method_exists($registry, 'register')) {
+            require_once __DIR__ . '/src/Blocks/ContactBoxBlock.php';
+            $registry->register(new \Contact\Blocks\ContactBoxBlock());
+        }
+    });
+}

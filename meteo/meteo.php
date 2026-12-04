@@ -143,7 +143,10 @@ namespace Meteo {
             $router = \Core\Router\Router::getInstance();
             $tpl = new \Template\Template($templateFile);
             $tpl->set('apiCurrentUrl', $router->generate('meteo-api-current'));
-            $tpl->set('defaultCity', !empty($city) ? $city : ($plugin->getConfigVal('defaultCity') ?? 'Bourges'));
+            $territory = \Core\Core::getInstance()->getTerritory();
+            $fallbackCity = $territory['city'] !== '' ? $territory['city'] : 'Paris';
+            $cfgCity = trim((string) ($plugin->getConfigVal('defaultCity') ?? ''));
+            $tpl->set('defaultCity', !empty($city) ? $city : ($cfgCity !== '' ? $cfgCity : $fallbackCity));
             $tpl->set('defaultCountry', !empty($country) ? $country : ($plugin->getConfigVal('defaultCountry') ?? 'FR'));
 
             return $tpl->output();
@@ -301,5 +304,14 @@ namespace {
     function meteoNotificationsCollect(array $data): array
     {
         return \Meteo\Hooks::notificationsCollect($data);
+    }
+
+    if (class_exists('\\Core\\Core')) {
+        \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+            if (is_object($registry) && method_exists($registry, 'register')) {
+                require_once __DIR__ . '/src/Blocks/MeteoWidgetBlock.php';
+                $registry->register(new \Meteo\Blocks\MeteoWidgetBlock());
+            }
+        });
     }
 }

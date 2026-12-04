@@ -31,7 +31,7 @@
                     <div><strong>{{ order.getCustomerName() }}</strong></div>
                     <small style="color: var(--adm-text-muted, #64748b);">{{ order.getCustomerEmail() }}</small>
                 </td>
-                <td><strong style="color: var(--evo-accent, #2563eb);">{{ order.getTotal() }} €</strong></td>
+                <td><strong style="color: var(--mu-primary, #2563eb);">{{ order.getTotal() }} €</strong></td>
                 <td><span style="font-size: 0.85rem;">{{ order.getPaymentMethodLabel() }}</span></td>
                 <td>
                     <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 0.82rem; font-weight: 600; background: rgba(37, 99, 235, 0.12); color: #2563eb;">

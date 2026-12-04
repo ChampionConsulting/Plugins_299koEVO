@@ -11,9 +11,8 @@ class Notification extends JsonActiveRecord
     protected static string $tableName = 'notifications';
     protected static string $filePath = DATA_PLUGIN . 'notifications/notifications.json';
     protected static string $primaryKey = 'id';
-    
+
     protected static array $casts = [
-        'user_id' => 'integer',
         'is_read' => 'boolean',
         'priority' => 'integer',
         'data' => 'array',

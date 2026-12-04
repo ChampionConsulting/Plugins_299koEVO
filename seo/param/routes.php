@@ -15,3 +15,5 @@ $router->map('GET', '/admin/seo[/?]', 'SEOAdminController#home', 'seo-admin-home
 $router->map('POST', '/admin/seo/save[/?]', 'SEOAdminController#save', 'seo-admin-save');
 $router->map('POST', '/admin/seo/generate-sitemap[/?]', 'SEOAdminController#generateSitemap', 'seo-admin-generate-sitemap');
 $router->map('POST', '/admin/seo/delete-redirect/[i:id][/?]', 'SEOAdminController#deleteRedirect', 'seo-admin-delete-redirect');
+$router->map('POST', '/admin/seo/save-pillar[/?]', 'SEOAdminController#savePillar', 'seo-admin-save-pillar');
+$router->map('POST', '/admin/seo/delete-pillar[/?]', 'SEOAdminController#deletePillar', 'seo-admin-delete-pillar');

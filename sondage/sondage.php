@@ -169,6 +169,13 @@ function sondageSearchResultsHook(array $data): array
     return $data;
 }
 
+if (class_exists('\\Core\\Core')) {
+    \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+        require_once __DIR__ . '/entities/ActivePollBlock.php';
+        $registry->register(new \Sondage\Entities\ActivePollBlock());
+    });
+}
+
 /**
  * Hook: Injecte le CSS public pour le mode sombre
  */
@@ -368,6 +375,13 @@ function sondageGetStats(array $data): array
         // Ignorer
     }
     return $data;
+}
+
+if (class_exists('\\Core\\Core')) {
+    \Core\Core::getInstance()->addHook('homebuilder:register-blocks', function ($registry) {
+        require_once __DIR__ . '/entities/ActivePollBlock.php';
+        $registry->register(new \Sondage\Entities\ActivePollBlock());
+    });
 }
 
 

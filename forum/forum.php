@@ -86,7 +86,7 @@ class Hooks
                 $stats[] = [
                     'label' => 'Sujets sur le Forum',
                     'value' => $topicCount,
-                    'color' => 'var(--evo-accent)',
+                    'color' => 'var(--mu-primary)',
                     'icon' => 'fa-solid fa-comments'
                 ];
             }
@@ -95,7 +95,7 @@ class Hooks
                 $stats[] = [
                     'label' => 'Messages sur le Forum',
                     'value' => $postCount,
-                    'color' => 'var(--evo-info)',
+                    'color' => 'var(--mu-info)',
                     'icon' => 'fa-solid fa-comment'
                 ];
             }

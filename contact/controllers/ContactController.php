@@ -55,6 +55,9 @@ class ContactController extends PublicController
         $tpl->set('email', $_POST['email'] ?? $defaultEmail);
         $incomingMessage = $_POST['message'] ?? ($_GET['message'] ?? '');
         $incomingTopic = $_POST['topic'] ?? ($_GET['topic'] ?? ($_GET['subject'] ?? ''));
+        if (!empty($_GET['subject']) || !empty($_GET['topic'])) {
+            $this->core->addMeta('<meta name="robots" content="noindex, follow" />');
+        }
         if ($incomingTopic !== '' && !empty($incomingMessage) && strpos($incomingMessage, $incomingTopic) === false) {
             $incomingMessage = "Objet : " . htmlspecialchars($incomingTopic) . "\n\n" . $incomingMessage;
         } elseif ($incomingTopic !== '' && empty($incomingMessage)) {

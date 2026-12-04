@@ -216,11 +216,11 @@
 
         <!-- Instructions Card -->
         <div class="evo-guide-card">
-            <p style="margin: 0 0 10px 0; font-weight: 700; color: var(--evo-text, #1e293b);">
+            <p style="margin: 0 0 10px 0; font-weight: 700; color: var(--mu-color, #1e293b);">
                 <i class="fa-solid fa-gamepad"></i> <span id="arcade-guide-title">Guide du Jeu</span>
             </p>
-            <p id="arcade-guide-text" style="margin: 0 0 10px 0; font-size: 0.86rem; line-height: 1.45; color: var(--evo-text, #334155);"></p>
-            <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--evo-text-muted, #475569);">
+            <p id="arcade-guide-text" style="margin: 0 0 10px 0; font-size: 0.86rem; line-height: 1.45; color: var(--mu-color, #334155);"></p>
+            <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--mu-muted-color, #475569);">
                 <li><span class="evo-guide-kbd">Flèches</span> ou <span class="evo-guide-kbd">ZQSD</span> : Déplacements</li>
                 <li><span class="evo-guide-kbd">Espace</span> : Saut (Donkey Kong) / Rotation (Tetris)</li>
                 <li><span class="evo-guide-kbd">P</span> : Mettre en pause</li>

@@ -10,14 +10,18 @@ class NotificationManager
 {
     public function __construct()
     {
-        // Plus besoin de PDO ici, le Storage s'en occupe via Notification::class
+        // Le Storage s'en occupe via Notification::class
+    }
+
+    public static function sameUserId($a, $b): bool
+    {
+        $sa = trim((string) $a);
+        $sb = trim((string) $b);
+        return $sa !== '' && $sa !== '0' && $sa === $sb;
     }
 
     /**
      * Crée une ou plusieurs notifications en chunk
-     * 
-     * @param array $notifications Tableau de tableaux associatifs
-     * @return int Nombre de notifications créées
      */
     public function createBulk(array $notifications): int
     {
@@ -32,11 +36,11 @@ class NotificationManager
                 $notif = new Notification($notifData);
                 if ($notif->save()) {
                     $count++;
-                    // Dispatcher les notifications externes si nécessaire (Email/Push)
-                    if (($notifData['user_id'] ?? 0) > 0) {
+                    $uid = trim((string) ($notifData['user_id'] ?? ''));
+                    if ($uid !== '' && $uid !== '0') {
                         $this->dispatchNotification(
-                            $notifData['user_id'], 
-                            $notifData['type'], 
+                            $notifData['user_id'],
+                            $notifData['type'],
                             $notifData['data']
                         );
                     }
@@ -62,12 +66,14 @@ class NotificationManager
         ?string $externalId = null
     ): bool {
         if ($externalId !== null && $externalId !== '') {
-            $existing = Notification::query()
-                ->where('user_id', '=', (int) $userId)
+            $candidates = Notification::query()
                 ->where('external_id', '=', (string) $externalId)
-                ->first();
-            if ($existing) {
-                return false;
+                ->get();
+            foreach ($candidates as $existing) {
+                $eUid = $existing->attributes['user_id'] ?? $existing->user_id ?? '';
+                if ((string) $userId === '0' ? ((string) $eUid === '0') : self::sameUserId($eUid, $userId)) {
+                    return false;
+                }
             }
         }
 
@@ -94,12 +100,10 @@ class NotificationManager
             return;
         }
 
-        // Email
         if ($user->attributes['notif_email'] ?? false) {
             $this->sendEmailNotification($user, $type, $data);
         }
 
-        // Push
         if ($user->attributes['notif_push'] ?? false) {
             $this->sendPushNotification($user, $type, $data);
         }
@@ -128,19 +132,24 @@ class NotificationManager
         $core = \Core\Core::getInstance();
         $siteName = $core->getConfigVal('siteName');
         $to = $user->attributes['email'] ?? ($user->email ?? '');
-        if (empty($to)) return;
+        if (empty($to)) {
+            return;
+        }
 
         $title = self::formatTitle($type, $data);
         $username = $user->attributes['username'] ?? ($user->username() ?? '');
         $subject = "[$siteName] " . $title;
         $body = "Bonjour " . $username . ",\n\n" . $title . "\n\n";
-        
+        if (!empty($data['message'])) {
+            $body .= $data['message'] . "\n\n";
+        }
+
         if (!empty($data['url'])) {
             $siteUrl = rtrim((string) $core->getConfigVal('siteUrl'), '/');
             $url = (strpos($data['url'], 'http') === 0) ? $data['url'] : $siteUrl . '/' . ltrim($data['url'], '/');
             $body .= "Voir : " . $url . "\n\n";
         }
-        
+
         $body .= "Cordialement,\nL'équipe " . $siteName;
 
         try {
@@ -160,14 +169,22 @@ class NotificationManager
 
     public function getUserNotifications($userId, bool $onlyUnread = false, int $limit = 50): array
     {
+        $uid = trim((string) $userId);
+        if ($uid === '' || $uid === '0') {
+            return [];
+        }
+
         $results = Notification::query()
-            ->where('user_id', '=', (int) $userId)
             ->orderBy('created_at', 'DESC')
             ->get();
 
         $output = [];
         foreach ($results as $notif) {
             $attrs = $notif->attributes;
+            $rowUid = $attrs['user_id'] ?? $notif->user_id ?? '';
+            if (!self::sameUserId($rowUid, $uid)) {
+                continue;
+            }
             $isRead = !empty($attrs['is_read']) || !empty($attrs['read_at']);
             if ($onlyUnread && $isRead) {
                 continue;
@@ -191,11 +208,13 @@ class NotificationManager
 
     public function getNotification(int|string $notificationId, $userId): ?array
     {
-        if ($notificationId === '' || $notificationId === 0 || $notificationId === '0') {
+        $nid = trim((string) $notificationId);
+        $uid = trim((string) $userId);
+        if ($nid === '' || $nid === '0' || $uid === '' || $uid === '0') {
             return null;
         }
-        $notif = Notification::findPK($notificationId);
-        if (!$notif || (int) ($notif->attributes['user_id'] ?? $notif->user_id ?? 0) !== (int) $userId) {
+        $notif = Notification::findPK($nid);
+        if (!$notif || !self::sameUserId($notif->attributes['user_id'] ?? $notif->user_id ?? '', $uid)) {
             return null;
         }
         $attrs = $notif->attributes;
@@ -214,12 +233,17 @@ class NotificationManager
 
     public function getUnreadCount($userId): int
     {
-        $results = Notification::query()
-            ->where('user_id', '=', (int) $userId)
-            ->get();
+        $uid = trim((string) $userId);
+        if ($uid === '' || $uid === '0') {
+            return 0;
+        }
+        $results = Notification::query()->get();
         $count = 0;
         foreach ($results as $notif) {
             $attrs = $notif->attributes;
+            if (!self::sameUserId($attrs['user_id'] ?? $notif->user_id ?? '', $uid)) {
+                continue;
+            }
             if (empty($attrs['is_read']) && empty($attrs['read_at'])) {
                 $count++;
             }
@@ -229,11 +253,13 @@ class NotificationManager
 
     public function markAsRead(int|string $notificationId, $userId): bool
     {
-        if ($notificationId === '' || $notificationId === 0 || $notificationId === '0') {
+        $nid = trim((string) $notificationId);
+        $uid = trim((string) $userId);
+        if ($nid === '' || $nid === '0' || $uid === '' || $uid === '0') {
             return false;
         }
-        $notif = Notification::findPK($notificationId);
-        if ($notif && (int) ($notif->attributes['user_id'] ?? $notif->user_id ?? 0) === (int) $userId) {
+        $notif = Notification::findPK($nid);
+        if ($notif && self::sameUserId($notif->attributes['user_id'] ?? $notif->user_id ?? '', $uid)) {
             $notif->is_read = true;
             $notif->read_at = date('Y-m-d H:i:s');
             return $notif->save();
@@ -243,10 +269,17 @@ class NotificationManager
 
     public function markAllAsRead($userId): bool
     {
-        $notifs = Notification::query()->where('user_id', '=', (int) $userId)->get();
+        $uid = trim((string) $userId);
+        if ($uid === '' || $uid === '0') {
+            return false;
+        }
+        $notifs = Notification::query()->get();
         Notification::beginTransaction();
         foreach ($notifs as $notif) {
             $attrs = $notif->attributes;
+            if (!self::sameUserId($attrs['user_id'] ?? $notif->user_id ?? '', $uid)) {
+                continue;
+            }
             if (!empty($attrs['is_read']) && !empty($attrs['read_at'])) {
                 continue;
             }
@@ -258,17 +291,26 @@ class NotificationManager
     }
 
     /**
-     * Marque les notifications comme lues via un ID externe (ex: ID du message)
+     * Marque les notifications comme lues via un ID externe
      */
-    public function markAsReadByExternalId(int $userId, string $externalId): void
+    public function markAsReadByExternalId(int|string $userId, string $externalId): void
     {
+        $uid = trim((string) $userId);
+        if ($uid === '' || $uid === '0' || $externalId === '') {
+            return;
+        }
         $notifs = Notification::query()
-            ->where('user_id', '=', $userId)
             ->where('external_id', '=', $externalId)
-            ->where('is_read', '=', false)
             ->get();
-        
+
         foreach ($notifs as $notif) {
+            $attrs = $notif->attributes;
+            if (!self::sameUserId($attrs['user_id'] ?? $notif->user_id ?? '', $uid)) {
+                continue;
+            }
+            if (!empty($attrs['is_read'])) {
+                continue;
+            }
             $notif->is_read = true;
             $notif->read_at = date('Y-m-d H:i:s');
             $notif->save();

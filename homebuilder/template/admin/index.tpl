@@ -1,25 +1,25 @@
 <section class="homebuilder-dashboard">
-    <!-- En-tête avec barre d'actions & sélecteur universel de page -->
+    <!-- En-tête Studio Pleine Largeur -->
     <header class="hb-topbar">
         <div class="hb-title-group">
+            <a href="/admin" class="button secondary small" title="Retour à l'administration"><i class="fa-solid fa-arrow-left"></i></a>
             <h2>
-                <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--evo-primary, #0ea5e9);"></i>
-                Constructeur Visuel de Pages &amp; Sections
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--mu-primary, #2563eb);"></i>
+                HomeBuilder
             </h2>
-            <p class="hb-subtitle">
-                Composez vos pages par blocs réutilisables sans coder : sélectionnez vos sections, réorganisez-les et personnalisez vos textes en direct.
-            </p>
             <div class="hb-target-bar">
-                <label for="hbTargetSelect">Page en cours d'édition :</label>
-                <select id="hbTargetSelect" onchange="window.location.href='{{ ROUTER.generate('admin-homebuilder') }}?target=' + encodeURIComponent(this.value);" class="hb-target-dropdown">
+                <select id="hbTargetSelect" aria-label="Page en cours d'édition" onchange="window.location.href='{{ ROUTER.generate('admin-homebuilder') }}?target=' + encodeURIComponent(this.value);" class="hb-target-dropdown">
                     {% FOR t IN availableTargets %}
                         <option value="{{ t.key }}" {% IF t.key == currentTarget %}selected{% ENDIF %}>{{ t.label }}</option>
                     {% ENDFOR %}
                 </select>
+                <button type="button" id="hbToggleNewPageBtn" class="button secondary small" title="Créer une nouvelle page">
+                    <i class="fa-solid fa-file-circle-plus"></i> + Page
+                </button>
                 <form method="post" action="{{ createPageUrl }}" class="hb-newpage-inline-form">
                     <input type="hidden" name="_csrf" value="{{ _csrfToken }}" />
                     <input type="text" name="page_name" maxlength="120" required placeholder="Nom de la nouvelle page..." class="hb-newpage-input" />
-                    <button type="submit" class="button primary small hb-btn-create"><i class="fa-solid fa-plus"></i> Créer</button>
+                    <button type="submit" class="button primary small hb-btn-create"><i class="fa-solid fa-check"></i> Créer</button>
                 </form>
             </div>
         </div>
@@ -27,14 +27,17 @@
             {% IF hasBlocks %}
             <span class="hb-stats-pill">
                 <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
-                <span id="hbActiveCount">{{ activeCount }}</span> / {{ totalBlocks }} sections actives
+                <span id="hbActiveCount">{{ activeCount }}</span>/{{ totalBlocks }}
             </span>
             {% ENDIF %}
-            <a href="{{ siteHomeUrl }}" target="_blank" rel="noopener" class="button secondary hb-btn-preview" title="Ouvrir la page dans un nouvel onglet">
+            <button type="button" id="hbOpenPresetsTopBtn" class="button secondary small" title="Modèles de sections prêts à l'emploi">
+                <i class="fa-solid fa-wand-magic"></i> Modèles prêts ({{ sectionPresets.length }})
+            </button>
+            <a href="{{ siteHomeUrl }}" target="_blank" rel="noopener" class="button secondary small hb-btn-preview" title="Ouvrir la page dans un nouvel onglet">
                 <i class="fa-regular fa-eye"></i> Voir le site
             </a>
-            <button type="button" id="hbOpenCatalogBtn" class="button primary hb-btn-add">
-                <i class="fa-solid fa-plus"></i> Modèle avancé
+            <button type="button" id="hbOpenCatalogBtn" class="button primary small hb-btn-add">
+                <i class="fa-solid fa-plus"></i> Ajouter une section
             </button>
         </div>
     </header>
@@ -97,9 +100,15 @@
                             <a href="{{ block.editUrl }}" class="hb-mini-btn" title="Modifier les contenus">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
-                            <a href="{{ block.stylesUrl }}" class="hb-mini-btn hb-mini-design" title="Styles & Design">
+                            <a href="{{ block.stylesUrl }}" class="hb-mini-btn hb-mini-design" title="Styles & Design (Grille boutons)">
                                 <i class="fa-solid fa-palette"></i>
                             </a>
+                            <form method="POST" action="{{ block.duplicateUrl }}" style="display: inline; margin: 0;">
+                                <input type="hidden" name="_csrf" value="{{ _csrfToken }}" />
+                                <button type="submit" class="hb-mini-btn" title="Dupliquer cette section">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </form>
                             <form method="POST" action="{{ block.deleteUrl }}" style="display: inline; margin: 0;">
                                 <input type="hidden" name="_csrf" value="{{ _csrfToken }}" />
                                 <button type="submit" class="hb-mini-btn hb-mini-del" onclick="return confirm('Supprimer définitivement cette section ?')" title="Supprimer">
@@ -191,8 +200,8 @@
         <div class="hb-modal-dialog">
             <div class="hb-modal-header">
                 <div class="hb-modal-title">
-                    <i class="fa-solid fa-cubes" style="color: var(--evo-primary, #0ea5e9);"></i>
-                    <h3>Ajouter une section avancée</h3>
+                    <i class="fa-solid fa-cubes" style="color: var(--mu-primary, #2563eb);"></i>
+                    <h3>Bibliothèque de sections — Ajouter un bloc</h3>
                 </div>
                 <button type="button" id="hbCloseCatalogBtn" class="hb-modal-close" aria-label="Fermer">
                     <i class="fa-solid fa-xmark"></i>
@@ -347,10 +356,10 @@ body:has(#content.homebuilder-admin) #adminNav.adm-nav {
     font-weight: 600;
 }
 
-/* 3. Layout Grid : Sidebar compacte 330px / Espace maximal pour l'aperçu */
+/* 3. Layout Grid : Sidebar lisible 360px / Espace maximal pour l'aperçu */
 .hb-builder-layout {
     display: grid;
-    grid-template-columns: 330px minmax(0, 1fr);
+    grid-template-columns: 360px minmax(0, 1fr);
     gap: 16px;
     align-items: start;
     width: 100%;
@@ -432,9 +441,10 @@ body:has(#content.homebuilder-admin) #adminNav.adm-nav {
 
 .hb-section-card {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 10px 11px;
     background: var(--cb-bg-alt, #f8fafc);
     border: 1px solid var(--cb-border, #e2e8f0);
     border-radius: 10px;
@@ -572,7 +582,12 @@ body:has(#content.homebuilder-admin) #adminNav.adm-nav {
 .hb-card-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: flex-end;
+    gap: 6px;
+    flex: 1 0 100%;
+    padding-top: 6px;
+    margin-top: 2px;
+    border-top: 1px dashed var(--cb-border, #e2e8f0);
 }
 
 .hb-mini-btn {
@@ -1195,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!doc || !doc.body) return;
         updatePreviewScale();
 
-        const stack = doc.querySelector('.evo-pb-sections-stack, .homepage-container');
+        const stack = doc.querySelector('.homebuilder-sections-stack, .homepage-container');
         if (!stack) return;
 
         if (pendingScroll) {
@@ -1363,3 +1378,46 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+<style>
+/* === HOMEBUILDER LISTE : STUDIO PLEIN ÉCRAN + BIBLIOTHÈQUE VISUELLE === */
+body.evo-studio-fullscreen-active #header.adm-topbar,
+body.evo-studio-fullscreen-active .adm-page-header,
+body.evo-studio-fullscreen-active #alert-msg,
+body.evo-studio-fullscreen-active #container > :not(#body),
+body:has(section.hb-index-fullscreen) #header.adm-topbar,
+body:has(section.hb-index-fullscreen) .adm-page-header { display: none; }
+
+section.hb-index-fullscreen {
+    position: fixed; inset: 0; z-index: 1070; margin: 0; padding: 0;
+    background: #f1f5f9; color: #0f172a;
+    display: flex; flex-direction: column; overflow: hidden;
+}
+section.hb-index-fullscreen .hb-topbar {
+    height: 56px; flex: 0 0 56px; margin: 0; padding: 0 14px;
+    background: #ffffff; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; z-index: 30;
+}
+section.hb-index-fullscreen .hb-title-group { display: inline-flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
+section.hb-index-fullscreen .hb-title-group h2 { margin: 0; font-size: 0.96rem; white-space: nowrap; }
+section.hb-index-fullscreen .hb-target-bar { display: inline-flex; align-items: center; gap: 6px; margin: 0; position: relative; }
+section.hb-index-fullscreen .hb-target-dropdown { max-width: 240px; padding: 5px 8px; font-size: 0.8rem; margin: 0; }
+section.hb-index-fullscreen .hb-newpage-inline-form { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; box-shadow: 0 12px 28px rgba(15,23,42,0.18); gap: 6px; }
+section.hb-index-fullscreen .hb-newpage-inline-form.is-open { display: flex; align-items: center; }
+section.hb-index-fullscreen .hb-actions-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+section.hb-index-fullscreen .hb-builder-layout { position: relative; flex: 1 1 auto; display: block; height: calc(100vh - 56px); overflow: hidden; }
+section.hb-index-fullscreen .hb-preview-panel { position: absolute; inset: 0; top: 0; height: 100%; border: 0; border-radius: 0; z-index: 1; }
+section.hb-index-fullscreen .hb-builder-sidebar {
+    position: absolute; top: 12px; left: 12px; bottom: 12px; max-height: none; width: min(390px, calc(100vw - 24px));
+    z-index: 15; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 14px;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.24); padding: 14px; overflow-y: auto;
+    transition: transform .22s cubic-bezier(.16,1,.3,1), opacity .18s;
+}
+section.hb-index-fullscreen.is-drawer-hidden .hb-builder-sidebar { transform: translateX(-110%); opacity: 0; pointer-events: none; }
+.hb-drawer-mini-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; font-weight: 700; font-size: 0.86rem; }
+.hb-drawer-close-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.hb-section-card.is-selected-preview { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.22); }
+.hb-modal-cats-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.hb-cat-svg-thumb { width: 78px; height: 46px; flex-shrink: 0; border-radius: 7px; background: #f1f5f9; color: #2563eb; display: flex; align-items: center; justify-content: center; padding: 3px; }
+.hb-cat-svg-thumb svg { width: 100%; height: 100%; }
+</style>
+<script src="/plugin/homebuilder/template/admin/index-studio.js?v=20261203a" defer></script>

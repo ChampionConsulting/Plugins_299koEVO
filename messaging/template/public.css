@@ -1,6 +1,6 @@
 /**
  * Messaging Plugin - Public Styles
- * Uses 299koEVO theme variables (--evo-*) with fallbacks.
+ * Uses 299koEVO theme variables (--mu-*) with fallbacks.
  */
 
 .messaging-inbox header,
@@ -24,11 +24,11 @@
 .messaging-section-title {
     margin-bottom: 1rem;
     padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--evo-accent, #4f46e5);
+    border-bottom: 2px solid var(--mu-primary);
 }
 
 .messaging-section-title--success {
-    border-bottom-color: var(--evo-success, var(--success-color, #10b981));
+    border-bottom-color: var(--mu-success);
 }
 
 .messaging-list {
@@ -40,22 +40,22 @@
 .messaging-item {
     display: block;
     padding: 1rem;
-    background: var(--evo-card-bg, var(--section-head-bg-color, #ffffff));
-    border: 1px solid var(--evo-border, var(--form-border-color, #e2e8f0));
-    border-radius: var(--evo-radius-md, 8px);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     text-decoration: none;
-    color: var(--evo-text, inherit);
+    color: var(--mu-color, inherit);
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .messaging-item:hover {
     transform: translateY(-2px);
-    box-shadow: var(--evo-shadow-sm, 0 4px 12px rgba(0, 0, 0, 0.05));
+    box-shadow: var(--mu-card-box-shadow);
 }
 
 .messaging-item--unread {
-    background: var(--evo-surface-2, var(--info-bg-color, #eff6ff));
-    border-left: 4px solid var(--evo-accent, #4f46e5);
+    background: var(--mu-background-color);
+    border-left: 4px solid var(--mu-primary);
     font-weight: bold;
 }
 
@@ -68,25 +68,25 @@
 }
 
 .messaging-badge--new {
-    background: var(--evo-accent, #4f46e5);
+    background: var(--mu-primary);
 }
 
 .messaging-badge--read {
-    background: var(--evo-success, var(--success-color, #10b981));
+    background: var(--mu-success);
 }
 
 .messaging-badge--pending {
-    background: var(--evo-warning, var(--warning-color, #f59e0b));
+    background: var(--mu-warning);
     color: #ffffff;
 }
 
 .messaging-empty-state {
     text-align: center;
     padding: 2.5rem;
-    color: var(--evo-text-muted, var(--font-secondary, #64748b));
-    background: var(--evo-card-bg, var(--section-bg-color, #ffffff));
-    border-radius: var(--evo-radius-md, 8px);
-    border: 1px solid var(--evo-border, var(--form-border-color, #e2e8f0));
+    color: var(--mu-muted-color);
+    background: var(--mu-card-background-color);
+    border-radius: var(--mu-border-radius);
+    border: 1px solid var(--mu-border-color);
 }
 
 .messaging-empty-state i {
@@ -99,10 +99,10 @@
 /* Compose form */
 .messaging-form-container {
     max-width: 800px;
-    background: var(--evo-card-bg, var(--section-bg-color, #ffffff));
-    border: 1px solid var(--evo-border, var(--form-border-color, #e2e8f0));
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
     padding: 2rem;
-    border-radius: var(--evo-radius-md, 8px);
+    border-radius: var(--mu-border-radius);
 }
 
 .messaging-form-group {
@@ -110,25 +110,25 @@
 }
 
 .messaging-input-disabled {
-    background: var(--evo-surface-2, var(--section-head-bg-color, #f8fafc));
+    background: var(--mu-background-color);
     cursor: not-allowed;
-    color: var(--evo-text-muted, var(--font-secondary, #64748b));
+    color: var(--mu-muted-color);
 }
 
 /* Read page */
 .messaging-read__card {
-    background: var(--evo-card-bg, var(--section-bg-color, #ffffff));
-    border: 1px solid var(--evo-border, var(--form-border-color, #e2e8f0));
-    border-radius: var(--evo-radius-md, 8px);
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     overflow: hidden;
     padding: 1.5rem;
     margin-bottom: 2rem;
 }
 
 .messaging-read__header {
-    background: var(--evo-surface-2, var(--section-head-bg-color, #f8fafc));
+    background: var(--mu-background-color);
     padding: 1.5rem;
-    border-bottom: 1px solid var(--evo-border, var(--form-border-color, #e2e8f0));
+    border-bottom: 1px solid var(--mu-border-color);
 }
 
 .messaging-read__content {
@@ -174,8 +174,8 @@
 }
 
 .messaging-unread-badge {
-    background: var(--evo-danger, var(--alert-color, #ef4444));
-    color: var(--evo-accent-text, #ffffff);
+    background: var(--mu-error);
+    color: var(--mu-primary-inverse, #ffffff);
     padding: 0.5rem 1rem;
     border-radius: 20px;
     font-weight: bold;
@@ -197,7 +197,7 @@
 }
 
 .required-asterisk {
-    color: var(--evo-danger, var(--alert-color, #ef4444));
+    color: var(--mu-error);
 }
 
 .form-helper-text {
@@ -215,7 +215,7 @@
 
 .messaging-read__title {
     margin-top: 0;
-    color: var(--evo-accent, #4f46e5);
+    color: var(--mu-primary);
 }
 
 .messaging-read__text {
