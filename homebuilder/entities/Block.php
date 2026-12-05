@@ -413,9 +413,18 @@ class Block extends JsonActiveRecord
             $cls = 'button ' . $b['style'] . ($extraBtnClass !== '' ? (' ' . $extraBtnClass) : '');
             $targetAttr = $b['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
             $iconHtml = $b['icon'] !== '' ? '<i class="' . htmlspecialchars($b['icon'], ENT_QUOTES, 'UTF-8') . '"></i> ' : '';
+            $btnLabel = (string) $b['text'];
+            if ((str_contains($btnLabel, '{{latest_version}}') || str_contains($btnLabel, '[evo-latest-version]'))
+                && class_exists('\Core\Settings\ReleaseNotesRenderer')
+                && method_exists('\Core\Settings\ReleaseNotesRenderer', 'getLatestRelease')
+            ) {
+                $latest = \Core\Settings\ReleaseNotesRenderer::getLatestRelease();
+                $verTag = $latest['tag'] ?? (defined('VERSION') ? 'v' . ltrim((string)VERSION, 'vV') : '');
+                $btnLabel = str_replace(['{{latest_version}}', '[evo-latest-version]'], $verTag, $btnLabel);
+            }
             $slots[$col][] = '<a href="' . htmlspecialchars($b['url'], ENT_QUOTES, 'UTF-8') . '" class="' . $cls . '"' . $targetAttr
                 . ' data-hb-btn-id="' . htmlspecialchars($b['id'], ENT_QUOTES, 'UTF-8') . '">'
-                . $iconHtml . htmlspecialchars($b['text'], ENT_QUOTES, 'UTF-8') . '</a>';
+                . $iconHtml . htmlspecialchars($btnLabel, ENT_QUOTES, 'UTF-8') . '</a>';
         }
 
         $activeCols = array_keys(array_filter($slots, static fn ($list) => !empty($list)));
