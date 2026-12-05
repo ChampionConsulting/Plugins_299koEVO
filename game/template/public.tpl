@@ -17,6 +17,9 @@
         <button type="button" class="evo-arcade-tab {% IF activeGame == 'flappy' %}is-active{% ENDIF %}" data-game="flappy">
             <i class="fa-solid fa-feather"></i> <span>Flappy Bird</span>
         </button>
+        <button type="button" class="evo-arcade-tab {% IF activeGame == 'bomberman' %}is-active{% ENDIF %}" data-game="bomberman">
+            <i class="fa-solid fa-bomb"></i> <span>Bomberman</span>
+        </button>
     </nav>
 
     <!-- Main Screen & Controls Area ("Seulement l'écran visible") -->
@@ -69,6 +72,9 @@
                         </button>
                         <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'flappy' %}is-active{% ENDIF %}" data-game="flappy" role="menuitem">
                             <i class="fa-solid fa-feather"></i> <span>Flappy Bird HD</span>
+                        </button>
+                        <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'bomberman' %}is-active{% ENDIF %}" data-game="bomberman" role="menuitem">
+                            <i class="fa-solid fa-bomb"></i> <span>Bomberman Solo</span>
                         </button>
                         <a href="/" class="evo-arcade-drawer-item evo-arcade-drawer-exit" role="menuitem">
                             <i class="fa-solid fa-arrow-left"></i> <span>Retour au site</span>
@@ -168,6 +174,11 @@
                 <!-- 5. FLAPPY BIRD HD VIEWPORT -->
                 <div class="arcade-game-container" id="game-container-flappy" style="display: none;">
                     <canvas id="flappy-canvas" width="448" height="560" class="arcade-canvas"></canvas>
+                </div>
+
+                <!-- 6. BOMBERMAN SOLO VIEWPORT -->
+                <div class="arcade-game-container" id="game-container-bomberman" style="display: none;">
+                    <canvas id="bomberman-canvas" width="480" height="460" class="arcade-canvas"></canvas>
                 </div>
 
             </div>
@@ -325,4 +336,5 @@
 <script src="/plugin/game/assets/dkjr.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/pacman.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/flappy.js?v=1.3.0" defer></script>
+<script src="/plugin/game/assets/bomberman.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/arcade.js?v=1.3.0" defer></script>
