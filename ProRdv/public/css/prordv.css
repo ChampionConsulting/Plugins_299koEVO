@@ -37,7 +37,7 @@ html[data-theme="dark"] {
 }
 
 .prordv-agenda-wrapper {
-    max-width: 850px;
+    max-width: var(--container-max, 1200px);
 }
 
 .prordv-confirm-wrapper {

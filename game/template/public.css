@@ -36,7 +36,7 @@
 }
 
 .evo-game-wrapper {
-    max-width: 1140px;
+    max-width: var(--container-max, 1200px);
     margin: 20px auto;
     padding: 0 16px;
     display: grid;

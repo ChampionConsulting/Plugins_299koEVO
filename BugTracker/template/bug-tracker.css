@@ -4,7 +4,7 @@
 .BugTracker-form,
 .BugTracker-list,
 .BugTracker-view {
-    max-width: 900px;
+    max-width: var(--container-max, 1200px);
     margin: 0 auto;
     color: var(--mu-color);
 }
