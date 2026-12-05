@@ -10,10 +10,10 @@ class ProRdvHooks
 {
     /**
      * Hook poi:detail-actions
-     * Injecte les boutons adaptés aux rôles sur la fiche POI :
+     * Injecte les boutons d'administration / gestion RDV sur la fiche POI :
+     * - Pour le Pro/Propriétaire : Mon Agenda RDV
      * - Pour l'Admin : (A) Gérer RDV
-     * - Pour le Pro/Propriétaire : 📅 Mon Agenda RDV
-     * - Pour le Visiteur : 📅 Prendre Rendez-vous
+     * (Le bouton visiteur "Prendre RDV" est affiché dans l'onglet dédié via poi:detail-tabs)
      */
     public static function onPoiDetailActions($params): string
     {
@@ -36,23 +36,16 @@ class ProRdvHooks
 
         $html = '';
 
-        // 1. Bouton Public "Prendre Rendez-vous" (pour les clients)
-        if (!$isOwner) {
-            $html .= '<a href="/rdv/' . htmlspecialchars($commerce['slug']) . '" class="button-search button rdv-book-btn" style="background:#10b981;color:#fff;font-weight:600;" title="Prendre rendez-vous en ligne">'
-                   . '<i class="fa-solid fa-calendar-check"></i> <span class="button-text">Prendre RDV</span>'
-                   . '</a>';
-        }
-
-        // 2. Bouton Propriétaire / Pro "Mon Agenda RDV"
+        // 1. Bouton Propriétaire / Pro "Mon Agenda RDV"
         if ($isOwner) {
-            $html .= '<a href="/pro/rdv?poi_id=' . $poiId . '" class="button-search button rdv-pro-btn" style="background:#059669;color:#fff;" title="Consulter mon agenda et mes rendez-vous">'
-                   . '<i class="fa-solid fa-calendar-days"></i> <span class="button-text">📅 Mon Agenda RDV</span>'
+            $html .= '<a href="/pro/rdv?poi_id=' . $poiId . '" class="button-search button rdv-pro-btn" title="Consulter mon agenda et mes rendez-vous">'
+                   . '<i class="fa-solid fa-calendar-days"></i> <span class="button-text">Mon Agenda RDV</span>'
                    . '</a>';
         }
 
-        // 3. Bouton Admin "(A) Gérer RDV"
+        // 2. Bouton Admin "(A) Gérer RDV"
         if ($isAdmin && !$isOwner) {
-            $html .= '<a href="/admin/prordv/commerce/' . $commerce['id'] . '" class="button-search button rdv-admin-btn" style="background:#047857;color:#fff;" title="Superviser les rendez-vous de ce commerce">'
+            $html .= '<a href="/admin/prordv/commerce/' . $commerce['id'] . '" class="button-search button rdv-admin-btn" title="Superviser les rendez-vous de ce commerce">'
                    . '<i class="fa-solid fa-calendar-week"></i> <span class="button-text">(A) Gérer RDV</span>'
                    . '</a>';
         }
@@ -61,54 +54,56 @@ class ProRdvHooks
     }
 
     /**
-     * Hook poi:detail-tabs — Ajoute l'onglet Rendez-vous dans la navigation de la fiche
+     * Hook poi:detail-tabs — Ajoute l'onglet Prendre RDV dans la navigation de la fiche
      */
-    public static function onPoiDetailTabs($poi): void
+    public static function onPoiDetailTabs($poi): string
     {
-        if (!$poi) return;
+        if (!$poi) return '';
         $poiId = is_array($poi) ? ($poi['id'] ?? 0) : (property_exists($poi, 'id') ? $poi->id : 0);
-        if (!$poiId) return;
+        if (!$poiId) return '';
 
         $service = RdvService::getInstance();
         $commerce = $service->getCommerceByPoiId((int)$poiId);
-        if (!$commerce || empty($commerce['is_active'])) return;
+        if (!$commerce || empty($commerce['is_active'])) return '';
 
-        echo '<button type="button" class="detail-tab-button" role="tab" aria-selected="false" data-tab="rendez-vous">'
-           . '<i class="fa-solid fa-calendar-check" style="color: #10b981;"></i> <span>Rendez-vous</span>'
-           . '</button>';
+        return '<button type="button" class="detail-tab-button" role="tab" aria-selected="false" data-tab="rendez-vous">'
+             . '<i class="fa-solid fa-calendar-check"></i> <span>Prendre RDV</span>'
+             . '</button>';
     }
 
     /**
      * Hook poi:detail-tab-content — Injecte le widget de prise de RDV dans la fiche
      */
-    public static function onPoiDetailTabContent($poi): void
+    public static function onPoiDetailTabContent($poi): string
     {
-        if (!$poi) return;
+        if (!$poi) return '';
         $poiId = is_array($poi) ? ($poi['id'] ?? 0) : (property_exists($poi, 'id') ? $poi->id : 0);
-        if (!$poiId) return;
+        if (!$poiId) return '';
 
         $service = RdvService::getInstance();
         $commerce = $service->getCommerceByPoiId((int)$poiId);
-        if (!$commerce || empty($commerce['is_active'])) return;
+        if (!$commerce || empty($commerce['is_active'])) return '';
 
         $prestas = $service->getPrestations((int)$commerce['id']);
-        echo '<div class="detail-tab-pane" id="tab-rendez-vous" role="tabpanel" style="display:none;padding:20px 0;">'
-           . '<div style="background:#fff;border-radius:12px;padding:24px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.05);">'
-           . '<h3 style="font-size:1.25rem;font-weight:700;margin-top:0;margin-bottom:12px;color:#1e293b;">📅 Prendre rendez-vous chez ' . htmlspecialchars($commerce['nom']) . '</h3>'
-           . '<p style="color:#64748b;margin-bottom:18px;">Choisissez une prestation pour consulter les créneaux disponibles en direct :</p>'
-           . '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">';
+        $html = '<div class="detail-tab-pane" id="tab-rendez-vous" role="tabpanel">'
+              . '<section class="detail-section">'
+              . '<div class="header-section-detail"><h2><i class="fa-solid fa-calendar-check"></i> Prendre rendez-vous chez ' . htmlspecialchars($commerce['nom']) . '</h2></div>'
+              . '<p style="color: var(--mu-muted-color); margin-bottom: 18px;">Choisissez une prestation pour consulter les créneaux disponibles en direct :</p>'
+              . '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">';
 
         foreach ($prestas as $p) {
             $prix = $p['prix'] !== null ? ' • ' . (float)$p['prix'] . ' €' : '';
-            echo '<a href="/rdv/' . htmlspecialchars($commerce['slug']) . '?p=' . $p['id'] . '" class="btn" style="display:inline-block;padding:10px 16px;background:#10b981;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.95rem;">'
-               . htmlspecialchars($p['nom']) . ' (' . $p['duree_min'] . ' min' . $prix . ')'
-               . '</a>';
+            $html .= '<a href="/rdv/' . htmlspecialchars($commerce['slug']) . '?p=' . $p['id'] . '" class="button primary">'
+                   . htmlspecialchars($p['nom']) . ' (' . $p['duree_min'] . ' min' . $prix . ')'
+                   . '</a>';
         }
 
-        echo '</div>'
-           . '<p><a href="/rdv/' . htmlspecialchars($commerce['slug']) . '" style="color:#059669;font-weight:600;text-decoration:underline;">Ouvrir le module complet de réservation &rarr;</a></p>'
-           . '</div>'
-           . '</div>';
+        $html .= '</div>'
+               . '<p><a href="/rdv/' . htmlspecialchars($commerce['slug']) . '" class="button outline">Ouvrir le module complet de réservation &rarr;</a></p>'
+               . '</section>'
+               . '</div>';
+
+        return $html;
     }
 
     /**
