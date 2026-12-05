@@ -253,10 +253,48 @@
         return div.innerHTML;
     }
 
+    function syncFloatingPosition() {
+        const launcher = document.getElementById('vb-chat-launcher');
+        if (!launcher) return;
+        const topBtn = document.querySelector('#back-to-top, .floating-back-to-top, .back-to-top');
+        let rightOffset = 24;
+        if (topBtn) {
+            const style = window.getComputedStyle(topBtn);
+            const rect = topBtn.getBoundingClientRect();
+            const isNearBottomRight = rect.bottom > window.innerHeight - 150 && rect.right > window.innerWidth - 150;
+            if (style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0 && isNearBottomRight) {
+                rightOffset = Math.max(24, Math.round(window.innerWidth - rect.left + 12));
+            }
+        }
+        launcher.style.right = rightOffset + 'px';
+        const win = document.getElementById('vb-chat-window');
+        if (win) {
+            win.style.right = rightOffset + 'px';
+        }
+    }
+
+    function bindFloatingPositionObservers() {
+        syncFloatingPosition();
+        window.addEventListener('scroll', syncFloatingPosition, { passive: true });
+        window.addEventListener('resize', syncFloatingPosition, { passive: true });
+        document.body.addEventListener('htmx:afterSettle', syncFloatingPosition);
+        const topBtn = document.querySelector('#back-to-top, .floating-back-to-top, .back-to-top');
+        if (topBtn && typeof MutationObserver !== 'undefined') {
+            new MutationObserver(syncFloatingPosition).observe(topBtn, {
+                attributes: true,
+                attributeFilter: ['class', 'style']
+            });
+        }
+    }
+
     // Initialiser une fois le DOM prêt
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initDOM);
-    } else {
+    const bootLiveChat = function () {
         initDOM();
+        bindFloatingPositionObservers();
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootLiveChat);
+    } else {
+        bootLiveChat();
     }
 })();
