@@ -142,8 +142,9 @@
 
         // 3. Update Cabinet Header & Viewport
         const meta = GAME_META[game];
+        const shortTitles = { tetris: 'TETRIS', dk: 'DONKEY KONG', dkjr: 'DK JR.', pacman: 'PAC-MAN' };
         const titleBadge = $('arcade-title-badge');
-        if (titleBadge) titleBadge.textContent = meta.title;
+        if (titleBadge) titleBadge.textContent = shortTitles[game] || meta.title;
 
         const fpsBadge = $('arcade-fps');
         if (fpsBadge) fpsBadge.textContent = meta.fps;

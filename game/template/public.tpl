@@ -64,6 +64,9 @@
                         <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'pacman' %}is-active{% ENDIF %}" data-game="pacman" role="menuitem">
                             <i class="fa-solid fa-ghost"></i> <span>Pac-Man</span>
                         </button>
+                        <a href="/" class="evo-arcade-drawer-item evo-arcade-drawer-exit" role="menuitem">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Retour au site</span>
+                        </a>
                     </div>
                 </div>
                 <div class="evo-gb-screen-mini-actions">
