@@ -844,8 +844,12 @@
     margin-top: 14px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (pointer: coarse) {
     .evo-arcade-bar {
+        display: none;
+    }
+
+    .arcade-touch-bar {
         display: none;
     }
 
@@ -856,6 +860,37 @@
     .evo-arcade-menu-btn span,
     .evo-gb-fs-btn span {
         display: inline;
+    }
+
+    .evo-gb-main-screen-area {
+        min-height: calc(100dvh - 90px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .evo-gb-display-cabinet {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .evo-arcade-screen-viewport {
+        flex: 1;
+        min-height: 58dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .arcade-canvas {
+        max-height: 100%;
+        max-width: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
     }
 }
 

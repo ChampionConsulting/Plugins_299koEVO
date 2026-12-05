@@ -19,29 +19,29 @@
         tetris: {
             title: 'TETRIS • GAME BOY COLOR',
             fps: '59.73 Hz',
-            msg: 'Flèches = Déplacer · ↑ / Espace = Tourner · ↓ = Descente · Entrée / JOUER = Démarrer',
-            guide: 'Empile les tétrominos pour former des lignes complètes horizontales. Les lignes s\'effacent et rapportent des points ! Plus le niveau augmente, plus la chute s\'accélère.',
+            msg: 'Mobile : Glisser ← → ↓ = Bouger · Tap / ↑ = Tourner · Double-tap = Pause',
+            guide: 'Empile les tétrominos pour former des lignes complètes horizontales. Sur mobile : glisse le doigt pour déplacer ou descendre, tapote pour tourner !',
             hasPalette: true
         },
         dk: {
             title: 'DONKEY KONG • ARCADE 1981',
             fps: '60.00 Hz',
-            msg: '← → = Marcher · ↑ ↓ = Échelles · Espace / SAUT = Sauter · Entrée = Jouer',
-            guide: 'Incarne Mario ! Grimpe de poutre en poutre, monte aux échelles et saute par-dessus les tonneaux que Donkey Kong te lance pour secourir Pauline tout en haut.',
+            msg: 'Mobile : Glisser ← → ↑ ↓ = Marcher / Échelles · Tap = Sauter · Double-tap = Pause',
+            guide: 'Incarne Mario ! Glisse le doigt pour marcher ou monter aux échelles, et tapote l\'écran pour sauter par-dessus les tonneaux !',
             hasPalette: false
         },
         dkjr: {
             title: 'DONKEY KONG JR. • GAME & WATCH LCD',
             fps: 'LCD',
-            msg: '🐒 Junior (bas gauche) ➔ Grimpe aux lianes, esquive les crocodiles 🐊 et attrape la clé 🔑 !',
-            guide: 'Tu es Junior 🐒 en bas à gauche. Utilise ↑ / ↓ pour monter et descendre sur la liane, et ← / → pour sauter d\'une liane à l\'autre. Évite les crocodiles 🐊 et attrape la clé 🔑 en haut à droite pour délivrer Papa Kong 🦍 !',
+            msg: 'Mobile : Glisser ← → ↑ ↓ = Sauter / Grimper · Double-tap = Pause',
+            guide: 'Tu es Junior 🐒 en bas à gauche. Glisse ↑ / ↓ pour grimper aux lianes et ← / → pour sauter d\'une liane à l\'autre jusqu\'à la clé 🔑 !',
             hasPalette: false
         },
         pacman: {
             title: 'PAC-MAN • ARCADE 1980',
             fps: '60.00 Hz',
-            msg: 'Flèches ou ZQSD = Déplacer · Les tunnels sur les côtés te téléportent en face · P = Pause · Entrée = Jouer',
-            guide: 'Mange toutes les pac-gommes du labyrinthe en évitant les fantômes ! Emprunte les tunnels latéraux au milieu pour ressortir de l\'autre côté de l\'écran. Mange les grosses super-gommes pour faire fuir les fantômes et les croquer !',
+            msg: 'Mobile : Glisser ← → ↑ ↓ = Diriger Pac-Man · Double-tap = Pause',
+            guide: 'Mange toutes les pac-gommes en glissant le doigt dans la direction souhaitée ! Double-tap pour mettre en pause.',
             hasPalette: false
         }
     };
@@ -337,12 +337,13 @@
             });
         });
 
-        // 3. Gestes directs au doigt sur l'écran de jeu (Swipe & Tap)
+        // 3. Gestes directs au doigt sur l'écran de jeu (Swipe & Tap 100% tactile)
         const viewport = document.querySelector('.evo-arcade-screen-viewport');
         if (viewport) {
-            let startX = 0, startY = 0, lastStepX = 0, lastStepY = 0, startTime = 0;
+            let startX = 0, startY = 0, lastStepX = 0, lastStepY = 0, startTime = 0, lastTapTime = 0;
             let activeSwipeDir = null;
             let swipePointerId = null;
+            let moved = false;
 
             const setSwipeDir = dir => {
                 if (dir === activeSwipeDir) return;
@@ -356,10 +357,19 @@
 
             viewport.addEventListener('pointerdown', e => {
                 if (e.target.closest('button')) return;
+                // Multi-touch : si un doigt glisse déjà dans DK et qu'un 2e doigt tapote -> SAUT immédiat !
+                if (swipePointerId !== null && e.pointerId !== swipePointerId && activeGame === 'dk') {
+                    e.preventDefault();
+                    sendKey(' ', true);
+                    setTimeout(() => sendKey(' ', false), 110);
+                    if (navigator.vibrate) navigator.vibrate(12);
+                    return;
+                }
                 swipePointerId = e.pointerId;
                 startX = lastStepX = e.clientX;
                 startY = lastStepY = e.clientY;
                 startTime = Date.now();
+                moved = false;
                 activeSwipeDir = null;
             });
 
@@ -367,24 +377,30 @@
                 if (e.pointerId !== swipePointerId) return;
                 const dx = e.clientX - lastStepX;
                 const dy = e.clientY - lastStepY;
+                if (Math.hypot(e.clientX - startX, e.clientY - startY) >= 12) moved = true;
 
                 if (activeGame === 'tetris') {
-                    if (Math.abs(dx) >= 24) {
+                    if (Math.abs(dx) >= 22) {
                         const key = dx > 0 ? 'ArrowRight' : 'ArrowLeft';
                         sendKey(key, true);
                         setTimeout(() => sendKey(key, false), 35);
                         if (navigator.vibrate) navigator.vibrate(6);
                         lastStepX = e.clientX;
                     }
-                    if (dy >= 26) {
+                    if (dy >= 24) {
                         sendKey('ArrowDown', true);
                         setTimeout(() => sendKey('ArrowDown', false), 45);
+                        lastStepY = e.clientY;
+                    } else if (e.clientY - lastStepY <= -36) {
+                        sendKey('x', true);
+                        setTimeout(() => sendKey('x', false), 45);
+                        if (navigator.vibrate) navigator.vibrate(10);
                         lastStepY = e.clientY;
                     }
                 } else {
                     const totalDx = e.clientX - startX;
                     const totalDy = e.clientY - startY;
-                    if (Math.hypot(totalDx, totalDy) >= 20) {
+                    if (Math.hypot(totalDx, totalDy) >= 18) {
                         if (Math.abs(totalDx) > Math.abs(totalDy)) {
                             setSwipeDir(totalDx > 0 ? 'ArrowRight' : 'ArrowLeft');
                         } else {
@@ -396,23 +412,33 @@
 
             const endSwipe = e => {
                 if (e.pointerId !== swipePointerId) return;
-                const totalDx = e.clientX - startX;
-                const totalDy = e.clientY - startY;
                 const elapsed = Date.now() - startTime;
                 swipePointerId = null;
 
                 if (activeSwipeDir) {
                     setSwipeDir(null);
-                } else if (Math.hypot(totalDx, totalDy) < 12 && elapsed < 260) {
-                    // Tap court sur l'écran : rotation (Tetris) ou Saut (DK)
+                } else if (!moved && elapsed < 260) {
+                    const now = Date.now();
+                    if (now - lastTapTime < 280) {
+                        // Double tap -> Pause / Reprendre
+                        lastTapTime = 0;
+                        togglePause();
+                        if (navigator.vibrate) navigator.vibrate(15);
+                        return;
+                    }
+                    lastTapTime = now;
+
+                    // Simple tap -> Rotation (Tetris), Saut (DK), ou Démarrer si en attente
                     if (activeGame === 'tetris') {
                         sendKey('x', true);
                         setTimeout(() => sendKey('x', false), 60);
                         if (navigator.vibrate) navigator.vibrate(10);
                     } else if (activeGame === 'dk') {
                         sendKey(' ', true);
-                        setTimeout(() => sendKey(' ', false), 100);
+                        setTimeout(() => sendKey(' ', false), 110);
                         if (navigator.vibrate) navigator.vibrate(12);
+                    } else {
+                        startGame();
                     }
                 }
             };
