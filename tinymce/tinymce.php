@@ -411,7 +411,12 @@ function initTinyMceSafe() {
         promotion: false,
         branding: false,
         language: '{$locale}',
+        width: '100%',
         toolbar_mode: 'wrap',
+        mobile: {
+            toolbar_mode: 'scrolling',
+            menubar: false
+        },
         contextmenu: false,
         skin: isDark ? 'oxide-dark' : 'oxide',
         body_class: isDark ? 'theme-dark' : 'theme-light',
