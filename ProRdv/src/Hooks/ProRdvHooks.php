@@ -123,6 +123,11 @@ class ProRdvHooks
             $data['items'] = [];
         }
 
+        // Quand BusinessDashboard (Espace Pro) est actif, l'accès RDV est centralisé dans /espace-pro
+        if (class_exists('\\Core\\Plugin\\PluginsManager') && \Core\Plugin\PluginsManager::getInstance()->isActive('BusinessDashboard')) {
+            return $data;
+        }
+
         $currentUser = \Core\Auth\CurrentUser::get();
         if (!$currentUser || !$currentUser->isLogged()) {
             return $data;
