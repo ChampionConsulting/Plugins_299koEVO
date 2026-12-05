@@ -56,6 +56,7 @@
         setupTouchPad();
         setupGlobalKeys();
         setupSound();
+        setupPaletteCycle();
         setupFullscreen();
 
         switchGame(initialGame, false);
@@ -159,6 +160,10 @@
         const palSelector = $('arcade-palette-tools');
         if (palSelector) {
             palSelector.style.display = meta.hasPalette ? 'flex' : 'none';
+        }
+        const cyclePalBtn = $('btn-cycle-palette');
+        if (cyclePalBtn) {
+            cyclePalBtn.style.display = meta.hasPalette ? 'inline-flex' : 'none';
         }
 
         // Toggle Game Viewport Containers
@@ -507,6 +512,26 @@
             else if (activeGame === 'dk' && window.ArcadeDK) window.ArcadeDK.handleKey(k, false);
             else if (activeGame === 'dkjr' && window.ArcadeDKJR) window.ArcadeDKJR.handleKey(k, false);
             else if (activeGame === 'pacman' && window.ArcadePacman) window.ArcadePacman.handleKey(k, false);
+        });
+    }
+
+    function setupPaletteCycle() {
+        const cycleBtn = $('btn-cycle-palette');
+        if (!cycleBtn) return;
+        const order = ['gbc_color', 'gb_classic', 'gb_pocket'];
+        cycleBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            const stage = $('gb-stage');
+            const current = (stage && stage.dataset.palette) || 'gbc_color';
+            const next = order[(order.indexOf(current) + 1) % order.length];
+            const targetBtn = document.querySelector(`[data-palette-btn="${next}"]`);
+            if (targetBtn) {
+                targetBtn.click();
+            } else if (stage) {
+                stage.dataset.palette = next;
+                stage.setAttribute('data-palette', next);
+            }
+            if (navigator.vibrate) navigator.vibrate(8);
         });
     }
 

@@ -18,12 +18,38 @@
 
     <!-- Main Screen & Controls Area ("Seulement l'écran visible") -->
     <div class="evo-gb-main-screen-area">
-        <!-- Top Action Toolbar -->
+        <!-- Top Action Toolbar (Desktop) -->
         <div class="evo-gb-screen-toolbar">
             <div class="evo-gb-toolbar-left">
+                <div class="evo-gb-mode-selector" id="arcade-palette-tools">
+                    <button type="button" class="evo-gb-tool-btn is-active" data-palette-btn="gbc_color" title="Game Boy Color (Palette vibrante)">
+                        <i class="fa-solid fa-palette"></i> <span>Color</span>
+                    </button>
+                    <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_classic" title="Game Boy Classic (DMG 1989)">
+                        <i class="fa-solid fa-gamepad"></i> <span>DMG</span>
+                    </button>
+                    <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_pocket" title="Game Boy Pocket (Monochrome)">
+                        <i class="fa-solid fa-circle-half-stroke"></i> <span>Pocket</span>
+                    </button>
+                </div>
+            </div>
+            <div class="evo-gb-audio-actions">
+                <span class="evo-gb-fps-counter" id="arcade-fps">60 Hz</span>
+            </div>
+        </div>
+
+        <!-- The Universal Display Cabinet -->
+        <div class="evo-gb-display-cabinet">
+            <!-- Screen Header Bar (All-in-One In-Screen Controls) -->
+            <div class="evo-gb-display-header">
+                <div class="evo-gb-led-indicator">
+                    <span class="evo-gb-battery-led"></span>
+                    <span class="evo-gb-led-text">POWER</span>
+                </div>
                 <div class="evo-arcade-menu-wrap">
-                    <button type="button" class="evo-gb-tool-btn evo-arcade-menu-btn" id="btn-arcade-game-menu" aria-expanded="false" aria-controls="arcade-game-drawer" title="Changer de jeu">
-                        <i class="fa-solid fa-gamepad"></i> <span id="arcade-menu-current">Tetris GBC</span> <i class="fa-solid fa-chevron-down"></i>
+                    <button type="button" class="evo-gb-title-badge evo-arcade-menu-btn" id="btn-arcade-game-menu" aria-expanded="false" aria-controls="arcade-game-drawer" title="Changer de jeu">
+                        <span id="arcade-title-badge">TETRIS • GBC</span>
+                        <i class="fa-solid fa-chevron-down"></i>
                     </button>
                     <div class="evo-arcade-drawer" id="arcade-game-drawer" role="menu" hidden>
                         <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'tetris' %}is-active{% ENDIF %}" data-game="tetris" role="menuitem">
@@ -40,38 +66,17 @@
                         </button>
                     </div>
                 </div>
-                <div class="evo-gb-mode-selector" id="arcade-palette-tools">
-                    <button type="button" class="evo-gb-tool-btn is-active" data-palette-btn="gbc_color" title="Game Boy Color (Palette vibrante)">
-                        <i class="fa-solid fa-palette"></i> <span>Color</span>
+                <div class="evo-gb-screen-mini-actions">
+                    <button type="button" class="evo-gb-mini-btn" id="btn-cycle-palette" title="Changer la palette">
+                        <i class="fa-solid fa-palette"></i>
                     </button>
-                    <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_classic" title="Game Boy Classic (DMG 1989)">
-                        <i class="fa-solid fa-gamepad"></i> <span>DMG</span>
+                    <button type="button" class="evo-gb-mini-btn" id="btn-toggle-sound" title="Son : Activer / Couper">
+                        <i class="fa-solid fa-volume-high" id="sound-btn-icon"></i>
                     </button>
-                    <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_pocket" title="Game Boy Pocket (Monochrome)">
-                        <i class="fa-solid fa-circle-half-stroke"></i> <span>Pocket</span>
+                    <button type="button" class="evo-gb-mini-btn evo-gb-fs-btn" id="btn-toggle-fullscreen" title="Mode Plein Écran">
+                        <i class="fa-solid fa-expand" id="fs-btn-icon"></i>
                     </button>
                 </div>
-            </div>
-            <div class="evo-gb-audio-actions">
-                <button type="button" class="evo-gb-tool-btn" id="btn-toggle-sound" title="Son : Activer / Couper">
-                    <i class="fa-solid fa-volume-high" id="sound-btn-icon"></i> <span id="sound-btn-text">Son</span>
-                </button>
-                <button type="button" class="evo-gb-tool-btn evo-gb-fs-btn" id="btn-toggle-fullscreen" title="Mode Plein Écran">
-                    <i class="fa-solid fa-expand" id="fs-btn-icon"></i> <span id="fs-btn-text">Plein écran</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- The Universal Display Cabinet -->
-        <div class="evo-gb-display-cabinet">
-            <!-- Screen Header Bar -->
-            <div class="evo-gb-display-header">
-                <div class="evo-gb-led-indicator">
-                    <span class="evo-gb-battery-led"></span>
-                    <span class="evo-gb-led-text">POWER</span>
-                </div>
-                <div class="evo-gb-title-badge" id="arcade-title-badge">RETRO ARCADE</div>
-                <div class="evo-gb-fps-counter" id="arcade-fps">60 Hz</div>
             </div>
 
             <!-- Viewports per Game -->
