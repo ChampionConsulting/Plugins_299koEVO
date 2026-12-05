@@ -41,7 +41,11 @@ window.ArcadeDKJR = (function () {
     function init() {
         canvas = document.getElementById('dkjr-canvas');
         if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 2, 3);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
         X = canvas.getContext('2d');
+        X.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (!isRunning) {
             start();
         } else {
@@ -277,14 +281,17 @@ window.ArcadeDKJR = (function () {
     function draw() {
         if (!X) return;
 
-        // 1. LCD Olive Tint Background
-        X.fillStyle = '#b8c6a3';
+        // 1. Fond HD Dégradé Jungle / LCD
+        const lcdBg = X.createLinearGradient(0, 0, 0, H);
+        lcdBg.addColorStop(0, '#c8d6b2');
+        lcdBg.addColorStop(1, '#a4b68c');
+        X.fillStyle = lcdBg;
         X.fillRect(0, 0, W, H);
 
-        // 2. LCD Static Artwork (Jungle scenery, branches, vines, water)
+        // 2. Décor Jungle HD
         drawScenery();
 
-        // 3. Dynamic Elements
+        // 3. Éléments de jeu
         drawCage();
         drawKey();
         drawVines();
@@ -372,7 +379,7 @@ window.ArcadeDKJR = (function () {
         const kx = VINES_X[3];
         const ky = VINE_TOP - 20 + keySwing;
 
-        // Key support string
+        // Fil de maintien
         X.strokeStyle = '#1c2814';
         X.lineWidth = 2;
         X.beginPath();
@@ -380,34 +387,92 @@ window.ArcadeDKJR = (function () {
         X.lineTo(kx, ky);
         X.stroke();
 
-        // Swinging Key 🔑
-        X.font = '22px serif';
-        X.textAlign = 'center';
-        X.textBaseline = 'middle';
-        X.fillText('🔑', kx, ky + 8);
+        // Clé dorée HD vectorielle
+        X.save();
+        X.shadowColor = '#f59e0b';
+        X.shadowBlur = 6;
+        X.strokeStyle = '#92400e';
+        X.fillStyle = '#fbbf24';
+        X.lineWidth = 2;
+        X.beginPath();
+        X.arc(kx, ky + 6, 7, 0, Math.PI * 2);
+        X.fill();
+        X.stroke();
+        X.fillRect(kx - 2, ky + 12, 4, 12);
+        X.fillRect(kx + 2, ky + 18, 5, 3);
+        X.fillRect(kx + 2, ky + 22, 4, 2);
+        X.restore();
     }
 
     function drawCrocodiles() {
-        X.font = '24px serif';
-        X.textAlign = 'center';
-        X.textBaseline = 'middle';
         crocs.forEach(c => {
-            X.fillText('🐊', c.x, c.y);
+            X.save();
+            X.translate(c.x, c.y);
+            // Corps crocodile HD
+            X.fillStyle = '#15803d';
+            X.beginPath();
+            X.ellipse(0, 2, 13, 7, 0, 0, Math.PI * 2);
+            X.fill();
+            X.strokeStyle = '#14532d';
+            X.lineWidth = 1.5;
+            X.stroke();
+            // Mâchoire + dents
+            X.fillStyle = '#fef08a';
+            X.fillRect(-10, -2, 3, 3);
+            X.fillRect(-5, -2, 3, 3);
+            // Oeil
+            X.fillStyle = '#ffffff';
+            X.beginPath();
+            X.arc(5, -4, 3, 0, Math.PI * 2);
+            X.fill();
+            X.fillStyle = '#0f172a';
+            X.beginPath();
+            X.arc(5, -4, 1.4, 0, Math.PI * 2);
+            X.fill();
+            X.restore();
         });
     }
 
     function drawJunior() {
-        X.font = '28px serif';
-        X.textAlign = 'center';
-        X.textBaseline = 'middle';
+        X.save();
+        X.translate(jr.x, jr.y);
+        // Corps + débardeur blanc/rouge
+        X.fillStyle = '#78350f';
+        X.beginPath();
+        X.roundRect(-9, -4, 18, 16, 6);
+        X.fill();
+        X.fillStyle = '#fef2f2';
+        X.beginPath();
+        X.roundRect(-7, -2, 14, 11, 3);
+        X.fill();
+        X.fillStyle = '#dc2626';
+        X.fillRect(-7, 2, 14, 3);
+        // Tête
+        X.fillStyle = '#92400e';
+        X.beginPath();
+        X.arc(0, -10, 9, 0, Math.PI * 2);
+        X.fill();
+        X.fillStyle = '#fde68a';
+        X.beginPath();
+        X.ellipse(0, -9, 6, 4.5, 0, 0, Math.PI * 2);
+        X.fill();
+        // Yeux
+        X.fillStyle = '#111827';
+        X.beginPath();
+        X.arc(-3, -11, 1.5, 0, Math.PI * 2);
+        X.arc(3, -11, 1.5, 0, Math.PI * 2);
+        X.fill();
+        X.restore();
 
-        // Draw Junior
-        X.fillText('🐒', jr.x, jr.y);
-
-        // If Junior has the key, draw the key above his head
+        // Clé au-dessus de la tête
         if (jr.hasKey) {
-            X.font = '16px serif';
-            X.fillText('🔑', jr.x, jr.y - 20);
+            X.fillStyle = '#fbbf24';
+            X.strokeStyle = '#92400e';
+            X.lineWidth = 1.5;
+            X.beginPath();
+            X.arc(jr.x, jr.y - 26, 4.5, 0, Math.PI * 2);
+            X.fill();
+            X.stroke();
         }
     }
 

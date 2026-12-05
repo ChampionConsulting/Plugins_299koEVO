@@ -23,7 +23,11 @@ window.ArcadeDK = (function () {
     function init() {
         canvas = document.getElementById('dk-canvas');
         if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 2, 3);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
         ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (!isRunning) {
             start();
         }
@@ -174,34 +178,62 @@ window.ArcadeDK = (function () {
 
     function draw() {
         if (!ctx) return;
-        ctx.fillStyle = '#0a0a0f';
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#070913');
+        bgGrad.addColorStop(1, '#111827');
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
+        // Poutres métalliques HD avec rivets et reflets
         for (let k = 0; k < 6; k++) {
-            ctx.strokeStyle = '#d2461e';
-            ctx.lineWidth = 8;
+            const y0 = surf(k, 0), y1 = surf(k, W);
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 10;
             ctx.beginPath();
-            ctx.moveTo(0, surf(k, 0) + 4);
-            ctx.lineTo(W, surf(k, W) + 4);
+            ctx.moveTo(0, y0 + 5);
+            ctx.lineTo(W, y1 + 5);
             ctx.stroke();
 
-            ctx.strokeStyle = '#ff9a6a';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#ea580c';
+            ctx.lineWidth = 7;
             ctx.beginPath();
-            ctx.moveTo(0, surf(k, 0) + 1);
-            ctx.lineTo(W, surf(k, W) + 1);
+            ctx.moveTo(0, y0 + 4);
+            ctx.lineTo(W, y1 + 4);
             ctx.stroke();
+
+            ctx.strokeStyle = '#fdba74';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, y0 + 1);
+            ctx.lineTo(W, y1 + 1);
+            ctx.stroke();
+
+            // Rivets
+            ctx.fillStyle = '#431407';
+            for (let rx = 14; rx < W; rx += 28) {
+                const ry = surf(k, rx) + 4.5;
+                ctx.beginPath();
+                ctx.arc(rx, ry, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
 
-        ctx.strokeStyle = '#5ff';
-        ctx.lineWidth = 2;
+        // Échelles métalliques cyan ombrées
+        ctx.lineCap = 'round';
         for (const [k, x] of LAD) {
             const y1 = surf(k + 1, x), y0 = surf(k, x);
+            ctx.strokeStyle = '#0891b2';
+            ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.moveTo(x - 6, y1);
             ctx.lineTo(x - 6, y0);
             ctx.moveTo(x + 6, y1);
             ctx.lineTo(x + 6, y0);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
             for (let y = y1 + 6; y < y0; y += 8) {
                 ctx.moveTo(x - 6, y);
                 ctx.lineTo(x + 6, y);
@@ -209,33 +241,90 @@ window.ArcadeDK = (function () {
             ctx.stroke();
         }
 
+        // Donkey Kong (HD Vector)
         const dy = surf(5, 50);
-        ctx.fillStyle = '#8b4a1a';
-        ctx.fillRect(30, dy - 38, 40, 38);
-        ctx.fillStyle = '#d9a066';
-        ctx.fillRect(40, dy - 30, 20, 12);
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.roundRect(26, dy - 38, 48, 36, 10);
+        ctx.fill();
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.ellipse(50, dy - 18, 15, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.arc(50, dy - 36, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fcd34d';
+        ctx.beginPath();
+        ctx.ellipse(50, dy - 33, 9, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(46, dy - 38, 2, 0, Math.PI * 2);
+        ctx.arc(54, dy - 38, 2, 0, Math.PI * 2);
+        ctx.fill();
 
+        // Pauline (HD Vector)
         const py = surf(5, 190);
-        ctx.fillStyle = '#f6a';
-        ctx.fillRect(184, py - 20, 12, 20);
-        ctx.fillStyle = '#fcb';
-        ctx.fillRect(186, py - 26, 8, 6);
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath();
+        ctx.moveTo(183, py);
+        ctx.lineTo(197, py);
+        ctx.lineTo(194, py - 18);
+        ctx.lineTo(186, py - 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(190, py - 24, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.arc(190, py - 26, 6, Math.PI, 0);
+        ctx.fill();
 
-        ctx.fillStyle = '#e67e22';
+        // Tonneaux 3D avec bandes acier
         for (const o of b) {
+            const bx = o.x, by = o.y - 7;
+            const bGrad = ctx.createRadialGradient(bx - 2, by - 2, 1, bx, by, 8);
+            bGrad.addColorStop(0, '#fbbf24');
+            bGrad.addColorStop(0.55, '#d97706');
+            bGrad.addColorStop(1, '#78350f');
+            ctx.fillStyle = bGrad;
             ctx.beginPath();
-            ctx.arc(o.x, o.y - 7, 7, 0, Math.PI * 2);
+            ctx.arc(bx, by, 7.5, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
         }
 
+        // Mario (HD Vector)
         if (m && state !== 'title') {
-            const mx = m.x - 6, my = m.y - 16;
-            ctx.fillStyle = '#e22';
-            ctx.fillRect(mx, my, 12, 6);
-            ctx.fillStyle = '#fca';
-            ctx.fillRect(mx + 2, my + 6, 8, 4);
-            ctx.fillStyle = '#22e';
-            ctx.fillRect(mx, my + 10, 12, 6);
+            const mx = m.x, my = m.y;
+            // Salopette bleue
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.roundRect(mx - 6, my - 10, 12, 8, 3);
+            ctx.fill();
+            // Bottes
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(mx - 6, my - 3, 5, 3);
+            ctx.fillRect(mx + 1, my - 3, 5, 3);
+            // Visage + Moustache
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath();
+            ctx.arc(mx, my - 13, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(mx - 2, my - 12, 5, 2);
+            // Casquette rouge
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(mx, my - 16, 6, Math.PI, 0);
+            ctx.fill();
+            ctx.fillRect(mx - 6, my - 16, 14, 2.5);
         }
 
         ctx.fillStyle = '#fff';

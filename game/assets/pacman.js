@@ -29,26 +29,46 @@ window.ArcadePacman = (function () {
     const wall = (c, r) => (c < 0 || c > 27) ? r !== 14 : (r < 0 || r > 30 ? true : ((g[r] || [])[c] === '#' || (g[r] || [])[c] === '-'));
 
     function renderMaze() {
+        const dpr = Math.min(window.devicePixelRatio || 2, 3);
         mz = document.createElement('canvas');
-        mz.width = 448;
-        mz.height = 496;
+        mz.width = 448 * dpr;
+        mz.height = 496 * dpr;
         const q = mz.getContext('2d');
-        q.strokeStyle = '#2121de';
-        q.lineWidth = 2;
-        q.beginPath();
-        const E = [[0, -1, 0, 0, 1, 0], [1, 0, 1, 0, 1, 1], [0, 1, 0, 1, 1, 1], [-1, 0, 0, 0, 0, 1]];
-        MAP.forEach((row, r) => [...row].forEach((ch, c) => {
-            if (ch !== '#') return;
-            E.forEach(([dx, dy, a, b, e, f]) => {
-                const n = (MAP[r + dy] || '')[c + dx];
-                if (n !== undefined && n !== '#') {
-                    q.moveTo((c + a) * T, (r + b) * T);
-                    q.lineTo((c + e) * T, (r + f) * T);
-                }
-            });
-        }));
+        q.setTransform(dpr, 0, 0, dpr, 0, 0);
+        q.lineCap = 'round';
+        q.lineJoin = 'round';
+
+        const traceWalls = () => {
+            q.beginPath();
+            const E = [[0, -1, 0, 0, 1, 0], [1, 0, 1, 0, 1, 1], [0, 1, 0, 1, 1, 1], [-1, 0, 0, 0, 0, 1]];
+            MAP.forEach((row, r) => [...row].forEach((ch, c) => {
+                if (ch !== '#') return;
+                E.forEach(([dx, dy, a, b, e, f]) => {
+                    const n = (MAP[r + dy] || '')[c + dx];
+                    if (n !== undefined && n !== '#') {
+                        q.moveTo((c + a) * T, (r + b) * T);
+                        q.lineTo((c + e) * T, (r + f) * T);
+                    }
+                });
+            }));
+        };
+
+        q.save();
+        q.shadowColor = '#3b82f6';
+        q.shadowBlur = 8;
+        q.strokeStyle = '#1d4ed8';
+        q.lineWidth = 4;
+        traceWalls();
         q.stroke();
-        q.strokeStyle = '#fbb';
+        q.restore();
+
+        q.strokeStyle = '#60a5fa';
+        q.lineWidth = 1.5;
+        traceWalls();
+        q.stroke();
+
+        q.strokeStyle = '#f9a8d4';
+        q.lineWidth = 3;
         q.beginPath();
         q.moveTo(13 * T, 12 * T + 8);
         q.lineTo(15 * T, 12 * T + 8);
@@ -58,7 +78,11 @@ window.ArcadePacman = (function () {
     function init() {
         canvas = document.getElementById('pacman-canvas');
         if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 2, 3);
+        canvas.width = 448 * dpr;
+        canvas.height = 560 * dpr;
         X = canvas.getContext('2d');
+        X.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (!mz) renderMaze();
         if (!isRunning) {
             start();
@@ -288,27 +312,34 @@ window.ArcadePacman = (function () {
 
     function draw() {
         if (!X) return;
-        X.fillStyle = '#0a0a0f';
+        X.fillStyle = '#070913';
         X.fillRect(0, 0, 448, 560);
-        if (mz) X.drawImage(mz, 0, OY);
+        if (mz) X.drawImage(mz, 0, OY, 448, 496);
 
         if (g) {
             g.forEach((row, r) => row.forEach((ch, c) => {
                 if (ch === '.') {
-                    X.fillStyle = '#fcb';
-                    X.fillRect(c * T + 7, r * T + 7 + OY, 3, 3);
-                } else if (ch === 'o' && (frame >> 3 & 1)) {
-                    X.fillStyle = '#fcb';
+                    X.fillStyle = '#fed7aa';
                     X.beginPath();
-                    X.arc(c * T + 8, r * T + 8 + OY, 6, 0, Math.PI * 2);
+                    X.arc(c * T + 8, r * T + 8 + OY, 2.2, 0, Math.PI * 2);
                     X.fill();
+                } else if (ch === 'o') {
+                    const pulse = 4.8 + Math.sin(frame * 0.2) * 1.4;
+                    X.save();
+                    X.shadowColor = '#fbbf24';
+                    X.shadowBlur = 8;
+                    X.fillStyle = '#fef08a';
+                    X.beginPath();
+                    X.arc(c * T + 8, r * T + 8 + OY, pulse, 0, Math.PI * 2);
+                    X.fill();
+                    X.restore();
                 }
             }));
 
             if (fruit > 0) {
                 X.fillStyle = FC[Math.min(lvl, 12)];
                 X.beginPath();
-                X.arc(13.5 * T + 8, 17 * T + 8 + OY, 6, 0, Math.PI * 2);
+                X.arc(13.5 * T + 8, 17 * T + 8 + OY, 6.5, 0, Math.PI * 2);
                 X.fill();
             }
 
@@ -317,11 +348,20 @@ window.ArcadePacman = (function () {
             const renderPacAt = (px) => {
                 const x = px * T + 8, y = pac.y * T + 8 + OY, a = Math.atan2(pac.fd[1], pac.fd[0]);
                 const m = dying ? Math.PI * (1 - hold / 90) : .05 + .3 * Math.abs(Math.sin(frame * .25));
-                X.fillStyle = '#ff0';
+                const grad = X.createRadialGradient(x - 2, y - 2, 1, x, y, 8.5);
+                grad.addColorStop(0, '#fef9c3');
+                grad.addColorStop(0.6, '#facc15');
+                grad.addColorStop(1, '#ca8a04');
+                X.save();
+                X.shadowColor = '#facc15';
+                X.shadowBlur = 6;
+                X.fillStyle = grad;
                 X.beginPath();
                 X.moveTo(x, y);
-                X.arc(x, y, 7.5, a + m, a + Math.PI * 2 - m);
+                X.arc(x, y, 8, a + m, a + Math.PI * 2 - m);
+                X.closePath();
                 X.fill();
+                X.restore();
             };
 
             renderPacAt(pac.x);
