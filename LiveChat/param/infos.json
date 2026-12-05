@@ -3,7 +3,7 @@
     "name": "LiveChat Direct",
     "icon": "fa-solid fa-comments",
     "description": "Système de tchat en direct 100% natif et auto-hébergé avec palette de couleurs personnalisable, notifications Discord et répondeur admin.",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "homeAdminMethod": "LiveChat\\Controllers\\LiveChatAdminController#index",
     "authorEmail": "maximeblanc@flexcb.fr",
     "authorWebsite": "https://299ko.flexcb.fr"

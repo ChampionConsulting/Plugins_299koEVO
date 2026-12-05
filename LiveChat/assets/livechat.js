@@ -254,7 +254,7 @@
     }
 
     function syncFloatingPosition() {
-        const launcher = document.getElementById('vb-chat-launcher');
+        const launcher = document.querySelector('.vb-chat-launcher');
         if (!launcher) return;
         const topBtn = document.querySelector('#back-to-top, .floating-back-to-top, .back-to-top');
         let rightOffset = 24;
@@ -267,7 +267,7 @@
             }
         }
         launcher.style.right = rightOffset + 'px';
-        const win = document.getElementById('vb-chat-window');
+        const win = document.querySelector('#vbChatWindow, .vb-chat-window');
         if (win) {
             win.style.right = rightOffset + 'px';
         }
