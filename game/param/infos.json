@@ -1,12 +1,12 @@
 {
     "slug": "game",
-    "name": "Salle d'Arcade Rétro (4-en-1)",
+    "name": "Salle d'Arcade Rétro (6-en-1)",
     "icon": "fa-solid fa-gamepad",
-    "description": "Salle d'arcade rétro 4-en-1 : Tetris Game Boy, Donkey Kong 1981, Donkey Kong Jr. LCD Game & Watch et Pac-Man 1980, avec leaderboards multi-jeux et contrôles tactiles fluides.",
+    "description": "Salle d'arcade rétro 6-en-1 : Tetris, Donkey Kong, DK Jr., Pac-Man, Flappy Bird HD et Bomberman Solo, avec mode mobile plein écran swipe & tap et classements multi-jeux.",
     "author": "299Ko Team",
     "authorEmail": "contact@299ko.flexcb.fr",
     "authorWebsite": "https://299ko.flexcb.fr",
-    "version": "1.2.2",
+    "version": "1.3.0",
     "homePublicMethod": "GameController#play",
     "homeAdminMethod": "GameAdminController#index"
 }
