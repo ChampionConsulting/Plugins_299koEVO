@@ -37,7 +37,7 @@
     border-radius: calc(var(--mu-border-radius, 8px) * 0.75);
     border: 1px solid var(--mu-border-color);
     margin: 0 auto 3rem auto;
-    max-width: 900px;
+    max-width: var(--container-max, 1200px);
     box-shadow: var(--mu-card-box-shadow, 0 2px 6px rgba(15, 23, 42, 0.05));
 }
 
@@ -162,7 +162,7 @@
 
 /* Detail view */
 .agenda-event-detail .detailed {
-    max-width: 800px;
+    max-width: var(--container-max, 1200px);
     margin: 2rem auto;
     border-left: none;
     border-top: 5px solid var(--mu-primary);
@@ -236,7 +236,7 @@
 
 /* Form styles */
 .agenda-event-form {
-    max-width: 800px;
+    max-width: var(--container-max, 1200px);
     margin: 2rem auto;
     background: var(--mu-card-background-color);
     color: var(--mu-color);
@@ -330,7 +330,7 @@
 }
 
 .agenda-event-card.detailed {
-    max-width: 900px;
+    max-width: var(--container-max, 1200px);
 }
 
 .agenda-event-card.detailed .meta-item {
@@ -356,7 +356,7 @@
     padding: 2.5rem;
     border-radius: calc(var(--mu-border-radius, 8px) * 0.75);
     border: 1px solid var(--mu-border-color);
-    max-width: 800px;
+    max-width: var(--container-max, 1200px);
     margin: 0 auto;
 }
 
