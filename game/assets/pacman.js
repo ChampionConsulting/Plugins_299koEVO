@@ -24,7 +24,19 @@ window.ArcadePacman = (function () {
     let canvas, X;
     let g, pac, gh, lvl = 0, score = 0, lives = 2, dots = 0, eaten = 0, rb = 0, mode, modeT, modeI, fright, combo, idle, hold, dying, clear, fruit, skip, bonus, frame = 0, state = 'title';
     let animId = null, last = 0, acc = 0, isRunning = false;
-    let mz;
+    let mz, particles = [], popups = [], shake = 0;
+
+    function spawnPacParticles(gx, gy, col, count = 10) {
+        const px = gx * T + 8, py = gy * T + 8 + OY;
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: px, y: py,
+                vx: (Math.random() - 0.5) * 4,
+                vy: (Math.random() - 0.5) * 4,
+                life: 20, maxLife: 20, col
+            });
+        }
+    }
 
     const wall = (c, r) => (c < 0 || c > 27) ? r !== 14 : (r < 0 || r > 30 ? true : ((g[r] || [])[c] === '#' || (g[r] || [])[c] === '-'));
 
@@ -257,18 +269,28 @@ window.ArcadePacman = (function () {
             adv(e, p * K, gdec);
         }
 
+        if (shake > 0) shake *= 0.84;
+        particles = particles.filter(p => { p.x += p.vx; p.y += p.vy; p.life--; return p.life > 0; });
+        popups = popups.filter(p => { p.y -= 0.5; p.life--; return p.life > 0; });
+
         for (const e of gh) {
             if (e.st !== 'norm' || dying || Math.hypot(e.x - pac.x, e.y - pac.y) >= .6) continue;
             if (e.fr) {
-                score += 200 * (1 << combo);
+                const pts = 200 * (1 << combo);
+                score += pts;
                 combo = Math.min(combo + 1, 3);
                 e.st = 'eaten';
                 e.fr = false;
                 e.rev = false;
                 hold = 30;
+                shake = 6;
+                spawnPacParticles(e.x, e.y, '#38bdf8', 14);
+                popups.push({ x: e.x * T + 8, y: e.y * T + 8 + OY, txt: '+' + pts, life: 45 });
             } else {
                 dying = true;
                 hold = 90;
+                shake = 9;
+                spawnPacParticles(pac.x, pac.y, '#facc15', 16);
                 break;
             }
         }
@@ -312,6 +334,10 @@ window.ArcadePacman = (function () {
 
     function draw() {
         if (!X) return;
+        X.save();
+        if (shake > 0.4) {
+            X.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        }
         X.fillStyle = '#070913';
         X.fillRect(0, 0, 448, 560);
         if (mz) X.drawImage(mz, 0, OY, 448, 496);
@@ -382,6 +408,25 @@ window.ArcadePacman = (function () {
             X.fill();
         }
 
+        if (particles.length > 0) {
+            X.save();
+            X.globalCompositeOperation = 'lighter';
+            particles.forEach(p => {
+                X.globalAlpha = Math.max(0, p.life / p.maxLife);
+                X.fillStyle = p.col;
+                X.beginPath();
+                X.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                X.fill();
+            });
+            X.restore();
+        }
+        popups.forEach(p => {
+            X.fillStyle = '#38bdf8';
+            X.font = 'bold 13px system-ui, sans-serif';
+            X.textAlign = 'center';
+            X.fillText(p.txt, p.x, p.y);
+        });
+
         X.fillStyle = '#fff';
         X.font = 'bold 16px Courier New';
         X.textAlign = 'left';
@@ -403,6 +448,7 @@ window.ArcadePacman = (function () {
             X.fillStyle = '#0ff';
             X.fillText('PAUSE', 224, 17 * T + OY + 14);
         }
+        X.restore();
     }
 
     const DIR = {

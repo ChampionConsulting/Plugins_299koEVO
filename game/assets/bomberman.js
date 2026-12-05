@@ -168,11 +168,11 @@
             collected: false
         };
 
-        // Générer les ennemis selon le niveau
+        // Générer les ennemis à distance sûre du spawn (1,1)
         const freeCells = [];
         for (let r = 1; r < ROWS - 1; r++) {
             for (let c = 1; c < COLS - 1; c++) {
-                if (grid[r][c] === 0 && (r > 3 || c > 3)) {
+                if (grid[r][c] === 0 && (c + r >= 8)) {
                     freeCells.push({ c, r });
                 }
             }
@@ -195,19 +195,19 @@
         }
     }
 
-    function isSolid(c, r, ignoreBombAt = null) {
+    function isSolid(c, r, forPlayer = false) {
         if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
         if (grid[r][c] !== 0) return true;
         for (const b of bombs) {
             if (b.c === c && b.r === r) {
-                if (ignoreBombAt && ignoreBombAt.c === c && ignoreBombAt.r === r) continue;
+                if (forPlayer && b.passable) continue;
                 return true;
             }
         }
         return false;
     }
 
-    function canStandAt(px, py, allowOverlapBomb = true) {
+    function canStandAt(px, py) {
         const half = 11;
         const corners = [
             [px - half, py - half],
@@ -215,15 +215,27 @@
             [px - half, py + half],
             [px + half, py + half]
         ];
-        const pc = Math.floor(player.x / TILE);
-        const pr = Math.floor(player.y / TILE);
         for (const [cx, cy] of corners) {
             const c = Math.floor(cx / TILE);
             const r = Math.floor(cy / TILE);
-            const ignore = allowOverlapBomb ? { c: pc, r: pr } : null;
-            if (isSolid(c, r, ignore)) return false;
+            if (isSolid(c, r, true)) return false;
         }
         return true;
+    }
+
+    function updateBombPassability() {
+        const half = 11;
+        const pLeft = player.x - half, pRight = player.x + half;
+        const pTop = player.y - half, pBot = player.y + half;
+        for (const b of bombs) {
+            if (!b.passable) continue;
+            const bLeft = b.c * TILE, bRight = (b.c + 1) * TILE;
+            const bTop = b.r * TILE, bBot = (b.r + 1) * TILE;
+            const overlaps = pRight > bLeft && pLeft < bRight && pBot > bTop && pTop < bBot;
+            if (!overlaps) {
+                b.passable = false;
+            }
+        }
     }
 
     function placeBomb() {
@@ -241,7 +253,7 @@
         const c = Math.floor(player.x / TILE);
         const r = Math.floor(player.y / TILE);
         if (bombs.some(b => b.c === c && b.r === r)) return;
-        bombs.push({ c, r, timer: 135 });
+        bombs.push({ c, r, timer: 135, passable: true });
         playTone(260, 0.08, 'triangle', 0.07);
     }
 
@@ -363,6 +375,7 @@
 
         const pc = Math.floor(player.x / TILE);
         const pr = Math.floor(player.y / TILE);
+        updateBombPassability();
 
         // Ramassage Power-up
         if (powerup.revealed && !powerup.collected && pc === powerup.c && pr === powerup.r) {
@@ -704,3 +717,4 @@
         handleKey
     };
 })();
+

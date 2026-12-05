@@ -38,6 +38,11 @@ window.ArcadeDKJR = (function () {
     let keyActive = true;
     let keySwing = 0;
 
+    const bgImg = new Image();
+    let bgReady = false;
+    bgImg.onload = () => { bgReady = true; };
+    bgImg.src = '/plugin/game/assets/img/bg_dkjr.jpg';
+
     function init() {
         canvas = document.getElementById('dkjr-canvas');
         if (!canvas) return;
@@ -281,12 +286,18 @@ window.ArcadeDKJR = (function () {
     function draw() {
         if (!X) return;
 
-        // 1. Fond HD Dégradé Jungle / LCD
+        // 1. Fond HD Dégradé Jungle / LCD + décor pré-rendu
         const lcdBg = X.createLinearGradient(0, 0, 0, H);
         lcdBg.addColorStop(0, '#c8d6b2');
         lcdBg.addColorStop(1, '#a4b68c');
         X.fillStyle = lcdBg;
         X.fillRect(0, 0, W, H);
+        if (bgReady) {
+            X.save();
+            X.globalAlpha = 0.45;
+            X.drawImage(bgImg, 0, 0, W, H);
+            X.restore();
+        }
 
         // 2. Décor Jungle HD
         drawScenery();

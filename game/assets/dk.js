@@ -13,6 +13,25 @@ window.ArcadeDK = (function () {
 
     let m, b, t, score, lives, lvl, state = 'title', hold = 0, keys = {};
     let animId = null, last = 0, acc = 0, isRunning = false;
+    let particles = [], shake = 0;
+    const bgImg = new Image();
+    let bgReady = false;
+    bgImg.onload = () => { bgReady = true; };
+    bgImg.src = '/plugin/game/assets/img/bg_dk.jpg';
+
+    function spawnParticles(x, y, col, count = 8, spread = 3) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x, y,
+                vx: (Math.random() - 0.5) * spread * 2,
+                vy: -Math.random() * spread - 0.5,
+                life: 18 + Math.floor(Math.random() * 10),
+                maxLife: 28,
+                col,
+                r: 1.8 + Math.random() * 2.2
+            });
+        }
+    }
 
     function spawnMario() {
         m = { x: 30, y: surf(0, 30), vy: 0, jx: 0, g: true, lv: 0, cl: false, lad: 0 };
@@ -79,6 +98,14 @@ window.ArcadeDK = (function () {
 
     function step() {
         if (state !== 'play') return;
+        if (shake > 0) shake *= 0.85;
+        particles = particles.filter(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.12;
+            p.life--;
+            return p.life > 0;
+        });
         if (hold > 0) { hold--; return; }
         t++;
 
@@ -99,6 +126,8 @@ window.ArcadeDK = (function () {
                 m.vy = -6.2;
                 m.g = false;
                 m.jx = L + Rr;
+                m.sq = 1.28;
+                spawnParticles(m.x, m.y, '#e2e8f0', 6, 2.2);
             }
         } else {
             m.x = Math.min(440, Math.max(8, m.x + m.jx * 1.4));
@@ -107,7 +136,7 @@ window.ArcadeDK = (function () {
             m.y += m.vy;
             if (m.vy > 0) {
                 const s = surf(m.lv, m.x);
-                if (py <= s + 1 && m.y >= s) { m.y = s; m.vy = 0; m.g = true; }
+                if (py <= s + 1 && m.y >= s) { m.y = s; m.vy = 0; m.g = true; m.sq = 0.78; spawnParticles(m.x, m.y, '#cbd5e1', 5, 1.8); }
             }
         }
 
@@ -160,10 +189,15 @@ window.ArcadeDK = (function () {
         }
 
         for (const o of b) {
-            if (Math.hypot(o.x - m.x, (o.y - 7) - (m.y - 9)) < 12) return die();
+            if (Math.hypot(o.x - m.x, (o.y - 7) - (m.y - 9)) < 12) {
+                shake = 10;
+                spawnParticles(m.x, m.y - 8, '#f97316', 14, 3.8);
+                return die();
+            }
             if (!m.g && !m.cl && !o.sc && Math.abs(o.x - m.x) < 12 && m.y < o.y - 14 && m.y > o.y - 45) {
                 o.sc = 1;
                 score += 100;
+                spawnParticles(m.x, m.y - 16, '#fde047', 8, 2.5);
             }
         }
 
@@ -171,6 +205,8 @@ window.ArcadeDK = (function () {
         if (m.lv === 5 && m.x >= 170 && m.x <= 210) {
             score += 1000;
             lvl++;
+            shake = 6;
+            spawnParticles(m.x, m.y - 10, '#fde047', 22, 4.5);
             spawnMario();
             updateMsg('Bravo ! Niveau ' + (lvl + 1) + ' !');
         }
@@ -178,11 +214,21 @@ window.ArcadeDK = (function () {
 
     function draw() {
         if (!ctx) return;
+        ctx.save();
+        if (shake > 0.4) {
+            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        }
         const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
         bgGrad.addColorStop(0, '#070913');
         bgGrad.addColorStop(1, '#111827');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
+        if (bgReady) {
+            ctx.save();
+            ctx.globalAlpha = 0.36;
+            ctx.drawImage(bgImg, 0, 0, W, H);
+            ctx.restore();
+        }
 
         // Poutres métalliques HD avec rivets et reflets
         for (let k = 0; k < 6; k++) {
@@ -300,32 +346,56 @@ window.ArcadeDK = (function () {
             ctx.stroke();
         }
 
-        // Mario (HD Vector)
+        // Mario (HD Vector + Squash & Stretch + Ombre portée)
         if (m && state !== 'title') {
-            const mx = m.x, my = m.y;
+            m.sq = m.sq ? m.sq + (1 - m.sq) * 0.18 : 1;
+            const sy = m.sq, sx = 1 / Math.sqrt(sy);
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.beginPath();
+            ctx.ellipse(m.x, m.y + 1, 7, 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.translate(m.x, m.y);
+            ctx.scale(sx, sy);
             // Salopette bleue
             ctx.fillStyle = '#2563eb';
             ctx.beginPath();
-            ctx.roundRect(mx - 6, my - 10, 12, 8, 3);
+            ctx.roundRect(-6, -10, 12, 8, 3);
             ctx.fill();
             // Bottes
             ctx.fillStyle = '#78350f';
-            ctx.fillRect(mx - 6, my - 3, 5, 3);
-            ctx.fillRect(mx + 1, my - 3, 5, 3);
+            ctx.fillRect(-6, -3, 5, 3);
+            ctx.fillRect(1, -3, 5, 3);
             // Visage + Moustache
             ctx.fillStyle = '#fed7aa';
             ctx.beginPath();
-            ctx.arc(mx, my - 13, 5, 0, Math.PI * 2);
+            ctx.arc(0, -13, 5, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = '#451a03';
-            ctx.fillRect(mx - 2, my - 12, 5, 2);
+            ctx.fillRect(-2, -12, 5, 2);
             // Casquette rouge
             ctx.fillStyle = '#dc2626';
             ctx.beginPath();
-            ctx.arc(mx, my - 16, 6, Math.PI, 0);
+            ctx.arc(0, -16, 6, Math.PI, 0);
             ctx.fill();
-            ctx.fillRect(mx - 6, my - 16, 14, 2.5);
+            ctx.fillRect(-6, -16, 14, 2.5);
+            ctx.restore();
         }
+
+        // Particules Studio Mobile (lighter)
+        if (particles.length > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.col;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+        ctx.restore();
 
         ctx.fillStyle = '#fff';
         ctx.font = '14px Courier New';

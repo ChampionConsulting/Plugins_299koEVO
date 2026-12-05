@@ -35,6 +35,11 @@
     let score = 0;
     let bestLocal = parseInt(localStorage.getItem('arcade_flappy_best') || '0', 10) || 0;
     let audioCtx = null;
+    let shake = 0;
+    const bgImg = new Image();
+    let bgReady = false;
+    bgImg.onload = () => { bgReady = true; };
+    bgImg.src = '/plugin/game/assets/img/bg_flappy.jpg';
 
     function playTone(freq, dur, type = 'sine', vol = 0.08) {
         if (window.ArcadeAudio && !window.ArcadeAudio.isEnabled()) return;
@@ -141,6 +146,7 @@
     function gameOver() {
         if (state === 'over') return;
         state = 'over';
+        shake = 10;
         playTone(170, 0.25, 'sawtooth', 0.09);
         if (score > bestLocal) {
             bestLocal = score;
@@ -306,8 +312,13 @@
 
     function draw() {
         if (!ctx) return;
+        ctx.save();
+        if (shake > 0.4) {
+            shake *= 0.85;
+            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        }
 
-        // Ciel HD
+        // Ciel HD + décor pré-rendu
         const sky = ctx.createLinearGradient(0, 0, 0, PLAY_H);
         sky.addColorStop(0, '#0284c7');
         sky.addColorStop(0.65, '#38bdf8');
@@ -315,13 +326,15 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, PLAY_H);
 
-        clouds.forEach(drawCloud);
-
-        // Silhouette de ville en fond
-        ctx.fillStyle = 'rgba(14, 116, 144, 0.22)';
-        for (let x = 0; x < W; x += 38) {
-            const bh = 28 + ((x * 17) % 44);
-            ctx.fillRect(x, PLAY_H - bh, 32, bh);
+        if (bgReady) {
+            ctx.drawImage(bgImg, 0, 0, W, PLAY_H);
+        } else {
+            clouds.forEach(drawCloud);
+            ctx.fillStyle = 'rgba(14, 116, 144, 0.22)';
+            for (let x = 0; x < W; x += 38) {
+                const bh = 28 + ((x * 17) % 44);
+                ctx.fillRect(x, PLAY_H - bh, 32, bh);
+            }
         }
 
         pipes.forEach(drawPipe);
@@ -404,6 +417,7 @@
             ctx.font = '600 13px system-ui, sans-serif';
             ctx.fillText('Tapotez l\'écran pour rejouer', W / 2, H * 0.34 + 100);
         }
+        ctx.restore();
     }
 
     function loop(ts) {
