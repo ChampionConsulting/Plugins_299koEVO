@@ -882,7 +882,7 @@
 
 @media (max-width: 900px), (pointer: coarse) {
     :root {
-        --tetris-cell: min(6.2vw, 3.6dvh);
+        --tetris-cell: min(6.9vw, 4.4dvh);
     }
 
     .evo-arcade-bar,
@@ -961,6 +961,7 @@
         flex: 1;
         min-height: 0;
         width: 100%;
+        padding: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -979,6 +980,8 @@
 
     #game-container-tetris {
         gap: 8px;
+        align-items: center;
+        flex-wrap: nowrap;
     }
 
     .evo-gb-hud {
