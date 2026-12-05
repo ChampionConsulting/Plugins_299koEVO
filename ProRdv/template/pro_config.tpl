@@ -1,4 +1,4 @@
-<div class="prordv-config-wrapper" style="max-width:1050px;margin:30px auto;padding:0 16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+<div class="prordv-config-wrapper" style="max-width: var(--container-max, 1200px); margin: 30px auto; padding: 0 16px;">
 
     <!-- En-tête Espace Pro Configuration -->
     <div style="background:var(--mu-card-background-color);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);padding:24px 28px;border:1px solid var(--mu-border-color);margin-bottom:24px;">

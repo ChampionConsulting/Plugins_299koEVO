@@ -411,7 +411,12 @@ function initTinyMceSafe() {
         promotion: false,
         branding: false,
         language: '{$locale}',
+        width: '100%',
         toolbar_mode: 'wrap',
+        mobile: {
+            toolbar_mode: 'scrolling',
+            menubar: false
+        },
         contextmenu: false,
         skin: isDark ? 'oxide-dark' : 'oxide',
         body_class: isDark ? 'theme-dark' : 'theme-light',
@@ -424,7 +429,9 @@ function initTinyMceSafe() {
         extended_valid_elements: 'iframe[src|title|width|height|allowfullscreen|frameborder|allow|referrerpolicy|loading|class|style],#i[class|style|aria-hidden],#span[class|style|aria-hidden]',
         plugins: 'advlist anchor autolink autoresize charmap code codesample emoticons fullscreen help image insertdatetime link lists media nonbreaking searchreplace table visualblocks visualchars wordcount',
         toolbar: 'blocks | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | forecolor backcolor removeformat | insertfile image media link{$mascotToolbar} | dialog-add-icon{$mapToolbar} charmap emoticons codesample | fullscreen',
-        max_height: 600,
+        min_height: 360,
+        max_height: 650,
+        autoresize_bottom_margin: 24,
         image_caption: true,
         content_css: [
             isDark ? 'dark' : 'default',

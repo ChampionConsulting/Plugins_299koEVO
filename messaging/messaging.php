@@ -56,7 +56,7 @@ function messagingEndFrontHead($param = ''): string
     $output = (string)$param;
     $cssPath = PLUGINS . 'messaging/template/public.css';
     if (file_exists($cssPath)) {
-        $output .= '<link rel="stylesheet" href="' . \Utils\Util::urlBuild($cssPath) . '" type="text/css"/>' . "\n";
+        $output .= '<link rel="stylesheet" href="' . \Utils\Util::urlBuild($cssPath) . '?v=' . filemtime($cssPath) . '" type="text/css"/>' . "\n";
     }
     return $output;
 }

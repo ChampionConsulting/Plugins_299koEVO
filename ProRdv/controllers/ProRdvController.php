@@ -244,14 +244,17 @@ class ProRdvController extends Controller
             return new \Core\Responses\RedirectResponse('/pro/rdv');
         }
 
-        // Vérification de légitimité : admin ou propriétaire vérifié
+        // Vérification de légitimité : admin ou propriétaire vérifié + add-on actif
         $canActivate = $isAdmin;
         if (!$canActivate) {
-            $claimedPois = $this->service->getUserClaimedPois($userId);
-            foreach ($claimedPois as $p) {
-                if ((int)$p['id'] === $poiId) {
-                    $canActivate = true;
-                    break;
+            $hasRdvAddon = (\Core\Core::getInstance()->callHook('user:addon-verify', ['user_id' => $userId, 'addon' => 'prordv']) === true);
+            if ($hasRdvAddon) {
+                $claimedPois = $this->service->getUserClaimedPois($userId);
+                foreach ($claimedPois as $p) {
+                    if ((int)$p['id'] === $poiId) {
+                        $canActivate = true;
+                        break;
+                    }
                 }
             }
         }
