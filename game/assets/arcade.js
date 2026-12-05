@@ -43,6 +43,13 @@
             msg: 'Mobile : Glisser ← → ↑ ↓ = Diriger Pac-Man · Double-tap = Pause',
             guide: 'Mange toutes les pac-gommes en glissant le doigt dans la direction souhaitée ! Double-tap pour mettre en pause.',
             hasPalette: false
+        },
+        flappy: {
+            title: 'FLAPPY BIRD • HD EDITION',
+            fps: '60.00 Hz',
+            msg: 'Tapotez l\'écran (ou Espace / ↑) pour battre des ailes !',
+            guide: 'Tapotez n\'importe où sur l\'écran pour faire voler l\'oiseau entre les tuyaux sans toucher le sol.',
+            hasPalette: false
         }
     };
 
@@ -130,6 +137,7 @@
         if (activeGame === 'dk' && window.ArcadeDK) window.ArcadeDK.stop();
         if (activeGame === 'dkjr' && window.ArcadeDKJR) window.ArcadeDKJR.stop();
         if (activeGame === 'pacman' && window.ArcadePacman) window.ArcadePacman.stop();
+        if (activeGame === 'flappy' && window.ArcadeFlappy) window.ArcadeFlappy.stop();
 
         activeGame = game;
 
@@ -137,13 +145,13 @@
         document.querySelectorAll('.evo-arcade-tab, .evo-arcade-drawer-item').forEach(b => {
             b.classList.toggle('is-active', b.dataset.game === game);
         });
-        const menuLabels = { tetris: 'Tetris GBC', dk: 'Donkey Kong', dkjr: 'DK Jr. (LCD)', pacman: 'Pac-Man' };
+        const menuLabels = { tetris: 'Tetris GBC', dk: 'Donkey Kong', dkjr: 'DK Jr. (LCD)', pacman: 'Pac-Man', flappy: 'Flappy Bird' };
         const menuCurrent = $('arcade-menu-current');
         if (menuCurrent) menuCurrent.textContent = menuLabels[game] || 'Jeux';
 
         // 3. Update Cabinet Header & Viewport
         const meta = GAME_META[game];
-        const shortTitles = { tetris: 'TETRIS', dk: 'DONKEY KONG', dkjr: 'DK JR.', pacman: 'PAC-MAN' };
+        const shortTitles = { tetris: 'TETRIS', dk: 'DONKEY KONG', dkjr: 'DK JR.', pacman: 'PAC-MAN', flappy: 'FLAPPY BIRD' };
         const titleBadge = $('arcade-title-badge');
         if (titleBadge) titleBadge.textContent = shortTitles[game] || meta.title;
 
@@ -195,6 +203,8 @@
             window.ArcadeDKJR.init();
         } else if (game === 'pacman' && window.ArcadePacman) {
             window.ArcadePacman.init();
+        } else if (game === 'flappy' && window.ArcadeFlappy) {
+            window.ArcadeFlappy.init();
         }
 
         // 5. Fetch updated scores for active game
@@ -235,7 +245,7 @@
 
         openBtn.addEventListener('click', e => {
             e.stopPropagation();
-            const titles = { tetris: 'TETRIS', dk: 'DONKEY KONG', dkjr: 'DK JR.', pacman: 'PAC-MAN' };
+            const titles = { tetris: 'TETRIS', dk: 'DONKEY KONG', dkjr: 'DK JR.', pacman: 'PAC-MAN', flappy: 'FLAPPY BIRD' };
             const titleEl = $('modal-scores-game');
             if (titleEl) titleEl.textContent = titles[activeGame] || 'ARCADE';
             const mName = $('modal-player-name');
@@ -269,6 +279,7 @@
             else if (activeGame === 'dk' && window.ArcadeDK) window.ArcadeDK.handleKey(key, down);
             else if (activeGame === 'dkjr' && window.ArcadeDKJR) window.ArcadeDKJR.handleKey(key, down);
             else if (activeGame === 'pacman' && window.ArcadePacman) window.ArcadePacman.handleKey(key, down);
+            else if (activeGame === 'flappy' && window.ArcadeFlappy) window.ArcadeFlappy.handleKey(key, down);
         };
 
         const startGame = () => {
@@ -276,6 +287,7 @@
             else if (activeGame === 'dk' && window.ArcadeDK) window.ArcadeDK.start();
             else if (activeGame === 'dkjr' && window.ArcadeDKJR) window.ArcadeDKJR.start();
             else if (activeGame === 'pacman' && window.ArcadePacman) window.ArcadePacman.start();
+            else if (activeGame === 'flappy' && window.ArcadeFlappy) window.ArcadeFlappy.start();
         };
 
         const togglePause = () => {
@@ -403,6 +415,12 @@
 
             viewport.addEventListener('pointerdown', e => {
                 if (e.target.closest('button')) return;
+                if (activeGame === 'flappy') {
+                    e.preventDefault();
+                    sendKey(' ', true);
+                    if (navigator.vibrate) navigator.vibrate(10);
+                    return;
+                }
                 // Multi-touch : si un doigt glisse déjà dans DK et qu'un 2e doigt tapote -> SAUT immédiat !
                 if (swipePointerId !== null && e.pointerId !== swipePointerId && activeGame === 'dk') {
                     e.preventDefault();
@@ -545,6 +563,7 @@
             else if (activeGame === 'dk' && window.ArcadeDK) window.ArcadeDK.handleKey(k, true);
             else if (activeGame === 'dkjr' && window.ArcadeDKJR) window.ArcadeDKJR.handleKey(k, true);
             else if (activeGame === 'pacman' && window.ArcadePacman) window.ArcadePacman.handleKey(k, true);
+            else if (activeGame === 'flappy' && window.ArcadeFlappy) window.ArcadeFlappy.handleKey(k, true);
         });
 
         window.addEventListener('keyup', e => {
@@ -553,6 +572,7 @@
             else if (activeGame === 'dk' && window.ArcadeDK) window.ArcadeDK.handleKey(k, false);
             else if (activeGame === 'dkjr' && window.ArcadeDKJR) window.ArcadeDKJR.handleKey(k, false);
             else if (activeGame === 'pacman' && window.ArcadePacman) window.ArcadePacman.handleKey(k, false);
+            else if (activeGame === 'flappy' && window.ArcadeFlappy) window.ArcadeFlappy.handleKey(k, false);
         });
     }
 

@@ -14,6 +14,9 @@
         <button type="button" class="evo-arcade-tab {% IF activeGame == 'pacman' %}is-active{% ENDIF %}" data-game="pacman">
             <i class="fa-solid fa-ghost"></i> <span>Pac-Man</span>
         </button>
+        <button type="button" class="evo-arcade-tab {% IF activeGame == 'flappy' %}is-active{% ENDIF %}" data-game="flappy">
+            <i class="fa-solid fa-feather"></i> <span>Flappy Bird</span>
+        </button>
     </nav>
 
     <!-- Main Screen & Controls Area ("Seulement l'écran visible") -->
@@ -63,6 +66,9 @@
                         </button>
                         <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'pacman' %}is-active{% ENDIF %}" data-game="pacman" role="menuitem">
                             <i class="fa-solid fa-ghost"></i> <span>Pac-Man</span>
+                        </button>
+                        <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'flappy' %}is-active{% ENDIF %}" data-game="flappy" role="menuitem">
+                            <i class="fa-solid fa-feather"></i> <span>Flappy Bird HD</span>
                         </button>
                         <a href="/" class="evo-arcade-drawer-item evo-arcade-drawer-exit" role="menuitem">
                             <i class="fa-solid fa-arrow-left"></i> <span>Retour au site</span>
@@ -159,6 +165,11 @@
                     <canvas id="pacman-canvas" width="448" height="560" class="arcade-canvas"></canvas>
                 </div>
 
+                <!-- 5. FLAPPY BIRD HD VIEWPORT -->
+                <div class="arcade-game-container" id="game-container-flappy" style="display: none;">
+                    <canvas id="flappy-canvas" width="448" height="560" class="arcade-canvas"></canvas>
+                </div>
+
             </div>
 
             <!-- Bottom Instruction & Message Strip -->
@@ -235,6 +246,17 @@
                     <button type="button" class="arcade-touch-btn btn-pill btn-start" data-key="Enter" aria-label="Start">▶ START</button>
                 </div>
             </div>
+
+            <!-- Flappy Bird Controls -->
+            <div class="arcade-touch-layout" id="pad-flappy" style="display: none;">
+                <div class="arcade-touch-center-pills">
+                    <button type="button" class="arcade-touch-btn btn-pill btn-pause" data-key="p" aria-label="Pause">⏸</button>
+                    <button type="button" class="arcade-touch-btn btn-pill btn-start" data-key="Enter" aria-label="Start">▶ START</button>
+                </div>
+                <div class="arcade-touch-actions arcade-ab-group">
+                    <button type="button" class="arcade-touch-btn btn-round btn-jump" data-key=" " aria-label="Battre des ailes">VOLER</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -302,4 +324,5 @@
 <script src="/plugin/game/assets/dk.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/dkjr.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/pacman.js?v=1.3.0" defer></script>
+<script src="/plugin/game/assets/flappy.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/arcade.js?v=1.3.0" defer></script>

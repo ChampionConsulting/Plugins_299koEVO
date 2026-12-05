@@ -13,7 +13,7 @@ class GameController extends PublicController
 {
     protected bool $enforceCsrf = false;
 
-    private const ALLOWED_GAMES = ['tetris', 'dk', 'dkjr', 'pacman'];
+    private const ALLOWED_GAMES = ['tetris', 'dk', 'dkjr', 'pacman', 'flappy'];
 
     /**
      * Page publique de la Salle d'Arcade (4 jeux)
