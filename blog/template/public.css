@@ -826,4 +826,51 @@ body.plugin-blog:has(.blog-article-hero) #comments {
     border-radius: 0 var(--mu-border-radius, 10px) var(--mu-border-radius, 10px) 0;
     color: var(--mu-muted-color);
 }
+
+.plugin-blog .sidebarModule.card {
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.5rem;
+    background: var(--mu-card-background-color);
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius, 14px);
+    box-shadow: var(--mu-card-box-shadow);
+}
+
+.plugin-blog .sidebarModuleTitle {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--heading-color, var(--mu-color));
+    margin: 0 0 0.85rem 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--mu-border-color);
+}
+
+.plugin-blog .sidebarModuleContent ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.plugin-blog .sidebarModuleContent ul li a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    background: var(--section-bg, var(--mu-background-color));
+    border: 1px solid var(--mu-border-color);
+    color: var(--mu-color);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.plugin-blog .sidebarModuleContent ul li a:hover {
+    border-color: var(--mu-primary);
+    color: var(--mu-primary);
+    transform: translateY(-1px);
+}
 }
