@@ -676,24 +676,227 @@
 }
 
 /* ==========================================================================
-   Mode Plein Écran (Fullscreen) - Centrage et barre d'outils audio/écran visible
+   Menu Tiroir de Changement de Jeu + Croisillon Tactile Handheld + Full Plein Écran
    ========================================================================== */
+.evo-gb-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.evo-arcade-menu-wrap {
+    position: relative;
+}
+
+.evo-arcade-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+}
+
+.evo-arcade-drawer {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 210px;
+    background: var(--mu-card-background-color, #0f172a);
+    border: 1px solid var(--mu-border-color, rgba(255, 255, 255, 0.16));
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    z-index: 10050;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.evo-arcade-drawer[hidden] {
+    display: none;
+}
+
+.evo-arcade-drawer-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--mu-color, #e2e8f0);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.evo-arcade-drawer-item:hover,
+.evo-arcade-drawer-item.is-active {
+    background: var(--mu-primary, #f59e0b);
+    color: var(--mu-primary-inverse, #ffffff);
+}
+
+.evo-arcade-screen-viewport,
+.arcade-touch-bar,
+.arcade-touch-btn {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.arcade-touch-layout {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.arcade-dpad-cross {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 3px;
+    align-items: center;
+    justify-items: center;
+    flex-shrink: 0;
+}
+
+.arcade-dpad-cross .dpad-up { grid-column: 2; grid-row: 1; border-radius: 10px 10px 4px 4px; }
+.arcade-dpad-cross .dpad-left { grid-column: 1; grid-row: 2; border-radius: 10px 4px 4px 10px; }
+.arcade-dpad-cross .dpad-center {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    height: 100%;
+    background: #1e293b;
+    border-radius: 4px;
+}
+.arcade-dpad-cross .dpad-right { grid-column: 3; grid-row: 2; border-radius: 4px 10px 10px 4px; }
+.arcade-dpad-cross .dpad-down { grid-column: 2; grid-row: 3; border-radius: 4px 4px 10px 10px; }
+
+.arcade-dpad-cross .arcade-touch-btn {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.arcade-touch-btn.is-pressed,
+.arcade-touch-btn:active {
+    transform: scale(0.93);
+    background: var(--mu-primary, #f59e0b);
+    color: var(--mu-primary-inverse, #ffffff);
+    border-color: var(--mu-primary, #f59e0b);
+}
+
+.arcade-touch-center-pills {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.arcade-touch-btn.btn-pill {
+    min-width: 64px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.arcade-ab-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.arcade-touch-btn.btn-round {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.arcade-touch-btn.btn-round.btn-a,
+.arcade-touch-btn.btn-round.btn-jump {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #f87171;
+}
+
+.arcade-touch-btn.btn-round.btn-b {
+    background: #9333ea;
+    color: #ffffff;
+    border-color: #c084fc;
+    margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+    .evo-arcade-bar {
+        display: none;
+    }
+
+    .evo-gb-tool-btn span {
+        display: none;
+    }
+
+    .evo-arcade-menu-btn span,
+    .evo-gb-fs-btn span {
+        display: inline;
+    }
+}
+
+/* ==========================================================================
+   Mode Full Plein Écran (Native Fullscreen + iOS/Mobile 100dvh App Mode)
+   ========================================================================== */
+html.arcade-immersive-html,
+body.arcade-immersive-body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    height: 100dvh;
+}
+
+body.arcade-immersive-body #header,
+body.arcade-immersive-body #footer,
+body.arcade-immersive-body #back-to-top,
+body.arcade-immersive-body .livechat-widget,
+body.arcade-immersive-body .livechat-bubble {
+    display: none;
+}
+
 .evo-game-wrapper:fullscreen,
 .evo-game-wrapper.is-fullscreen {
+    position: fixed;
+    inset: 0;
     max-width: 100vw;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     margin: 0;
-    padding: 16px;
+    padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 10px);
     background: #090d16;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    overflow-y: auto;
-    z-index: 9999;
+    justify-content: space-between;
+    overflow: hidden;
+    z-index: 99999;
 }
 
+.evo-game-wrapper:fullscreen .evo-arcade-bar,
+.evo-game-wrapper.is-fullscreen .evo-arcade-bar,
 .evo-game-wrapper:fullscreen .evo-game-sidebar,
 .evo-game-wrapper.is-fullscreen .evo-game-sidebar {
     display: none;
@@ -701,16 +904,60 @@
 
 .evo-game-wrapper:fullscreen .evo-gb-main-screen-area,
 .evo-game-wrapper.is-fullscreen .evo-gb-main-screen-area {
-    max-width: 600px;
+    max-width: 560px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.evo-game-wrapper:fullscreen .evo-gb-display-cabinet,
+.evo-game-wrapper.is-fullscreen .evo-gb-display-cabinet {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px;
+}
+
+.evo-game-wrapper:fullscreen .evo-arcade-screen-viewport,
+.evo-game-wrapper.is-fullscreen .evo-arcade-screen-viewport {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.evo-game-wrapper:fullscreen .arcade-game-container,
+.evo-game-wrapper.is-fullscreen .arcade-game-container {
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.evo-game-wrapper:fullscreen .arcade-canvas,
+.evo-game-wrapper.is-fullscreen .arcade-canvas {
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
 }
 
 .evo-game-wrapper:fullscreen .evo-gb-screen-toolbar,
 .evo-game-wrapper.is-fullscreen .evo-gb-screen-toolbar {
     max-width: 100%;
-    background: rgba(15, 23, 42, 0.85);
-    padding: 6px 12px;
-    border-radius: 8px;
+    width: 100%;
+    background: rgba(15, 23, 42, 0.92);
+    padding: 6px 10px;
+    border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.15);
+    flex-shrink: 0;
 }
 
 .evo-game-wrapper:fullscreen .evo-gb-tool-btn,
@@ -725,4 +972,22 @@
     background: rgba(255, 255, 255, 0.2);
     border-color: #38bdf8;
     color: #38bdf8;
+}
+
+.evo-game-wrapper:fullscreen .evo-arcade-drawer,
+.evo-game-wrapper.is-fullscreen .evo-arcade-drawer {
+    background: #0f172a;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.evo-game-wrapper:fullscreen .evo-arcade-drawer-item,
+.evo-game-wrapper.is-fullscreen .evo-arcade-drawer-item {
+    color: #f8fafc;
+}
+
+.evo-game-wrapper:fullscreen .arcade-touch-bar,
+.evo-game-wrapper.is-fullscreen .arcade-touch-bar {
+    flex-shrink: 0;
+    padding: 6px 4px;
+    width: 100%;
 }

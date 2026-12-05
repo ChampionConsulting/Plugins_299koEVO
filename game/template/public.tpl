@@ -20,23 +20,44 @@
     <div class="evo-gb-main-screen-area">
         <!-- Top Action Toolbar -->
         <div class="evo-gb-screen-toolbar">
-            <div class="evo-gb-mode-selector" id="arcade-palette-tools">
-                <button type="button" class="evo-gb-tool-btn is-active" data-palette-btn="gbc_color" title="Game Boy Color (Palette vibrante)">
-                    <i class="fa-solid fa-palette"></i> Color
-                </button>
-                <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_classic" title="Game Boy Classic (DMG 1989)">
-                    <i class="fa-solid fa-gamepad"></i> DMG
-                </button>
-                <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_pocket" title="Game Boy Pocket (Monochrome)">
-                    <i class="fa-solid fa-circle-half-stroke"></i> Pocket
-                </button>
+            <div class="evo-gb-toolbar-left">
+                <div class="evo-arcade-menu-wrap">
+                    <button type="button" class="evo-gb-tool-btn evo-arcade-menu-btn" id="btn-arcade-game-menu" aria-expanded="false" aria-controls="arcade-game-drawer" title="Changer de jeu">
+                        <i class="fa-solid fa-gamepad"></i> <span id="arcade-menu-current">Tetris GBC</span> <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="evo-arcade-drawer" id="arcade-game-drawer" role="menu" hidden>
+                        <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'tetris' %}is-active{% ENDIF %}" data-game="tetris" role="menuitem">
+                            <i class="fa-solid fa-shapes"></i> <span>Tetris GBC</span>
+                        </button>
+                        <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'dk' %}is-active{% ENDIF %}" data-game="dk" role="menuitem">
+                            <i class="fa-solid fa-gamepad"></i> <span>Donkey Kong</span>
+                        </button>
+                        <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'dkjr' %}is-active{% ENDIF %}" data-game="dkjr" role="menuitem">
+                            <i class="fa-solid fa-mobile-screen"></i> <span>DK Jr. (LCD)</span>
+                        </button>
+                        <button type="button" class="evo-arcade-drawer-item {% IF activeGame == 'pacman' %}is-active{% ENDIF %}" data-game="pacman" role="menuitem">
+                            <i class="fa-solid fa-ghost"></i> <span>Pac-Man</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="evo-gb-mode-selector" id="arcade-palette-tools">
+                    <button type="button" class="evo-gb-tool-btn is-active" data-palette-btn="gbc_color" title="Game Boy Color (Palette vibrante)">
+                        <i class="fa-solid fa-palette"></i> <span>Color</span>
+                    </button>
+                    <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_classic" title="Game Boy Classic (DMG 1989)">
+                        <i class="fa-solid fa-gamepad"></i> <span>DMG</span>
+                    </button>
+                    <button type="button" class="evo-gb-tool-btn" data-palette-btn="gb_pocket" title="Game Boy Pocket (Monochrome)">
+                        <i class="fa-solid fa-circle-half-stroke"></i> <span>Pocket</span>
+                    </button>
+                </div>
             </div>
             <div class="evo-gb-audio-actions">
                 <button type="button" class="evo-gb-tool-btn" id="btn-toggle-sound" title="Son : Activer / Couper">
                     <i class="fa-solid fa-volume-high" id="sound-btn-icon"></i> <span id="sound-btn-text">Son</span>
                 </button>
-                <button type="button" class="evo-gb-tool-btn" id="btn-toggle-fullscreen" title="Plein Écran">
-                    <i class="fa-solid fa-expand"></i> Plein écran
+                <button type="button" class="evo-gb-tool-btn evo-gb-fs-btn" id="btn-toggle-fullscreen" title="Mode Plein Écran">
+                    <i class="fa-solid fa-expand" id="fs-btn-icon"></i> <span id="fs-btn-text">Plein écran</span>
                 </button>
             </div>
         </div>
@@ -109,63 +130,72 @@
             </div>
         </div>
 
-        <!-- Adaptive Responsive Touch Pad (Zero Horizontal Overflow) -->
+        <!-- Adaptive Responsive Touch Pad (Handheld Cross D-Pad + Tactile Buttons) -->
         <div class="arcade-touch-bar">
             <!-- Tetris Controls -->
             <div class="arcade-touch-layout" id="pad-tetris" style="display: flex;">
-                <div class="arcade-touch-dpad">
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowLeft" aria-label="Gauche">←</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowDown" aria-label="Bas">↓</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowRight" aria-label="Droite">→</button>
+                <div class="arcade-touch-dpad arcade-dpad-cross">
+                    <button type="button" class="arcade-touch-btn dpad-up" data-key="ArrowUp" aria-label="Tourner">↻</button>
+                    <button type="button" class="arcade-touch-btn dpad-left" data-key="ArrowLeft" aria-label="Gauche">←</button>
+                    <span class="dpad-center" aria-hidden="true"></span>
+                    <button type="button" class="arcade-touch-btn dpad-right" data-key="ArrowRight" aria-label="Droite">→</button>
+                    <button type="button" class="arcade-touch-btn dpad-down" data-key="ArrowDown" aria-label="Bas">↓</button>
                 </div>
-                <div class="arcade-touch-actions">
-                    <button type="button" class="arcade-touch-btn btn-action" data-key="z" aria-label="Rotation B">↺ B</button>
-                    <button type="button" class="arcade-touch-btn btn-action" data-key="x" aria-label="Rotation A">↻ A</button>
-                    <button type="button" class="arcade-touch-btn btn-action btn-pause" data-key="p" aria-label="Pause">⏸ PAUSE</button>
-                    <button type="button" class="arcade-touch-btn btn-start" data-key="Enter" aria-label="Start">▶ START</button>
+                <div class="arcade-touch-center-pills">
+                    <button type="button" class="arcade-touch-btn btn-pill btn-pause" data-key="p" aria-label="Pause">⏸</button>
+                    <button type="button" class="arcade-touch-btn btn-pill btn-start" data-key="Enter" aria-label="Start">▶</button>
+                </div>
+                <div class="arcade-touch-actions arcade-ab-group">
+                    <button type="button" class="arcade-touch-btn btn-round btn-b" data-key="z" aria-label="Rotation B">B</button>
+                    <button type="button" class="arcade-touch-btn btn-round btn-a" data-key="x" aria-label="Rotation A">A</button>
                 </div>
             </div>
 
             <!-- Donkey Kong Controls -->
             <div class="arcade-touch-layout" id="pad-dk" style="display: none;">
-                <div class="arcade-touch-dpad">
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowLeft" aria-label="Gauche">←</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowUp" aria-label="Monter">↑</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowDown" aria-label="Descendre">↓</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowRight" aria-label="Droite">→</button>
+                <div class="arcade-touch-dpad arcade-dpad-cross">
+                    <button type="button" class="arcade-touch-btn dpad-up" data-key="ArrowUp" aria-label="Monter">↑</button>
+                    <button type="button" class="arcade-touch-btn dpad-left" data-key="ArrowLeft" aria-label="Gauche">←</button>
+                    <span class="dpad-center" aria-hidden="true"></span>
+                    <button type="button" class="arcade-touch-btn dpad-right" data-key="ArrowRight" aria-label="Droite">→</button>
+                    <button type="button" class="arcade-touch-btn dpad-down" data-key="ArrowDown" aria-label="Descendre">↓</button>
                 </div>
-                <div class="arcade-touch-actions">
-                    <button type="button" class="arcade-touch-btn btn-action btn-jump" data-key=" " aria-label="Sauter">SAUT ⬆</button>
-                    <button type="button" class="arcade-touch-btn btn-action btn-pause" data-key="p" aria-label="Pause">⏸ PAUSE</button>
-                    <button type="button" class="arcade-touch-btn btn-start" data-key="Enter" aria-label="Start">▶ START</button>
+                <div class="arcade-touch-center-pills">
+                    <button type="button" class="arcade-touch-btn btn-pill btn-pause" data-key="p" aria-label="Pause">⏸</button>
+                    <button type="button" class="arcade-touch-btn btn-pill btn-start" data-key="Enter" aria-label="Start">▶</button>
+                </div>
+                <div class="arcade-touch-actions arcade-ab-group">
+                    <button type="button" class="arcade-touch-btn btn-round btn-jump" data-key=" " aria-label="Sauter">SAUT</button>
                 </div>
             </div>
 
             <!-- Donkey Kong Jr Controls -->
             <div class="arcade-touch-layout" id="pad-dkjr" style="display: none;">
-                <div class="arcade-touch-dpad">
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowLeft" aria-label="Gauche">←</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowUp" aria-label="Haut">↑</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowDown" aria-label="Bas">↓</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowRight" aria-label="Droite">→</button>
+                <div class="arcade-touch-dpad arcade-dpad-cross">
+                    <button type="button" class="arcade-touch-btn dpad-up" data-key="ArrowUp" aria-label="Haut">↑</button>
+                    <button type="button" class="arcade-touch-btn dpad-left" data-key="ArrowLeft" aria-label="Gauche">←</button>
+                    <span class="dpad-center" aria-hidden="true"></span>
+                    <button type="button" class="arcade-touch-btn dpad-right" data-key="ArrowRight" aria-label="Droite">→</button>
+                    <button type="button" class="arcade-touch-btn dpad-down" data-key="ArrowDown" aria-label="Bas">↓</button>
                 </div>
-                <div class="arcade-touch-actions">
-                    <button type="button" class="arcade-touch-btn btn-action btn-pause" data-key="p" aria-label="Pause">⏸ PAUSE</button>
-                    <button type="button" class="arcade-touch-btn btn-start" data-key="Enter" aria-label="Start">▶ JOUER</button>
+                <div class="arcade-touch-center-pills">
+                    <button type="button" class="arcade-touch-btn btn-pill btn-pause" data-key="p" aria-label="Pause">⏸</button>
+                    <button type="button" class="arcade-touch-btn btn-pill btn-start" data-key="Enter" aria-label="Start">▶ JOUER</button>
                 </div>
             </div>
 
             <!-- Pac-Man Controls -->
             <div class="arcade-touch-layout" id="pad-pacman" style="display: none;">
-                <div class="arcade-touch-dpad">
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowLeft" aria-label="Gauche">←</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowUp" aria-label="Haut">↑</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowDown" aria-label="Bas">↓</button>
-                    <button type="button" class="arcade-touch-btn" data-key="ArrowRight" aria-label="Droite">→</button>
+                <div class="arcade-touch-dpad arcade-dpad-cross">
+                    <button type="button" class="arcade-touch-btn dpad-up" data-key="ArrowUp" aria-label="Haut">↑</button>
+                    <button type="button" class="arcade-touch-btn dpad-left" data-key="ArrowLeft" aria-label="Gauche">←</button>
+                    <span class="dpad-center" aria-hidden="true"></span>
+                    <button type="button" class="arcade-touch-btn dpad-right" data-key="ArrowRight" aria-label="Droite">→</button>
+                    <button type="button" class="arcade-touch-btn dpad-down" data-key="ArrowDown" aria-label="Bas">↓</button>
                 </div>
-                <div class="arcade-touch-actions">
-                    <button type="button" class="arcade-touch-btn btn-action" data-key="p" aria-label="Pause">⏸ PAUSE</button>
-                    <button type="button" class="arcade-touch-btn btn-start" data-key="Enter" aria-label="Start">▶ START</button>
+                <div class="arcade-touch-center-pills">
+                    <button type="button" class="arcade-touch-btn btn-pill btn-pause" data-key="p" aria-label="Pause">⏸</button>
+                    <button type="button" class="arcade-touch-btn btn-pill btn-start" data-key="Enter" aria-label="Start">▶ START</button>
                 </div>
             </div>
         </div>
@@ -231,8 +261,8 @@
 </div>
 
 <!-- Load Arcade Engines -->
-<script src="/plugin/game/assets/tetris.js?v=1.2.2" defer></script>
-<script src="/plugin/game/assets/dk.js?v=1.2.2" defer></script>
-<script src="/plugin/game/assets/dkjr.js?v=1.2.2" defer></script>
-<script src="/plugin/game/assets/pacman.js?v=1.2.2" defer></script>
-<script src="/plugin/game/assets/arcade.js?v=1.2.2" defer></script>
+<script src="/plugin/game/assets/tetris.js?v=1.3.0" defer></script>
+<script src="/plugin/game/assets/dk.js?v=1.3.0" defer></script>
+<script src="/plugin/game/assets/dkjr.js?v=1.3.0" defer></script>
+<script src="/plugin/game/assets/pacman.js?v=1.3.0" defer></script>
+<script src="/plugin/game/assets/arcade.js?v=1.3.0" defer></script>

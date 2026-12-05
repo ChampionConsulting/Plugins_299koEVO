@@ -71,6 +71,42 @@
             });
         });
 
+        // Menu tiroir de sélection de jeu (mobile & plein écran)
+        const menuBtn = $('btn-arcade-game-menu');
+        const drawer = $('arcade-game-drawer');
+        if (menuBtn && drawer) {
+            menuBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                const willOpen = drawer.hasAttribute('hidden');
+                if (willOpen) {
+                    drawer.removeAttribute('hidden');
+                    menuBtn.setAttribute('aria-expanded', 'true');
+                } else {
+                    drawer.setAttribute('hidden', '');
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            drawer.querySelectorAll('.evo-arcade-drawer-item').forEach(item => {
+                item.addEventListener('click', e => {
+                    e.stopPropagation();
+                    const game = item.dataset.game;
+                    drawer.setAttribute('hidden', '');
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                    if (game && game !== activeGame) {
+                        switchGame(game, true);
+                    }
+                });
+            });
+
+            document.addEventListener('click', e => {
+                if (!e.target.closest('.evo-arcade-menu-wrap')) {
+                    drawer.setAttribute('hidden', '');
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
         // Sub-tabs Leaderboard (Hall of Fame, Aujourd'hui, Mes Records)
         document.querySelectorAll('.evo-gb-tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -95,10 +131,13 @@
 
         activeGame = game;
 
-        // 2. Update Tabs Active State
-        document.querySelectorAll('.evo-arcade-tab').forEach(b => {
+        // 2. Update Tabs & Drawer Active State
+        document.querySelectorAll('.evo-arcade-tab, .evo-arcade-drawer-item').forEach(b => {
             b.classList.toggle('is-active', b.dataset.game === game);
         });
+        const menuLabels = { tetris: 'Tetris GBC', dk: 'Donkey Kong', dkjr: 'DK Jr. (LCD)', pacman: 'Pac-Man' };
+        const menuCurrent = $('arcade-menu-current');
+        if (menuCurrent) menuCurrent.textContent = menuLabels[game] || 'Jeux';
 
         // 3. Update Cabinet Header & Viewport
         const meta = GAME_META[game];
@@ -214,31 +253,80 @@
             });
         });
 
-        // Directional and action buttons
-        document.querySelectorAll('.arcade-touch-btn').forEach(b => {
+        // 1. Croix directionnelle tactile avec glissement du pouce (D-Pad)
+        document.querySelectorAll('.arcade-dpad-cross').forEach(pad => {
+            let currentKey = null;
+            let activePointerId = null;
+
+            const setActiveKey = nextKey => {
+                if (nextKey === currentKey) return;
+                if (currentKey) {
+                    const prevBtn = pad.querySelector(`[data-key="${CSS.escape(currentKey)}"]`);
+                    if (prevBtn) prevBtn.classList.remove('is-pressed');
+                    sendKey(currentKey, false);
+                }
+                currentKey = nextKey;
+                if (currentKey) {
+                    const nextBtn = pad.querySelector(`[data-key="${CSS.escape(currentKey)}"]`);
+                    if (nextBtn) nextBtn.classList.add('is-pressed');
+                    if (navigator.vibrate) navigator.vibrate(10);
+                    sendKey(currentKey, true);
+                }
+            };
+
+            const keyAtPoint = (x, y) => {
+                const el = document.elementFromPoint(x, y);
+                const btn = el ? el.closest('.arcade-touch-btn') : null;
+                return btn && pad.contains(btn) ? (btn.dataset.key || null) : null;
+            };
+
+            pad.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                activePointerId = e.pointerId;
+                if (pad.setPointerCapture) {
+                    try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                setActiveKey(keyAtPoint(e.clientX, e.clientY));
+            });
+
+            pad.addEventListener('pointermove', e => {
+                if (e.pointerId !== activePointerId) return;
+                e.preventDefault();
+                setActiveKey(keyAtPoint(e.clientX, e.clientY));
+            });
+
+            const releasePad = e => {
+                if (e.pointerId !== activePointerId) return;
+                activePointerId = null;
+                setActiveKey(null);
+            };
+            pad.addEventListener('pointerup', releasePad);
+            pad.addEventListener('pointercancel', releasePad);
+        });
+
+        // 2. Boutons d'action multi-touch (hors croix D-pad)
+        document.querySelectorAll('.arcade-touch-bar .arcade-touch-btn:not(.dpad-up):not(.dpad-down):not(.dpad-left):not(.dpad-right), .evo-gb-play-trigger').forEach(b => {
             const k = b.dataset.key;
-            if (!k) return;
+            if (!k || b.classList.contains('btn-start') || b.classList.contains('btn-pause') || b.classList.contains('evo-gb-play-trigger')) return;
 
             let pointerHandled = false;
 
             b.addEventListener('pointerdown', e => {
                 e.preventDefault();
                 pointerHandled = true;
-                if (navigator.vibrate) navigator.vibrate(10);
+                b.classList.add('is-pressed');
+                if (navigator.vibrate) navigator.vibrate(12);
                 sendKey(k, true);
             });
-            b.addEventListener('pointerup', e => {
+            const releaseBtn = e => {
                 e.preventDefault();
+                b.classList.remove('is-pressed');
                 sendKey(k, false);
-            });
-            b.addEventListener('pointerleave', e => {
-                sendKey(k, false);
-            });
-            b.addEventListener('pointercancel', e => {
-                sendKey(k, false);
-            });
+            };
+            b.addEventListener('pointerup', releaseBtn);
+            b.addEventListener('pointerleave', releaseBtn);
+            b.addEventListener('pointercancel', releaseBtn);
 
-            // Fallback click for desktop browsers that don't trigger game loop on pointer
             b.addEventListener('click', e => {
                 e.preventDefault();
                 if (!pointerHandled) {
@@ -248,6 +336,89 @@
                 pointerHandled = false;
             });
         });
+
+        // 3. Gestes directs au doigt sur l'écran de jeu (Swipe & Tap)
+        const viewport = document.querySelector('.evo-arcade-screen-viewport');
+        if (viewport) {
+            let startX = 0, startY = 0, lastStepX = 0, lastStepY = 0, startTime = 0;
+            let activeSwipeDir = null;
+            let swipePointerId = null;
+
+            const setSwipeDir = dir => {
+                if (dir === activeSwipeDir) return;
+                if (activeSwipeDir) sendKey(activeSwipeDir, false);
+                activeSwipeDir = dir;
+                if (activeSwipeDir) {
+                    if (navigator.vibrate) navigator.vibrate(8);
+                    sendKey(activeSwipeDir, true);
+                }
+            };
+
+            viewport.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                swipePointerId = e.pointerId;
+                startX = lastStepX = e.clientX;
+                startY = lastStepY = e.clientY;
+                startTime = Date.now();
+                activeSwipeDir = null;
+            });
+
+            viewport.addEventListener('pointermove', e => {
+                if (e.pointerId !== swipePointerId) return;
+                const dx = e.clientX - lastStepX;
+                const dy = e.clientY - lastStepY;
+
+                if (activeGame === 'tetris') {
+                    if (Math.abs(dx) >= 24) {
+                        const key = dx > 0 ? 'ArrowRight' : 'ArrowLeft';
+                        sendKey(key, true);
+                        setTimeout(() => sendKey(key, false), 35);
+                        if (navigator.vibrate) navigator.vibrate(6);
+                        lastStepX = e.clientX;
+                    }
+                    if (dy >= 26) {
+                        sendKey('ArrowDown', true);
+                        setTimeout(() => sendKey('ArrowDown', false), 45);
+                        lastStepY = e.clientY;
+                    }
+                } else {
+                    const totalDx = e.clientX - startX;
+                    const totalDy = e.clientY - startY;
+                    if (Math.hypot(totalDx, totalDy) >= 20) {
+                        if (Math.abs(totalDx) > Math.abs(totalDy)) {
+                            setSwipeDir(totalDx > 0 ? 'ArrowRight' : 'ArrowLeft');
+                        } else {
+                            setSwipeDir(totalDy > 0 ? 'ArrowDown' : 'ArrowUp');
+                        }
+                    }
+                }
+            });
+
+            const endSwipe = e => {
+                if (e.pointerId !== swipePointerId) return;
+                const totalDx = e.clientX - startX;
+                const totalDy = e.clientY - startY;
+                const elapsed = Date.now() - startTime;
+                swipePointerId = null;
+
+                if (activeSwipeDir) {
+                    setSwipeDir(null);
+                } else if (Math.hypot(totalDx, totalDy) < 12 && elapsed < 260) {
+                    // Tap court sur l'écran : rotation (Tetris) ou Saut (DK)
+                    if (activeGame === 'tetris') {
+                        sendKey('x', true);
+                        setTimeout(() => sendKey('x', false), 60);
+                        if (navigator.vibrate) navigator.vibrate(10);
+                    } else if (activeGame === 'dk') {
+                        sendKey(' ', true);
+                        setTimeout(() => sendKey(' ', false), 100);
+                        if (navigator.vibrate) navigator.vibrate(12);
+                    }
+                }
+            };
+            viewport.addEventListener('pointerup', endSwipe);
+            viewport.addEventListener('pointercancel', endSwipe);
+        }
     }
 
     let soundEnabled = localStorage.getItem('arcade_sound_enabled') !== '0';
@@ -316,13 +487,59 @@
     function setupFullscreen() {
         const btn = $('btn-toggle-fullscreen');
         const stage = $('gb-stage');
+        const icon = $('fs-btn-icon');
+        const txt = $('fs-btn-text');
         if (!btn || !stage) return;
 
+        const syncUi = active => {
+            stage.classList.toggle('is-fullscreen', active);
+            document.body.classList.toggle('arcade-immersive-body', active);
+            document.documentElement.classList.toggle('arcade-immersive-html', active);
+            if (icon) icon.className = active ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+            if (txt) txt.textContent = active ? 'Quitter' : 'Plein écran';
+        };
+
+        const enterFullscreen = () => {
+            syncUi(true);
+            const reqFs = stage.requestFullscreen || stage.webkitRequestFullscreen;
+            if (reqFs) {
+                try {
+                    const p = reqFs.call(stage, { navigationUI: 'hide' });
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            if (screen.orientation && screen.orientation.lock) {
+                                screen.orientation.lock('portrait').catch(() => {});
+                            }
+                        }).catch(() => {});
+                    }
+                } catch (_) {}
+            }
+        };
+
+        const exitFullscreen = () => {
+            syncUi(false);
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                const exFs = document.exitFullscreen || document.webkitExitFullscreen;
+                if (exFs) {
+                    try { exFs.call(document).catch(() => {}); } catch (_) {}
+                }
+            }
+            if (screen.orientation && screen.orientation.unlock) {
+                try { screen.orientation.unlock(); } catch (_) {}
+            }
+        };
+
         btn.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                stage.requestFullscreen().catch(() => {});
+            if (stage.classList.contains('is-fullscreen') || document.fullscreenElement) {
+                exitFullscreen();
             } else {
-                document.exitFullscreen().catch(() => {});
+                enterFullscreen();
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && stage.classList.contains('is-fullscreen')) {
+                syncUi(false);
             }
         });
     }
