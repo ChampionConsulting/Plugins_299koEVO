@@ -13,7 +13,7 @@ defined('ROOT') or exit('No direct script access allowed');
 
 class GameAdminController extends AdminController
 {
-    private const ALLOWED_GAMES = ['all', 'tetris', 'dk', 'dkjr', 'pacman'];
+    private const ALLOWED_GAMES = ['all', 'tetris', 'dk', 'dkjr', 'pacman', 'flappy', 'bomberman'];
 
     /**
      * Dashboard d'administration de la Salle d'Arcade & Leaderboards
@@ -90,7 +90,7 @@ class GameAdminController extends AdminController
         }
 
         $navLabel = trim(filter_var($_POST['nav_label'] ?? 'Arcade', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
-        $defaultGame = in_array($_POST['default_game'] ?? '', ['tetris', 'dk', 'dkjr', 'pacman'])
+        $defaultGame = in_array($_POST['default_game'] ?? '', ['tetris', 'dk', 'dkjr', 'pacman', 'flappy', 'bomberman'])
             ? $_POST['default_game']
             : 'tetris';
         $defaultPalette = in_array($_POST['default_palette'] ?? '', ['gb_classic', 'gbc_color', 'gb_pocket']) 

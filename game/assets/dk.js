@@ -13,6 +13,25 @@ window.ArcadeDK = (function () {
 
     let m, b, t, score, lives, lvl, state = 'title', hold = 0, keys = {};
     let animId = null, last = 0, acc = 0, isRunning = false;
+    let particles = [], shake = 0;
+    const bgImg = new Image();
+    let bgReady = false;
+    bgImg.onload = () => { bgReady = true; };
+    bgImg.src = '/plugin/game/assets/img/bg_dk.jpg';
+
+    function spawnParticles(x, y, col, count = 8, spread = 3) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x, y,
+                vx: (Math.random() - 0.5) * spread * 2,
+                vy: -Math.random() * spread - 0.5,
+                life: 18 + Math.floor(Math.random() * 10),
+                maxLife: 28,
+                col,
+                r: 1.8 + Math.random() * 2.2
+            });
+        }
+    }
 
     function spawnMario() {
         m = { x: 30, y: surf(0, 30), vy: 0, jx: 0, g: true, lv: 0, cl: false, lad: 0 };
@@ -23,7 +42,11 @@ window.ArcadeDK = (function () {
     function init() {
         canvas = document.getElementById('dk-canvas');
         if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 2, 3);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
         ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (!isRunning) {
             start();
         }
@@ -75,6 +98,14 @@ window.ArcadeDK = (function () {
 
     function step() {
         if (state !== 'play') return;
+        if (shake > 0) shake *= 0.85;
+        particles = particles.filter(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.12;
+            p.life--;
+            return p.life > 0;
+        });
         if (hold > 0) { hold--; return; }
         t++;
 
@@ -95,6 +126,8 @@ window.ArcadeDK = (function () {
                 m.vy = -6.2;
                 m.g = false;
                 m.jx = L + Rr;
+                m.sq = 1.28;
+                spawnParticles(m.x, m.y, '#e2e8f0', 6, 2.2);
             }
         } else {
             m.x = Math.min(440, Math.max(8, m.x + m.jx * 1.4));
@@ -103,7 +136,7 @@ window.ArcadeDK = (function () {
             m.y += m.vy;
             if (m.vy > 0) {
                 const s = surf(m.lv, m.x);
-                if (py <= s + 1 && m.y >= s) { m.y = s; m.vy = 0; m.g = true; }
+                if (py <= s + 1 && m.y >= s) { m.y = s; m.vy = 0; m.g = true; m.sq = 0.78; spawnParticles(m.x, m.y, '#cbd5e1', 5, 1.8); }
             }
         }
 
@@ -156,10 +189,15 @@ window.ArcadeDK = (function () {
         }
 
         for (const o of b) {
-            if (Math.hypot(o.x - m.x, (o.y - 7) - (m.y - 9)) < 12) return die();
+            if (Math.hypot(o.x - m.x, (o.y - 7) - (m.y - 9)) < 12) {
+                shake = 10;
+                spawnParticles(m.x, m.y - 8, '#f97316', 14, 3.8);
+                return die();
+            }
             if (!m.g && !m.cl && !o.sc && Math.abs(o.x - m.x) < 12 && m.y < o.y - 14 && m.y > o.y - 45) {
                 o.sc = 1;
                 score += 100;
+                spawnParticles(m.x, m.y - 16, '#fde047', 8, 2.5);
             }
         }
 
@@ -167,6 +205,8 @@ window.ArcadeDK = (function () {
         if (m.lv === 5 && m.x >= 170 && m.x <= 210) {
             score += 1000;
             lvl++;
+            shake = 6;
+            spawnParticles(m.x, m.y - 10, '#fde047', 22, 4.5);
             spawnMario();
             updateMsg('Bravo ! Niveau ' + (lvl + 1) + ' !');
         }
@@ -174,34 +214,72 @@ window.ArcadeDK = (function () {
 
     function draw() {
         if (!ctx) return;
-        ctx.fillStyle = '#0a0a0f';
+        ctx.save();
+        if (shake > 0.4) {
+            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        }
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#070913');
+        bgGrad.addColorStop(1, '#111827');
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
-
-        for (let k = 0; k < 6; k++) {
-            ctx.strokeStyle = '#d2461e';
-            ctx.lineWidth = 8;
-            ctx.beginPath();
-            ctx.moveTo(0, surf(k, 0) + 4);
-            ctx.lineTo(W, surf(k, W) + 4);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ff9a6a';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(0, surf(k, 0) + 1);
-            ctx.lineTo(W, surf(k, W) + 1);
-            ctx.stroke();
+        if (bgReady) {
+            ctx.save();
+            ctx.globalAlpha = 0.36;
+            ctx.drawImage(bgImg, 0, 0, W, H);
+            ctx.restore();
         }
 
-        ctx.strokeStyle = '#5ff';
-        ctx.lineWidth = 2;
+        // Poutres métalliques HD avec rivets et reflets
+        for (let k = 0; k < 6; k++) {
+            const y0 = surf(k, 0), y1 = surf(k, W);
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(0, y0 + 5);
+            ctx.lineTo(W, y1 + 5);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ea580c';
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(0, y0 + 4);
+            ctx.lineTo(W, y1 + 4);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fdba74';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, y0 + 1);
+            ctx.lineTo(W, y1 + 1);
+            ctx.stroke();
+
+            // Rivets
+            ctx.fillStyle = '#431407';
+            for (let rx = 14; rx < W; rx += 28) {
+                const ry = surf(k, rx) + 4.5;
+                ctx.beginPath();
+                ctx.arc(rx, ry, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Échelles métalliques cyan ombrées
+        ctx.lineCap = 'round';
         for (const [k, x] of LAD) {
             const y1 = surf(k + 1, x), y0 = surf(k, x);
+            ctx.strokeStyle = '#0891b2';
+            ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.moveTo(x - 6, y1);
             ctx.lineTo(x - 6, y0);
             ctx.moveTo(x + 6, y1);
             ctx.lineTo(x + 6, y0);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
             for (let y = y1 + 6; y < y0; y += 8) {
                 ctx.moveTo(x - 6, y);
                 ctx.lineTo(x + 6, y);
@@ -209,34 +287,70 @@ window.ArcadeDK = (function () {
             ctx.stroke();
         }
 
+        // Donkey Kong (HD Vector Sprite)
         const dy = surf(5, 50);
-        ctx.fillStyle = '#8b4a1a';
-        ctx.fillRect(30, dy - 38, 40, 38);
-        ctx.fillStyle = '#d9a066';
-        ctx.fillRect(40, dy - 30, 20, 12);
-
-        const py = surf(5, 190);
-        ctx.fillStyle = '#f6a';
-        ctx.fillRect(184, py - 20, 12, 20);
-        ctx.fillStyle = '#fcb';
-        ctx.fillRect(186, py - 26, 8, 6);
-
-        ctx.fillStyle = '#e67e22';
-        for (const o of b) {
+        if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, 'dk', 50, dy - 26, 62, 62)) {
+            ctx.fillStyle = '#78350f';
             ctx.beginPath();
-            ctx.arc(o.x, o.y - 7, 7, 0, Math.PI * 2);
+            ctx.roundRect(26, dy - 38, 48, 36, 10);
             ctx.fill();
         }
 
-        if (m && state !== 'title') {
-            const mx = m.x - 6, my = m.y - 16;
-            ctx.fillStyle = '#e22';
-            ctx.fillRect(mx, my, 12, 6);
-            ctx.fillStyle = '#fca';
-            ctx.fillRect(mx + 2, my + 6, 8, 4);
-            ctx.fillStyle = '#22e';
-            ctx.fillRect(mx, my + 10, 12, 6);
+        // Pauline (HD Vector Sprite)
+        const py = surf(5, 190);
+        if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, 'pauline', 190, py - 18, 28, 38)) {
+            ctx.fillStyle = '#ec4899';
+            ctx.fillRect(184, py - 20, 12, 20);
         }
+
+        // Tonneaux 3D avec bandes acier
+        for (const o of b) {
+            const bx = o.x, by = o.y - 7;
+            const bGrad = ctx.createRadialGradient(bx - 2, by - 2, 1, bx, by, 8);
+            bGrad.addColorStop(0, '#fbbf24');
+            bGrad.addColorStop(0.55, '#d97706');
+            bGrad.addColorStop(1, '#78350f');
+            ctx.fillStyle = bGrad;
+            ctx.beginPath();
+            ctx.arc(bx, by, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+        }
+
+        // Mario (HD Vector + Squash & Stretch + Ombre portée)
+        if (m && state !== 'title') {
+            m.sq = m.sq ? m.sq + (1 - m.sq) * 0.18 : 1;
+            const sy = m.sq, sx = 1 / Math.sqrt(sy);
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.beginPath();
+            ctx.ellipse(m.x, m.y + 1, 7, 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.translate(m.x, m.y - 12);
+            ctx.scale(sx, sy);
+            if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, 'mario', 0, 0, 26, 26, m.d < 0)) {
+                ctx.fillStyle = '#2563eb';
+                ctx.fillRect(-6, 0, 12, 10);
+            }
+            ctx.restore();
+        }
+
+        // Particules Studio Mobile (lighter)
+        if (particles.length > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.col;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+        ctx.restore();
 
         ctx.fillStyle = '#fff';
         ctx.font = '14px Courier New';
