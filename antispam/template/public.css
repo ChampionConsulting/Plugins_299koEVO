@@ -14,7 +14,7 @@
     margin-top: 0.5rem;
 }
 
-.antispam-icon label {
+.antispam-container .antispam-icon-container .antispam-icon > label {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -32,21 +32,22 @@
     transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-.antispam-icon label i {
+.antispam-container .antispam-icon-container .antispam-icon > label > i {
     font-size: 1.85rem;
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    margin: 0;
 }
 
-.antispam-icon label:hover {
+.antispam-container .antispam-icon-container .antispam-icon > label:hover {
     border-color: var(--mu-primary);
     color: var(--mu-primary);
     transform: translateY(-2px);
 }
 
-.antispam-icon > input[type="radio"]:checked + label {
+.antispam-container .antispam-icon-container .antispam-icon > input[type="radio"]:checked + label {
     color: var(--mu-primary);
     border-color: var(--mu-primary);
     background: color-mix(in srgb, var(--mu-primary) 12%, var(--mu-card-background-color));

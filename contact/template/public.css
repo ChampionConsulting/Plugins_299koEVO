@@ -63,7 +63,7 @@
     margin-bottom: 1.15rem;
 }
 
-.contact-form label {
+.contact-form .form-group > label:not(.form-checkbox-label) {
     display: block;
     font-weight: 600;
     margin-bottom: 0.45rem;
