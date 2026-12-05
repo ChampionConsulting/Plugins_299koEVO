@@ -53,6 +53,7 @@
         const initialGame = stage.dataset.activeGame || 'tetris';
         setupTabs();
         setupPlayerCard();
+        setupScoresModal();
         setupTouchPad();
         setupGlobalKeys();
         setupSound();
@@ -211,16 +212,55 @@
         if (nameEl) nameEl.textContent = playerName;
 
         const editBtn = $('btn-edit-player');
-        if (editBtn) {
-            editBtn.addEventListener('click', () => {
-                const n = prompt('Votre pseudo de joueur (12 lettres max) :', playerName);
-                if (n && n.trim() !== '') {
-                    playerName = n.trim().substring(0, 12).toUpperCase();
-                    localStorage.setItem('arcade_player_name', playerName);
-                    if (nameEl) nameEl.textContent = playerName;
-                }
-            });
+        const modalEditBtn = $('btn-modal-edit-player');
+        const promptRename = () => {
+            const n = prompt('Votre pseudo de joueur (12 lettres max) :', playerName);
+            if (n && n.trim() !== '') {
+                playerName = n.trim().substring(0, 12).toUpperCase();
+                localStorage.setItem('arcade_player_name', playerName);
+                if (nameEl) nameEl.textContent = playerName;
+                const mNameEl = $('modal-player-name');
+                if (mNameEl) mNameEl.textContent = playerName;
+            }
+        };
+        if (editBtn) editBtn.addEventListener('click', promptRename);
+        if (modalEditBtn) modalEditBtn.addEventListener('click', promptRename);
+    }
+
+    function setupScoresModal() {
+        const openBtn = $('btn-toggle-scores');
+        const closeBtn = $('btn-close-scores');
+        const modal = $('arcade-scores-modal');
+        if (!openBtn || !modal) return;
+
+        openBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            const titles = { tetris: 'TETRIS', dk: 'DONKEY KONG', dkjr: 'DK JR.', pacman: 'PAC-MAN' };
+            const titleEl = $('modal-scores-game');
+            if (titleEl) titleEl.textContent = titles[activeGame] || 'ARCADE';
+            const mName = $('modal-player-name');
+            if (mName) mName.textContent = playerName;
+            fetchScores(activeGame);
+            modal.removeAttribute('hidden');
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => modal.setAttribute('hidden', ''));
         }
+        modal.addEventListener('click', e => {
+            if (e.target === modal) modal.setAttribute('hidden', '');
+        });
+
+        modal.querySelectorAll('[data-modal-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                modal.querySelectorAll('[data-modal-tab]').forEach(b => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+                const target = btn.dataset.modalTab;
+                modal.querySelectorAll('.evo-gb-sub-panel').forEach(p => p.classList.remove('is-active'));
+                const panel = $(target);
+                if (panel) panel.classList.add('is-active');
+            });
+        });
     }
 
     function setupTouchPad() {
@@ -604,12 +644,17 @@
                 renderLeaderboard(data.top || [], 'top-scores-list');
                 renderLeaderboard(data.today || [], 'today-scores-list');
                 renderLeaderboard(data.player || [], 'player-scores-list');
+                renderLeaderboard(data.top || [], 'modal-top-scores');
+                renderLeaderboard(data.today || [], 'modal-today-scores');
+                renderLeaderboard(data.player || [], 'modal-player-scores');
 
                 // Update Player Card Stats
                 if (data.player && data.player.length > 0) {
                     const best = data.player[0].score;
                     const pbEl = $('arcade-player-pb');
                     if (pbEl) pbEl.textContent = best;
+                    const mPbEl = $('modal-player-pb');
+                    if (mPbEl) mPbEl.textContent = best;
                 }
             })
             .catch(() => {});

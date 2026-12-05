@@ -70,6 +70,9 @@
                     </div>
                 </div>
                 <div class="evo-gb-screen-mini-actions">
+                    <button type="button" class="evo-gb-mini-btn" id="btn-toggle-scores" title="Voir les scores">
+                        <i class="fa-solid fa-trophy"></i>
+                    </button>
                     <button type="button" class="evo-gb-mini-btn" id="btn-cycle-palette" title="Changer la palette">
                         <i class="fa-solid fa-palette"></i>
                     </button>
@@ -79,6 +82,32 @@
                     <button type="button" class="evo-gb-mini-btn evo-gb-fs-btn" id="btn-toggle-fullscreen" title="Mode Plein Écran">
                         <i class="fa-solid fa-expand" id="fs-btn-icon"></i>
                     </button>
+                </div>
+            </div>
+
+            <!-- In-Screen Scores Modal (Mobile & Fullscreen) -->
+            <div class="evo-arcade-scores-modal" id="arcade-scores-modal" hidden>
+                <div class="evo-arcade-scores-sheet">
+                    <div class="evo-arcade-scores-head">
+                        <span><i class="fa-solid fa-trophy"></i> Classement — <strong id="modal-scores-game">TETRIS</strong></span>
+                        <button type="button" class="evo-gb-mini-btn" id="btn-close-scores" aria-label="Fermer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="evo-arcade-scores-player">
+                        <span>Joueur : <strong id="modal-player-name">JOUEUR1</strong> (<span id="modal-player-pb">0</span> pts)</span>
+                        <button type="button" class="evo-player-edit-btn" id="btn-modal-edit-player">
+                            <i class="fa-solid fa-pen-to-square"></i> Pseudo
+                        </button>
+                    </div>
+                    <div class="evo-lead-tabs">
+                        <button type="button" class="evo-gb-tab-btn is-active" data-modal-tab="modal-top-scores">🏆 Top 10</button>
+                        <button type="button" class="evo-gb-tab-btn" data-modal-tab="modal-today-scores">📅 Aujourd'hui</button>
+                        <button type="button" class="evo-gb-tab-btn" data-modal-tab="modal-player-scores">👤 Mes Scores</button>
+                    </div>
+                    <ul class="evo-lead-list evo-gb-sub-panel is-active" id="modal-top-scores"></ul>
+                    <ul class="evo-lead-list evo-gb-sub-panel" id="modal-today-scores"></ul>
+                    <ul class="evo-lead-list evo-gb-sub-panel" id="modal-player-scores"></ul>
                 </div>
             </div>
 
