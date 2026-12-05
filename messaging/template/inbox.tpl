@@ -1,12 +1,11 @@
 <section class="messaging-inbox">
     <header>
-        <h1><i class="fa-solid fa-inbox"></i> Messagerie</h1>
-        <div style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem;">
+        <div style="display: flex; gap: 1rem; align-items: center;">
             <a href="{{composeLink}}" class="button success">
                 <i class="fa-solid fa-pen"></i> Nouveau message
             </a>
             {% IF unreadCount > 0 %}
-            <span class="badge" style="background: var(--alert-color); color: var(--primary-inverse-color); padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold;">
+            <span class="badge badge-error">
                 {{unreadCount}} non lu{% IF unreadCount > 1 %}s{% ENDIF %}
             </span>
             {% ENDIF %}

@@ -3,6 +3,14 @@
  * Uses 299koEVO theme variables (--mu-*) with fallbacks.
  */
 
+.messaging-inbox,
+.messaging-compose,
+.messaging-read {
+    max-width: var(--container-max, 1180px);
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+}
+
 .messaging-inbox header,
 .messaging-compose header,
 .messaging-read header {
