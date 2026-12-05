@@ -112,7 +112,9 @@ class BlogReadController extends PublicController
         $tpl->set('isScheduled', $item->isScheduled());
         $tpl->set('canReadFull', true);
         $tpl->set('isRestricted', $isRestricted);
-        $tpl->set('isUserLogged', \Core\Auth\CurrentUser::get()->isLogged());
+        $isUserLogged = \Core\Auth\CurrentUser::get()->isLogged();
+        $tpl->set('isUserLogged', $isUserLogged);
+        $tpl->set('isLogged', $isUserLogged);
         $tpl->set('loginUrl', $this->router->generate('login'));
         $tpl->set('registerUrl', $this->router->generate('register'));
         $tpl->set('allowRegistrations', (bool)$this->core->getConfigVal('allowRegistrations'));
@@ -342,12 +344,13 @@ class BlogReadController extends PublicController
 
     public function send()
     {
+        $backUrl = !empty($_POST['back']) ? (string)$_POST['back'] : '/blog';
         $__csrf = $_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null));
         if (!\Core\Security\Csrf::validate($__csrf, false)) {
             if (class_exists('\Utils\Show')) {
                 \Utils\Show::msg("Session expirée ou jeton de sécurité invalide. Veuillez réessayer.", 'error');
             }
-            return $this->read($id);
+            return new \Core\Responses\RedirectResponse($backUrl);
         }
 
         $newsManager = new NewsManager();
@@ -355,9 +358,7 @@ class BlogReadController extends PublicController
         sleep(2);
 
         $currentUser = UsersManager::getCurrentUser();
-        $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
-        $ctx = new \Core\Navigation\ConditionContext($currentUser);
-        $canComment = $evaluator->canAccess(new \Core\Navigation\GenericResource('blog:comment'), $ctx);
+        $isLogged = ($currentUser !== null);
 
         if ($this->runPlugin->getConfigVal('comments')) {
             
@@ -365,13 +366,13 @@ class BlogReadController extends PublicController
             $honeypotValid = true;
             $antispamValid = true;
 
-            if (!$canComment) {
+            if (!$isLogged) {
                 // Check honeypot
-                $honeypotValid = (isset($_POST['_author']) && $_POST['_author'] == '');
+                $honeypotValid = (isset($_POST['_author']) && $_POST['_author'] === '');
                 
                 // Check captcha
                 $antispamResult = $this->core->callHook('antispam:validate', ['is_valid' => true]);
-                if (!$antispamResult['is_valid']) {
+                if (!($antispamResult['is_valid'] ?? false)) {
                     $antispamValid = false;
                 }
             }
@@ -384,7 +385,7 @@ class BlogReadController extends PublicController
                     $comment = new Comment();
                     $comment->setIdNews($idNews);
 
-                    if ($canComment) {
+                    if ($isLogged) {
                         // Utilisateur connecté : utiliser ses données
                         $comment->setAuthor($currentUser->username());
                         $comment->setAuthorEmail($currentUser->email);
@@ -398,15 +399,15 @@ class BlogReadController extends PublicController
                             $comment->setAuthorEmail($_POST['authorEmail']);
                         } else {
                             Show::msg(Lang::get("blog.comments.bad-mail"), 'error');
-                            return new \Core\Responses\RedirectResponse($_POST['back']);
+                            return new \Core\Responses\RedirectResponse($backUrl);
                         }
-                        $comment->setAuthorWebsite(filter_input(INPUT_POST, 'authorWebsite', FILTER_VALIDATE_URL) ?? null);
+                        $comment->setAuthorWebsite(filter_input(INPUT_POST, 'authorWebsite', FILTER_VALIDATE_URL) ?: null);
                     }
                     $comment->setDate('');
 
                     // Sanitize Input (XSS Protection)
                     require_once COMMON . 'Utils/Sanitizer.php';
-                    $comment->setContent(\Utils\Sanitizer::cleanHtml($_POST['commentContent']));
+                    $comment->setContent(\Utils\Sanitizer::cleanHtml((string)($_POST['commentContent'] ?? '')));
 
                     $parentId = filter_input(INPUT_POST, 'commentParentId', FILTER_VALIDATE_INT) ?? 0;
                     if ($parentId !== 0) {
@@ -417,7 +418,7 @@ class BlogReadController extends PublicController
                         $this->core->callHook('blog:comment-saved', [
                             'item' => $item,
                             'comment' => $comment,
-                            'actor' => $canComment ? [
+                            'actor' => $isLogged ? [
                                 'id' => $currentUser->attributes['id'],
                                 'name' => $currentUser->username()
                             ] : [
@@ -426,7 +427,7 @@ class BlogReadController extends PublicController
                             ]
                         ]);
                         
-                        return new \Core\Responses\RedirectResponse($_POST['back'] . '#comment' . $comment->getId());
+                        return new \Core\Responses\RedirectResponse($backUrl . '#comment' . $comment->getId());
                     }
                 }
 
@@ -434,7 +435,7 @@ class BlogReadController extends PublicController
                 Show::msg(Lang::get("antispam.invalid-captcha"), 'error');
             }
         }
-        return new \Core\Responses\RedirectResponse($_POST['back']);
+        return new \Core\Responses\RedirectResponse($backUrl);
     }
 
     public function rss()

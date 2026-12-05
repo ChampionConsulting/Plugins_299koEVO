@@ -112,7 +112,7 @@
 					<input type="hidden" name="id" value="{{item.getId}}"/>
 					<input type="hidden" name="commentParentId" id="commentParentId" value="0"/>
 					<input type="hidden" name="back" value="{{item.getUrl}}"/>
-					{% IF !isLogged %}
+					{% if not isUserLogged %}
 						<p>
 							<label for="author">{{Lang.blog.comments-name}}</label><br>
 							<input class="spam-protection" type="text" name="_author" value=""/>
@@ -123,16 +123,16 @@
 						<p>
 						<p>
 							<label for="authorWebsite">{{Lang.blog.comments-website}}</label><br><input type="url" name="authorWebsite" id="authorWebsite"/></p>
-					{% ENDIF %}
+					{% endif %}
 					<p>
 						<label for="commentContent">{{Lang.blog.comments-content}}</label>
 						<textarea name="commentContent" id="commentContent" required="required"></textarea>
 					</p>
-					{% IF !isLogged %}
-						{% IF antispam %}
+					{% if not isUserLogged %}
+						{% if antispam %}
 							{{antispamField|raw}}
-						{% ENDIF %}
-					{% ENDIF %}
+						{% endif %}
+					{% endif %}
 					<p><input type="submit" value="{{Lang.blog.comments.send}}"/></p>
 				</form>
 			</div>
