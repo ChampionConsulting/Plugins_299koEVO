@@ -874,3 +874,23 @@ body.plugin-blog:has(.blog-article-hero) #comments {
     transform: translateY(-1px);
 }
 }
+
+/* Unlayered overrides for comment form contrast & hidden reply-cancel button */
+#comments-add-respond {
+    position: relative;
+}
+
+#comments-cancel-respond {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+#comments-title {
+    color: var(--heading-color, var(--mu-color));
+}
+
+#comments-add-respond label {
+    color: var(--mu-color);
+}
