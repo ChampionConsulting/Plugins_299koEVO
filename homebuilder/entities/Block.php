@@ -319,7 +319,12 @@ class Block extends JsonActiveRecord
         $html .= $this->renderButtonZone('top');
         if ($this->title) $html .= '<h2 class="section-title">' . htmlspecialchars($this->title) . '</h2>';
         $html .= $this->renderButtonZone('middle');
-        $html .= '<div class="content">' . self::formatContent((string)$this->content) . '</div>';
+        $formatted = self::formatContent((string)$this->content);
+        if (str_contains($formatted, '[') && class_exists('\Content\ContentParser')) {
+            $parser = new \Content\ContentParser($formatted);
+            $formatted = $parser->getParsedContent();
+        }
+        $html .= '<div class="content">' . $formatted . '</div>';
         $html .= $this->renderButtonZone('bottom');
         $html .= '</div></div>';
         return $html;
@@ -770,7 +775,12 @@ class Block extends JsonActiveRecord
         }
         $html .= $this->renderButtonZone('middle');
         if ($this->content) {
-            $html .= '<div class="content">' . self::formatContent((string)$this->content) . '</div>';
+            $formatted = self::formatContent((string)$this->content);
+        if (str_contains($formatted, '[') && class_exists('\Content\ContentParser')) {
+            $parser = new \Content\ContentParser($formatted);
+            $formatted = $parser->getParsedContent();
+        }
+        $html .= '<div class="content">' . $formatted . '</div>';
         }
         $html .= $this->renderButtonZone('bottom');
         $html .= '</div></div>';

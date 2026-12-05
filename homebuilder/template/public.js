@@ -75,12 +75,17 @@
                 }
             });
         }, {
-            threshold: 0.04,
-            rootMargin: '0px 0px -20px 0px'
+            threshold: 0,
+            rootMargin: '0px 0px -10px 0px'
         });
 
         blocks.forEach(function(el) {
-            observer.observe(el);
+            var rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+                el.classList.add('hb-in-view');
+            } else {
+                observer.observe(el);
+            }
         });
 
         // Observer les blocs de stats sans animation d'apparition pour animer leurs chiffres
