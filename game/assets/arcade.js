@@ -514,7 +514,7 @@
                         setTimeout(() => sendKey(' ', false), 110);
                         if (navigator.vibrate) navigator.vibrate(12);
                     } else {
-                        startGame();
+                        sendKey('Enter', true);
                     }
                 }
             };

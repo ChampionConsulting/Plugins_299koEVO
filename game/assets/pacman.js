@@ -466,7 +466,7 @@ window.ArcadePacman = (function () {
             if (state === 'pause') {
                 state = 'play';
                 updateMsg('Partie reprise !');
-            } else {
+            } else if (state !== 'play') {
                 start();
             }
             return;

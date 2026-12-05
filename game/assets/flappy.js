@@ -265,47 +265,13 @@
         ctx.translate(BIRD_X, bird.y);
         ctx.rotate(bird.rot);
 
-        // Corps dégradé HD
-        const bodyGrad = ctx.createRadialGradient(-3, -4, 2, 0, 0, BIRD_R + 2);
-        bodyGrad.addColorStop(0, '#fef08a');
-        bodyGrad.addColorStop(0.55, '#facc15');
-        bodyGrad.addColorStop(1, '#ca8a04');
-        ctx.fillStyle = bodyGrad;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, BIRD_R + 2, BIRD_R - 1, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#713f12';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Aile animée
-        const wingOffset = bird.wing > 0 ? -4 : Math.sin(frame * 0.25) * 2;
-        ctx.fillStyle = '#fef9c3';
-        ctx.beginPath();
-        ctx.ellipse(-4, 2 + wingOffset, 7.5, 5, -0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Oeil
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(6, -4, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(8, -4, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Bec orange
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.moveTo(11, -1);
-        ctx.lineTo(21, 2.5);
-        ctx.lineTo(11, 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        const spriteKey = (bird.wing > 0 || (frame >> 3 & 1)) ? 'flappy_up' : 'flappy_down';
+        if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, spriteKey, 0, 0, 42, 34)) {
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         ctx.restore();
     }

@@ -417,63 +417,22 @@ window.ArcadeDKJR = (function () {
 
     function drawCrocodiles() {
         crocs.forEach(c => {
-            X.save();
-            X.translate(c.x, c.y);
-            // Corps crocodile HD
-            X.fillStyle = '#15803d';
-            X.beginPath();
-            X.ellipse(0, 2, 13, 7, 0, 0, Math.PI * 2);
-            X.fill();
-            X.strokeStyle = '#14532d';
-            X.lineWidth = 1.5;
-            X.stroke();
-            // Mâchoire + dents
-            X.fillStyle = '#fef08a';
-            X.fillRect(-10, -2, 3, 3);
-            X.fillRect(-5, -2, 3, 3);
-            // Oeil
-            X.fillStyle = '#ffffff';
-            X.beginPath();
-            X.arc(5, -4, 3, 0, Math.PI * 2);
-            X.fill();
-            X.fillStyle = '#0f172a';
-            X.beginPath();
-            X.arc(5, -4, 1.4, 0, Math.PI * 2);
-            X.fill();
-            X.restore();
+            if (!window.ArcadeSprites || !window.ArcadeSprites.draw(X, 'croc', c.x, c.y, 34, 22)) {
+                X.fillStyle = '#15803d';
+                X.beginPath();
+                X.ellipse(c.x, c.y, 13, 7, 0, 0, Math.PI * 2);
+                X.fill();
+            }
         });
     }
 
     function drawJunior() {
-        X.save();
-        X.translate(jr.x, jr.y);
-        // Corps + débardeur blanc/rouge
-        X.fillStyle = '#78350f';
-        X.beginPath();
-        X.roundRect(-9, -4, 18, 16, 6);
-        X.fill();
-        X.fillStyle = '#fef2f2';
-        X.beginPath();
-        X.roundRect(-7, -2, 14, 11, 3);
-        X.fill();
-        X.fillStyle = '#dc2626';
-        X.fillRect(-7, 2, 14, 3);
-        // Tête
-        X.fillStyle = '#92400e';
-        X.beginPath();
-        X.arc(0, -10, 9, 0, Math.PI * 2);
-        X.fill();
-        X.fillStyle = '#fde68a';
-        X.beginPath();
-        X.ellipse(0, -9, 6, 4.5, 0, 0, Math.PI * 2);
-        X.fill();
-        // Yeux
-        X.fillStyle = '#111827';
-        X.beginPath();
-        X.arc(-3, -11, 1.5, 0, Math.PI * 2);
-        X.arc(3, -11, 1.5, 0, Math.PI * 2);
-        X.fill();
-        X.restore();
+        if (!window.ArcadeSprites || !window.ArcadeSprites.draw(X, 'dkjr', jr.x, jr.y, 34, 34)) {
+            X.fillStyle = '#92400e';
+            X.beginPath();
+            X.arc(jr.x, jr.y, 10, 0, Math.PI * 2);
+            X.fill();
+        }
 
         // Clé au-dessus de la tête
         if (jr.hasKey) {
@@ -551,7 +510,7 @@ window.ArcadeDKJR = (function () {
             if (state === 'pause') {
                 state = 'play';
                 updateMsg('Reprise du jeu !');
-            } else {
+            } else if (state !== 'play') {
                 start();
             }
             return;

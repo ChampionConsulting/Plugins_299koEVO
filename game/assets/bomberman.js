@@ -660,28 +660,12 @@
             ctx.restore();
         });
 
-        // Bomberman HD
+        // Bomberman HD Sprite
         if (player && (player.invuln === 0 || (frame >> 2 & 1))) {
-            ctx.save();
-            ctx.translate(player.x, player.y);
-            ctx.fillStyle = '#2563eb';
-            ctx.beginPath();
-            ctx.roundRect(-8, -2, 16, 12, 4);
-            ctx.fill();
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath();
-            ctx.arc(0, -6, 9, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(-5, -8, 10, 4);
-            ctx.fillStyle = '#ec4899';
-            ctx.beginPath();
-            ctx.arc(0, -15, 3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, 'bomberman', player.x, player.y - 2, 32, 32)) {
+                ctx.fillStyle = '#2563eb';
+                ctx.fillRect(player.x - 8, player.y - 8, 16, 16);
+            }
         }
 
         // Particules

@@ -287,48 +287,21 @@ window.ArcadeDK = (function () {
             ctx.stroke();
         }
 
-        // Donkey Kong (HD Vector)
+        // Donkey Kong (HD Vector Sprite)
         const dy = surf(5, 50);
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath();
-        ctx.roundRect(26, dy - 38, 48, 36, 10);
-        ctx.fill();
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath();
-        ctx.ellipse(50, dy - 18, 15, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#92400e';
-        ctx.beginPath();
-        ctx.arc(50, dy - 36, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fcd34d';
-        ctx.beginPath();
-        ctx.ellipse(50, dy - 33, 9, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#111827';
-        ctx.beginPath();
-        ctx.arc(46, dy - 38, 2, 0, Math.PI * 2);
-        ctx.arc(54, dy - 38, 2, 0, Math.PI * 2);
-        ctx.fill();
+        if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, 'dk', 50, dy - 26, 62, 62)) {
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.roundRect(26, dy - 38, 48, 36, 10);
+            ctx.fill();
+        }
 
-        // Pauline (HD Vector)
+        // Pauline (HD Vector Sprite)
         const py = surf(5, 190);
-        ctx.fillStyle = '#ec4899';
-        ctx.beginPath();
-        ctx.moveTo(183, py);
-        ctx.lineTo(197, py);
-        ctx.lineTo(194, py - 18);
-        ctx.lineTo(186, py - 18);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath();
-        ctx.arc(190, py - 24, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#92400e';
-        ctx.beginPath();
-        ctx.arc(190, py - 26, 6, Math.PI, 0);
-        ctx.fill();
+        if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, 'pauline', 190, py - 18, 28, 38)) {
+            ctx.fillStyle = '#ec4899';
+            ctx.fillRect(184, py - 20, 12, 20);
+        }
 
         // Tonneaux 3D avec bandes acier
         for (const o of b) {
@@ -355,30 +328,12 @@ window.ArcadeDK = (function () {
             ctx.beginPath();
             ctx.ellipse(m.x, m.y + 1, 7, 2.5, 0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.translate(m.x, m.y);
+            ctx.translate(m.x, m.y - 12);
             ctx.scale(sx, sy);
-            // Salopette bleue
-            ctx.fillStyle = '#2563eb';
-            ctx.beginPath();
-            ctx.roundRect(-6, -10, 12, 8, 3);
-            ctx.fill();
-            // Bottes
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(-6, -3, 5, 3);
-            ctx.fillRect(1, -3, 5, 3);
-            // Visage + Moustache
-            ctx.fillStyle = '#fed7aa';
-            ctx.beginPath();
-            ctx.arc(0, -13, 5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#451a03';
-            ctx.fillRect(-2, -12, 5, 2);
-            // Casquette rouge
-            ctx.fillStyle = '#dc2626';
-            ctx.beginPath();
-            ctx.arc(0, -16, 6, Math.PI, 0);
-            ctx.fill();
-            ctx.fillRect(-6, -16, 14, 2.5);
+            if (!window.ArcadeSprites || !window.ArcadeSprites.draw(ctx, 'mario', 0, 0, 26, 26, m.d < 0)) {
+                ctx.fillStyle = '#2563eb';
+                ctx.fillRect(-6, 0, 12, 10);
+            }
             ctx.restore();
         }
 

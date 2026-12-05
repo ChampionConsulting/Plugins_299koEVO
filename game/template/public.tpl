@@ -331,6 +331,7 @@
 </div>
 
 <!-- Load Arcade Engines -->
+<script src="/plugin/game/assets/sprites.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/tetris.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/dk.js?v=1.3.0" defer></script>
 <script src="/plugin/game/assets/dkjr.js?v=1.3.0" defer></script>
