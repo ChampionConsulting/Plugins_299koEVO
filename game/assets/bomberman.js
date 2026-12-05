@@ -253,7 +253,7 @@
         const c = Math.floor(player.x / TILE);
         const r = Math.floor(player.y / TILE);
         if (bombs.some(b => b.c === c && b.r === r)) return;
-        bombs.push({ c, r, timer: 135, passable: true });
+        bombs.push({ c, r, x: (c + 0.5) * TILE, y: (r + 0.5) * TILE, vx: 0, vy: 0, timer: 135, passable: true });
         playTone(260, 0.08, 'triangle', 0.07);
     }
 
@@ -355,20 +355,29 @@
             if (canStandAt(nx, ny)) {
                 player.x = nx;
                 player.y = ny;
-            } else if (dx !== 0) {
-                // Aligner verticalement vers le centre du couloir
-                const centerY = (Math.floor(player.y / TILE) + 0.5) * TILE;
-                const diff = centerY - player.y;
-                if (Math.abs(diff) > 1 && Math.abs(diff) < 15) {
-                    const stepY = Math.sign(diff) * Math.min(player.speed, Math.abs(diff));
-                    if (canStandAt(player.x, player.y + stepY)) player.y += stepY;
-                }
-            } else if (dy !== 0) {
-                const centerX = (Math.floor(player.x / TILE) + 0.5) * TILE;
-                const diff = centerX - player.x;
-                if (Math.abs(diff) > 1 && Math.abs(diff) < 15) {
-                    const stepX = Math.sign(diff) * Math.min(player.speed, Math.abs(diff));
-                    if (canStandAt(player.x + stepX, player.y)) player.x += stepX;
+            } else {
+                // Pousser (Kick) une bombe solide devant soi
+                const aheadC = Math.floor((player.x + dx * 15) / TILE);
+                const aheadR = Math.floor((player.y + dy * 15) / TILE);
+                const kickBomb = bombs.find(b => !b.passable && b.c === aheadC && b.r === aheadR && b.vx === 0 && b.vy === 0);
+                if (kickBomb && !isSolid(kickBomb.c + dx, kickBomb.r + dy)) {
+                    kickBomb.vx = dx * 4.5;
+                    kickBomb.vy = dy * 4.5;
+                    playTone(340, 0.06, 'triangle', 0.07);
+                } else if (dx !== 0) {
+                    const centerY = (Math.floor(player.y / TILE) + 0.5) * TILE;
+                    const diff = centerY - player.y;
+                    if (Math.abs(diff) > 1 && Math.abs(diff) < 15) {
+                        const stepY = Math.sign(diff) * Math.min(player.speed, Math.abs(diff));
+                        if (canStandAt(player.x, player.y + stepY)) player.y += stepY;
+                    }
+                } else if (dy !== 0) {
+                    const centerX = (Math.floor(player.x / TILE) + 0.5) * TILE;
+                    const diff = centerX - player.x;
+                    if (Math.abs(diff) > 1 && Math.abs(diff) < 15) {
+                        const stepX = Math.sign(diff) * Math.min(player.speed, Math.abs(diff));
+                        if (canStandAt(player.x + stepX, player.y)) player.x += stepX;
+                    }
                 }
             }
         }
@@ -396,12 +405,33 @@
             return;
         }
 
-        // Bombes
+        // Bombes (glissement + compte à rebours)
         for (let i = bombs.length - 1; i >= 0; i--) {
-            bombs[i].timer--;
-            if (bombs[i].timer <= 0) {
-                const b = bombs.splice(i, 1)[0];
-                explodeBomb(b);
+            const b = bombs[i];
+            if (b.vx !== 0 || b.vy !== 0) {
+                const nx = b.x + b.vx;
+                const ny = b.y + b.vy;
+                const sdx = Math.sign(b.vx), sdy = Math.sign(b.vy);
+                const leadC = Math.floor((nx + sdx * (TILE * 0.45)) / TILE);
+                const leadR = Math.floor((ny + sdy * (TILE * 0.45)) / TILE);
+                const hitOtherBomb = bombs.some(ob => ob !== b && ob.c === leadC && ob.r === leadR);
+                const hitEnemy = enemies.some(en => Math.floor(en.x / TILE) === leadC && Math.floor(en.y / TILE) === leadR);
+                if ((leadC !== b.c || leadR !== b.r) && (grid[leadR]?.[leadC] !== 0 || hitOtherBomb || hitEnemy)) {
+                    b.x = (b.c + 0.5) * TILE;
+                    b.y = (b.r + 0.5) * TILE;
+                    b.vx = 0;
+                    b.vy = 0;
+                } else {
+                    b.x = nx;
+                    b.y = ny;
+                    b.c = Math.floor(b.x / TILE);
+                    b.r = Math.floor(b.y / TILE);
+                }
+            }
+            b.timer--;
+            if (b.timer <= 0) {
+                const exp = bombs.splice(i, 1)[0];
+                explodeBomb(exp);
             }
         }
 
@@ -574,7 +604,7 @@
 
         // Bombes pulsantes
         bombs.forEach(b => {
-            const bx = (b.c + 0.5) * TILE, by = (b.r + 0.5) * TILE;
+            const bx = b.x || (b.c + 0.5) * TILE, by = b.y || (b.r + 0.5) * TILE;
             const pulse = 10 + Math.sin(frame * 0.35) * 1.8;
             const bg = ctx.createRadialGradient(bx - 3, by - 3, 2, bx, by, pulse);
             bg.addColorStop(0, '#475569');
