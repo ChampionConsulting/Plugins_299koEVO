@@ -1,3 +1,4 @@
+@layer evo-plugins {
 /* ==========================================================================
    HomeBuilder / SectionBuilder 2.0 — Styles Publics basés sur --mu-*
    Adaptation automatique Clair & Sombre — Zéro surcharge forcée
@@ -299,9 +300,10 @@
    ========================================================================== */
 
 .homepage-container {
-    max-width: var(--container-max, 1200px);
-    margin: 0 auto;
-    padding: 1.5rem 1rem;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 .homepage-block {
@@ -986,6 +988,7 @@
     .homepage-block .hb-btn-slot {
         justify-content: center;
     }
+}
 }
 
 
