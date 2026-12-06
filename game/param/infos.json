@@ -6,7 +6,7 @@
     "author": "299Ko Team",
     "authorEmail": "contact@299ko.flexcb.fr",
     "authorWebsite": "https://299ko.flexcb.fr",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "homePublicMethod": "GameController#play",
     "homeAdminMethod": "GameAdminController#index"
 }

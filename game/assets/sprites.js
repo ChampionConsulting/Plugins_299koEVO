@@ -6,6 +6,17 @@
     'use strict';
 
     const CACHE = {};
+    const HD_CACHE = {};
+    const BASE_IMG = (document.currentScript && document.currentScript.src)
+        ? document.currentScript.src.replace(/[^/]+$/, 'img/')
+        : '/plugin/game/assets/img/';
+
+    const HD_FILES = {
+        dk: 'sprite_dk.png',
+        bomberman: 'sprite_bomberman.png',
+        flappy_up: 'sprite_flappy.png',
+        flappy_down: 'sprite_flappy.png'
+    };
 
     function makeSvg(viewBox, body) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`;
@@ -154,6 +165,9 @@
     };
 
     function get(key) {
+        if (HD_CACHE[key] && HD_CACHE[key].complete && HD_CACHE[key].naturalWidth > 0) {
+            return HD_CACHE[key];
+        }
         if (!DEFS[key]) return null;
         if (!CACHE[key]) {
             CACHE[key] = DEFS[key]();
@@ -173,8 +187,13 @@
         return true;
     }
 
-    // Précharger dès le chargement
+    // Précharger dès le chargement (SVG + PNG HD)
     Object.keys(DEFS).forEach(k => { CACHE[k] = DEFS[k](); });
+    Object.keys(HD_FILES).forEach(k => {
+        const hd = new Image();
+        hd.src = BASE_IMG + HD_FILES[k];
+        HD_CACHE[k] = hd;
+    });
 
     window.ArcadeSprites = { get, draw };
 })();
