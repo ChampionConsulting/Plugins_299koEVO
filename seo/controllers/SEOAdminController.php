@@ -30,30 +30,11 @@ class SEOAdminController extends AdminController {
         $tpl = $response->createPluginTemplate('seo', 'admin');
 
         $tpl->set('position', $this->runPlugin->getConfigVal('position'));
+        $tpl->set('wtEscaped', htmlspecialchars((string)$this->runPlugin->getConfigVal('wt'), ENT_QUOTES, 'UTF-8'));
+        $tpl->set('trackingIdEscaped', htmlspecialchars((string)$this->runPlugin->getConfigVal('trackingId'), ENT_QUOTES, 'UTF-8'));
         $tpl->set('socialConfig', SocialConfigManager::getAll());
         $tpl->set('shareNetworks', ['facebook','x','linkedin']);
         $tpl->set('redirects', \Seo\Entities\Redirect::all());
-
-        // Alertes GSC + Pages Piliers dynamiques
-        $suggestionsFile = (defined('DATA_PLUGIN') ? DATA_PLUGIN : (ROOT . 'data/plugin/')) . 'seo/pillar_suggestions.json';
-        $pillarSuggestions = [];
-        if (is_file($suggestionsFile)) {
-            $sData = json_decode((string) @file_get_contents($suggestionsFile), true);
-            if (!empty($sData['suggestions']) && is_array($sData['suggestions'])) {
-                $pillarSuggestions = $sData['suggestions'];
-            }
-        }
-        $pillarsFile = (defined('DATA_PLUGIN') ? DATA_PLUGIN : (ROOT . 'data/plugin/')) . 'SearchUi/pillar_pages.json';
-        $pillarPages = is_file($pillarsFile) ? json_decode((string) @file_get_contents($pillarsFile), true) : [];
-        if (!is_array($pillarPages)) {
-            $pillarPages = [];
-        }
-        $popularFile = (defined('DATA_PLUGIN') ? DATA_PLUGIN : (ROOT . 'data/plugin/')) . 'SearchUi/popular_pois.json';
-        $popularMeta = is_file($popularFile) ? json_decode((string) @file_get_contents($popularFile), true) : null;
-
-        $tpl->set('pillarSuggestions', $pillarSuggestions);
-        $tpl->set('pillarPages', $pillarPages);
-        $tpl->set('popularMeta', $popularMeta);
 
         $response->addTemplate($tpl);
         return $response;
@@ -160,96 +141,6 @@ class SEOAdminController extends AdminController {
         if ($rd) {
             $rd->delete();
             Show::msg('Redirection supprimée.', 'success');
-        }
-        $this->core->redirect($this->router->generate('seo-admin-home'));
-    }
-
-    public function savePillar()
-    {
-        $__csrf = $_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null));
-        if (!\Core\Security\Csrf::validate($__csrf, false)) {
-            Show::msg("Session expirée ou jeton de sécurité invalide.", 'error');
-            return $this->home();
-        }
-        $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
-        $ctx = new \Core\Navigation\ConditionContext($this->user);
-        if (!$evaluator->canAccess(new \Core\Navigation\GenericResource('seo:admin'), $ctx)) {
-            return $this->home();
-        }
-
-        $slug = strtolower(trim((string) ($_POST['pillar_slug'] ?? ''), " \t\n\r\0\x0B/"));
-        $slug = preg_replace('/[^a-z0-9\-]/', '-', $slug);
-        $slug = trim((string) preg_replace('/-+/', '-', (string) $slug), '-');
-        if ($slug === '') {
-            Show::msg("Le slug de la page pilier est obligatoire.", 'error');
-            $this->core->redirect($this->router->generate('seo-admin-home'));
-            return;
-        }
-
-        $searchUiDir = (defined('DATA_PLUGIN') ? DATA_PLUGIN : (ROOT . 'data/plugin/')) . 'SearchUi';
-        if (!is_dir($searchUiDir)) {
-            @mkdir($searchUiDir, 0755, true);
-        }
-        $pillarsFile = $searchUiDir . '/pillar_pages.json';
-        $pillars = is_file($pillarsFile) ? json_decode((string) @file_get_contents($pillarsFile), true) : [];
-        if (!is_array($pillars)) {
-            $pillars = [];
-        }
-
-        $entry = [
-            'slug' => $slug,
-            'title' => trim((string) ($_POST['pillar_title'] ?? $slug)),
-            'label' => trim((string) ($_POST['pillar_label'] ?? $_POST['pillar_title'] ?? $slug)),
-            'link_label' => trim((string) ($_POST['pillar_link_label'] ?? '')),
-            'meta_title' => trim((string) ($_POST['pillar_meta_title'] ?? '')),
-            'meta_description' => trim((string) ($_POST['pillar_meta_description'] ?? '')),
-            'intro_html' => trim((string) ($_POST['pillar_intro_html'] ?? '')),
-            'category' => trim((string) ($_POST['pillar_category'] ?? '')),
-            'subcategory' => trim((string) ($_POST['pillar_subcategory'] ?? '')),
-            'keyword' => trim((string) ($_POST['pillar_keyword'] ?? '')),
-            'min_datascore' => max(0, min(100, (int) ($_POST['pillar_min_datascore'] ?? 60))),
-            'active' => !empty($_POST['pillar_active']),
-            'updated_at' => date('c'),
-        ];
-
-        $updated = false;
-        foreach ($pillars as $i => $p) {
-            if (($p['slug'] ?? '') === $slug) {
-                $pillars[$i] = $entry;
-                $updated = true;
-                break;
-            }
-        }
-        if (!$updated) {
-            $pillars[] = $entry;
-        }
-
-        file_put_contents($pillarsFile, json_encode(array_values($pillars), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        Show::msg("Page pilier /{$slug} enregistrée.", 'success');
-        $this->core->redirect($this->router->generate('seo-admin-home'));
-    }
-
-    public function deletePillar()
-    {
-        $__csrf = $_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null));
-        if (!\Core\Security\Csrf::validate($__csrf, false)) {
-            Show::msg("Session expirée ou jeton de sécurité invalide.", 'error');
-            return $this->home();
-        }
-        $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
-        $ctx = new \Core\Navigation\ConditionContext($this->user);
-        if (!$evaluator->canAccess(new \Core\Navigation\GenericResource('seo:admin'), $ctx)) {
-            return $this->home();
-        }
-        $slug = trim((string) ($_POST['pillar_slug'] ?? ''), '/');
-        $pillarsFile = (defined('DATA_PLUGIN') ? DATA_PLUGIN : (ROOT . 'data/plugin/')) . 'SearchUi/pillar_pages.json';
-        if ($slug !== '' && is_file($pillarsFile)) {
-            $pillars = json_decode((string) @file_get_contents($pillarsFile), true);
-            if (is_array($pillars)) {
-                $pillars = array_values(array_filter($pillars, static fn ($p) => ($p['slug'] ?? '') !== $slug));
-                file_put_contents($pillarsFile, json_encode($pillars, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-                Show::msg("Page pilier /{$slug} supprimée.", 'success');
-            }
         }
         $this->core->redirect($this->router->generate('seo-admin-home'));
     }
